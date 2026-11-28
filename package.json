@@ -6,12 +6,31 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "sync:cat01": "tsx src/services/ingestion/cli/sync-cat01.ts",
+    "sync:cat02": "tsx src/services/ingestion/cli/sync-cat02.ts",
+    "sync:cat03": "tsx src/services/ingestion/cli/sync-cat03.ts",
+    "sync:cat04": "tsx src/services/ingestion/cli/sync-cat04.ts",
+    "sync:cat05": "tsx src/services/ingestion/cli/sync-cat05.ts",
+    "sync:cat06": "tsx src/services/ingestion/cli/sync-cat06.ts",
+    "sync:cat07": "tsx src/services/ingestion/cli/sync-cat07.ts",
+    "sync:cat08": "tsx src/services/ingestion/cli/sync-cat08.ts",
+    "sync:cat09": "tsx src/services/ingestion/cli/sync-cat09.ts",
+    "sync:cat10": "tsx src/services/ingestion/cli/sync-cat10.ts",
+    "sync:cat11": "tsx src/services/ingestion/cli/sync-cat11.ts",
+    "sync:cat12": "tsx src/services/ingestion/cli/sync-cat12.ts",
+    "sync:cat13": "tsx src/services/ingestion/cli/sync-cat13.ts",
+    "sync:cat14": "tsx src/services/ingestion/cli/sync-cat14.ts",
+    "sync:cat15": "tsx src/services/ingestion/cli/sync-cat15.ts"
   },
   "dependencies": {
+    "csv-parse": "^7.0.3",
+    "mongodb": "^7.9.1",
+    "mongoose": "^9.13.1",
     "next": "16.4.6",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
@@ -21,6 +40,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }
