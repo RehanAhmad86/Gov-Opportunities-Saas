@@ -3,7 +3,7 @@ import {
   type HomeCategoryItem,
 } from "@/config/categories/home-categories";
 
-export const LIVE_CATEGORY_CODES = new Set<string>(["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15"]);
+export const LIVE_CATEGORY_CODES = new Set<string>(["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17"]);
 
 export interface RegisteredCategory extends HomeCategoryItem {
   isLive: boolean;

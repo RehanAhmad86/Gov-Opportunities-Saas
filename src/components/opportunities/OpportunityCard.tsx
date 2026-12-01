@@ -27,6 +27,8 @@ import { CAT12_SUBSECTION_LABELS } from "@/config/categories/cat12-meta";
 import { CAT13_SUBSECTION_LABELS } from "@/config/categories/cat13-meta";
 import { CAT14_SUBSECTION_LABELS } from "@/config/categories/cat14-meta";
 import { CAT15_SUBSECTION_LABELS } from "@/config/categories/cat15-meta";
+import { CAT16_SUBSECTION_LABELS } from "@/config/categories/cat16-meta";
+import { CAT17_SUBSECTION_LABELS } from "@/config/categories/cat17-meta";
 import { getUsStateName } from "@/config/geography/us-states";
 import {
   formatIsoDate,
@@ -100,7 +102,11 @@ export default function OpportunityCard({ item }: OpportunityCardProps) {
                               ? formatLabel(CAT14_SUBSECTION_LABELS, item.subsection)
                               : item.primaryCategory === "15"
                                 ? formatLabel(CAT15_SUBSECTION_LABELS, item.subsection)
-                                : formatLabel(CAT01_SUBSECTION_LABELS, item.subsection);
+                                : item.primaryCategory === "16"
+                                  ? formatLabel(CAT16_SUBSECTION_LABELS, item.subsection)
+                                  : item.primaryCategory === "17"
+                                    ? formatLabel(CAT17_SUBSECTION_LABELS, item.subsection)
+                                    : formatLabel(CAT01_SUBSECTION_LABELS, item.subsection);
   const levelLabel = formatLabel(CAT01_LEVEL_LABELS, item.geography.level);
   const entityLabel = formatLabel(CAT01_ENTITY_LABELS, item.entityType);
   const firstFact = item.keyFacts[0];

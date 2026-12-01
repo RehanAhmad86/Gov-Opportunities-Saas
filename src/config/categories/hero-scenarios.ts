@@ -1,5 +1,6 @@
 export interface HeroConsoleScenario {
   id: string;
+  href: string;
   tabLabel: string;
   categoryLabel: string;
   profileTag: string;
@@ -14,6 +15,7 @@ export interface HeroConsoleScenario {
 export const HERO_SCENARIOS: HeroConsoleScenario[] = [
   {
     id: "cat-01",
+    href: "/categories/financial-assistance",
     tabLabel: "Financial & Food",
     categoryLabel: "Financial Assistance & Credits",
     profileTag: "Household & Family",
@@ -27,6 +29,7 @@ export const HERO_SCENARIOS: HeroConsoleScenario[] = [
   },
   {
     id: "cat-02",
+    href: "/categories/housing-assistance",
     tabLabel: "Housing",
     categoryLabel: "Housing & Rental Support",
     profileTag: "Renter & Homebuyer",
@@ -40,6 +43,7 @@ export const HERO_SCENARIOS: HeroConsoleScenario[] = [
   },
   {
     id: "cat-10",
+    href: "/categories/business-grants-and-funding",
     tabLabel: "Business",
     categoryLabel: "Small Business & R&D",
     profileTag: "Startup & Founder",
@@ -53,6 +57,7 @@ export const HERO_SCENARIOS: HeroConsoleScenario[] = [
   },
   {
     id: "cat-15",
+    href: "/categories/senior-citizens-and-retirement",
     tabLabel: "Seniors",
     categoryLabel: "Seniors & Retirement",
     profileTag: "Age 60+ / 65+ & Caregivers",
@@ -66,6 +71,7 @@ export const HERO_SCENARIOS: HeroConsoleScenario[] = [
   },
   {
     id: "cat-16",
+    href: "/categories/disability-and-veterans-support",
     tabLabel: "Veterans",
     categoryLabel: "Disability & Veterans",
     profileTag: "Veterans & Disability",
