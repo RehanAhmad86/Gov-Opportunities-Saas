@@ -128,4 +128,8 @@ export const Cat16GidsScreenerSchema = z.object({
   vaRatingPct: z.coerce.number().int().min(0).max(100).catch(50),
   disabilityOnsetAge: z.coerce.number().int().min(0).max(100).catch(35),
   monthlyEarningsUsd: z.coerce.number().min(0).max(50000).catch(1200),
+  isBlind: z
+    .enum(["true", "false", "1", "0"])
+    .optional()
+    .transform((v) => v === "true" || v === "1"),
 });

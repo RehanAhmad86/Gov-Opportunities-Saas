@@ -610,11 +610,19 @@ export interface Cat16ScreenerResult {
   vaRatingPct: number;
   disabilityOnsetAge: number;
   monthlyEarningsUsd: number;
+  isBlind: boolean;
   ableEligibleUnder46: boolean;
   ableNote: string;
   below2026SgaNonBlind: boolean;
   below2027SgaNonBlind: boolean;
+  applicable2026SgaLimitUsd: number;
+  applicable2027SgaLimitUsd: number;
+  belowApplicable2026Sga: boolean;
+  belowApplicable2027Sga: boolean;
+  triggers2026Twp: boolean;
   triggers2027Twp: boolean;
+  ssi2026SingleUsd: number;
+  ssi2027SingleUsd: number;
   vaUnlockBadges: string[];
   statePortal: StateVetDisabilityPortal | null;
   gidsLive: boolean;
@@ -628,8 +636,10 @@ export async function evaluateCat16GidsAndScreener(params: {
   vaRatingPct: number;
   disabilityOnsetAge: number;
   monthlyEarningsUsd: number;
+  isBlind?: boolean;
   fetchLiveGids?: boolean;
 }): Promise<Cat16ScreenerResult> {
+  const isBlind = Boolean(params.isBlind);
   const stateCode = normalizeUsStateFilter(params.state) || "TX";
   const ableEligibleUnder46 = params.disabilityOnsetAge < 46;
   const ableNote = ableEligibleUnder46
@@ -701,17 +711,28 @@ export async function evaluateCat16GidsAndScreener(params: {
     }
   }
 
+  const applicable2026SgaLimitUsd = isBlind ? 2830 : 1690;
+  const applicable2027SgaLimitUsd = isBlind ? 2950 : 1770;
+
   return {
     stateCode,
     track: params.track,
     vaRatingPct: params.vaRatingPct,
     disabilityOnsetAge: params.disabilityOnsetAge,
     monthlyEarningsUsd: params.monthlyEarningsUsd,
+    isBlind,
     ableEligibleUnder46,
     ableNote,
     below2026SgaNonBlind: params.monthlyEarningsUsd <= 1690,
     below2027SgaNonBlind: params.monthlyEarningsUsd <= 1770,
+    applicable2026SgaLimitUsd,
+    applicable2027SgaLimitUsd,
+    belowApplicable2026Sga: params.monthlyEarningsUsd <= applicable2026SgaLimitUsd,
+    belowApplicable2027Sga: params.monthlyEarningsUsd <= applicable2027SgaLimitUsd,
+    triggers2026Twp: params.monthlyEarningsUsd >= 1210,
     triggers2027Twp: params.monthlyEarningsUsd >= 1270,
+    ssi2026SingleUsd: 994,
+    ssi2027SingleUsd: 1029,
     vaUnlockBadges,
     statePortal: findStateVetDisabilityPortal(stateCode) ?? null,
     gidsLive,

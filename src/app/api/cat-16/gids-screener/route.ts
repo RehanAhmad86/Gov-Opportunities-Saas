@@ -12,6 +12,7 @@ export async function GET(request: NextRequest) {
       vaRatingPct: sp.get("vaRatingPct") ?? 50,
       disabilityOnsetAge: sp.get("disabilityOnsetAge") ?? 35,
       monthlyEarningsUsd: sp.get("monthlyEarningsUsd") ?? 1200,
+      isBlind: sp.get("isBlind") ?? undefined,
     });
 
     const result = await evaluateCat16GidsAndScreener({

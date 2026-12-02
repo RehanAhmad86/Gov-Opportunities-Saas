@@ -22,8 +22,8 @@ const STEPS = [
     step: "2",
     tag: "Screen",
     title: "Check Rules & Calculators",
-    desc: "Run income FPL thresholds, COLA, VA/ABLE, or county disaster lookups.",
-    href: "/categories/financial-assistance?tab=calculator",
+    desc: "Run income FPL thresholds, EITC, IRMAA, VA/ABLE, or county disaster lookups.",
+    href: "/calculators",
     icon: CalculatorIcon,
   },
   {
@@ -103,10 +103,10 @@ export default function HowItWorksSection() {
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-3">
                 <Link
-                  href="/categories/financial-assistance?tab=calculator"
+                  href="/calculators"
                   className="inline-flex items-center gap-1.5 rounded-full bg-[#231710] px-3.5 py-1.5 text-xs font-semibold text-[#fbf7f2] transition-colors hover:bg-[#3c271a]"
                 >
-                  <span>Try Eligibility Calculator</span>
+                  <span>Open Calculators Hub</span>
                   <ArrowRightIcon size={12} />
                 </Link>
                 <Link

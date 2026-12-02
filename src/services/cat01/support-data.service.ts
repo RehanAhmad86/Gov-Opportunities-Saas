@@ -219,12 +219,22 @@ export async function calculateCat01Fpl(params: {
     {
       program: "Federal Poverty Level Baseline (100% FPL)",
       pct: 100,
-      note: "Core ASPE 2026 poverty guideline baseline.",
+      note: "Core ASPE 2026 poverty guideline baseline (also Medicare QMB Part B reference).",
     },
     {
       program: "SNAP Gross Income Standard (130% FPL)",
       pct: 130,
       note: "Federal SNAP gross monthly/annual income test before deductions.",
+    },
+    {
+      program: "FCC Lifeline & Medicare QI (135% FPL)",
+      pct: 135,
+      note: "FCC Lifeline ($9.25/mo · $34.25 Tribal) broadband discount & Medicare QI relief.",
+    },
+    {
+      program: "ACA Adult Medicaid Expansion (138% FPL)",
+      pct: 138,
+      note: "Statutory 133% + 5% MAGI disregard threshold in Medicaid expansion states.",
     },
     {
       program: "LIHEAP / Energy Crisis Cap (150% FPL)",

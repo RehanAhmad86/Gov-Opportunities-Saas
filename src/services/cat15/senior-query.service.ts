@@ -599,6 +599,7 @@ export async function queryCat15AlertsAndFunding(params: {
 
 export interface Cat15QuickCheckResult {
   stateCode: string;
+  taxYear: 2026 | 2027;
   age: number;
   householdSize: number;
   annualMagiUsd: number;
@@ -613,19 +614,85 @@ export interface Cat15QuickCheckResult {
   sfmnpIncomeEligible: boolean;
   estimatedSeniorDeductionUsd: number;
   seniorDeductionNote: string;
+  ssi2026Rates: { single: number; couple: number; essentialPerson: number };
   ssi2027Rates: { single: number; couple: number; essentialPerson: number };
+  colaPct: number;
+  medicarePartBMonthlyUsd: number;
+  medicarePartBStandardUsd: number;
+  medicarePartBDeductibleUsd: number;
+  medicarePartAHospitalDeductibleUsd: number;
+  irmaaTierLabel: string;
+  irmaaSurchargeApplied: boolean;
+  irmaaLookbackReturnYear: number;
+  mspQmb100Eligible: boolean;
+  mspSlmb120Eligible: boolean;
+  mspQi135Eligible: boolean;
   stateAgingPortal: StateAgingTaxPortal | null;
   aclPensionProject: AclPensionProjectInfo;
 }
 
+function evaluateMedicareIrmaa(params: {
+  taxYear: 2026 | 2027;
+  filingStatus: "single" | "hoh" | "mfj" | "mfs";
+  magi: number;
+}) {
+  const { taxYear, filingStatus, magi } = params;
+  if (taxYear === 2027) {
+    const standard = 209.4;
+    if (filingStatus === "mfs") {
+      if (magi <= 112000) return { monthly: 209.4, tier: "Standard Tier (MFS <= $112k)", surcharge: false, standard, partBDed: 292, partADed: 1776, lookback: 2025 };
+      if (magi < 403000) return { monthly: 670.1, tier: "IRMAA Tier 4 (MFS > $112k – <$403k)", surcharge: true, standard, partBDed: 292, partADed: 1776, lookback: 2025 };
+      return { monthly: 711.8, tier: "IRMAA Top Tier (MFS >= $403k)", surcharge: true, standard, partBDed: 292, partADed: 1776, lookback: 2025 };
+    }
+    if (filingStatus === "mfj") {
+      if (magi <= 224000) return { monthly: 209.4, tier: "Standard Tier (Joint <= $224k)", surcharge: false, standard, partBDed: 292, partADed: 1776, lookback: 2025 };
+      if (magi <= 282000) return { monthly: 293.1, tier: "IRMAA Tier 1 (Joint $224k–$282k)", surcharge: true, standard, partBDed: 292, partADed: 1776, lookback: 2025 };
+      if (magi <= 354000) return { monthly: 418.8, tier: "IRMAA Tier 2 (Joint $282k–$354k)", surcharge: true, standard, partBDed: 292, partADed: 1776, lookback: 2025 };
+      if (magi <= 424000) return { monthly: 544.4, tier: "IRMAA Tier 3 (Joint $354k–$424k)", surcharge: true, standard, partBDed: 292, partADed: 1776, lookback: 2025 };
+      if (magi < 750000) return { monthly: 670.1, tier: "IRMAA Tier 4 (Joint $424k–<$750k)", surcharge: true, standard, partBDed: 292, partADed: 1776, lookback: 2025 };
+      return { monthly: 711.8, tier: "IRMAA Tier 5 (Joint >= $750k)", surcharge: true, standard, partBDed: 292, partADed: 1776, lookback: 2025 };
+    }
+    if (magi <= 112000) return { monthly: 209.4, tier: "Standard Tier (Individual <= $112k)", surcharge: false, standard, partBDed: 292, partADed: 1776, lookback: 2025 };
+    if (magi <= 141000) return { monthly: 293.1, tier: "IRMAA Tier 1 ($112k–$141k)", surcharge: true, standard, partBDed: 292, partADed: 1776, lookback: 2025 };
+    if (magi <= 177000) return { monthly: 418.8, tier: "IRMAA Tier 2 ($141k–$177k)", surcharge: true, standard, partBDed: 292, partADed: 1776, lookback: 2025 };
+    if (magi <= 212000) return { monthly: 544.4, tier: "IRMAA Tier 3 ($177k–$212k)", surcharge: true, standard, partBDed: 292, partADed: 1776, lookback: 2025 };
+    if (magi < 500000) return { monthly: 670.1, tier: "IRMAA Tier 4 ($212k–<$500k)", surcharge: true, standard, partBDed: 292, partADed: 1776, lookback: 2025 };
+    return { monthly: 711.8, tier: "IRMAA Tier 5 (>= $500k)", surcharge: true, standard, partBDed: 292, partADed: 1776, lookback: 2025 };
+  }
+
+  const standard = 202.9;
+  if (filingStatus === "mfs") {
+    if (magi <= 109000) return { monthly: 202.9, tier: "Standard Tier (MFS <= $109k)", surcharge: false, standard, partBDed: 283, partADed: 1736, lookback: 2024 };
+    if (magi < 391000) return { monthly: 649.2, tier: "IRMAA Tier 4 (MFS > $109k – <$391k)", surcharge: true, standard, partBDed: 283, partADed: 1736, lookback: 2024 };
+    return { monthly: 689.9, tier: "IRMAA Top Tier (MFS >= $391k)", surcharge: true, standard, partBDed: 283, partADed: 1736, lookback: 2024 };
+  }
+  if (filingStatus === "mfj") {
+    if (magi <= 218000) return { monthly: 202.9, tier: "Standard Tier (Joint <= $218k)", surcharge: false, standard, partBDed: 283, partADed: 1736, lookback: 2024 };
+    if (magi <= 274000) return { monthly: 284.1, tier: "IRMAA Tier 1 (Joint $218k–$274k)", surcharge: true, standard, partBDed: 283, partADed: 1736, lookback: 2024 };
+    if (magi <= 342000) return { monthly: 405.8, tier: "IRMAA Tier 2 (Joint $274k–$342k)", surcharge: true, standard, partBDed: 283, partADed: 1736, lookback: 2024 };
+    if (magi <= 410000) return { monthly: 527.5, tier: "IRMAA Tier 3 (Joint $342k–$410k)", surcharge: true, standard, partBDed: 283, partADed: 1736, lookback: 2024 };
+    if (magi < 750000) return { monthly: 649.2, tier: "IRMAA Tier 4 (Joint $410k–<$750k)", surcharge: true, standard, partBDed: 283, partADed: 1736, lookback: 2024 };
+    return { monthly: 689.9, tier: "IRMAA Tier 5 (Joint >= $750k)", surcharge: true, standard, partBDed: 283, partADed: 1736, lookback: 2024 };
+  }
+  if (magi <= 109000) return { monthly: 202.9, tier: "Standard Tier (Individual <= $109k)", surcharge: false, standard, partBDed: 283, partADed: 1736, lookback: 2024 };
+  if (magi <= 137000) return { monthly: 284.1, tier: "IRMAA Tier 1 ($109k–$137k)", surcharge: true, standard, partBDed: 283, partADed: 1736, lookback: 2024 };
+  if (magi <= 171000) return { monthly: 405.8, tier: "IRMAA Tier 2 ($137k–$171k)", surcharge: true, standard, partBDed: 283, partADed: 1736, lookback: 2024 };
+  if (magi <= 205000) return { monthly: 527.5, tier: "IRMAA Tier 3 ($171k–$205k)", surcharge: true, standard, partBDed: 283, partADed: 1736, lookback: 2024 };
+  if (magi < 500000) return { monthly: 649.2, tier: "IRMAA Tier 4 ($205k–<$500k)", surcharge: true, standard, partBDed: 283, partADed: 1736, lookback: 2024 };
+  return { monthly: 689.9, tier: "IRMAA Tier 5 (>= $500k)", surcharge: true, standard, partBDed: 283, partADed: 1736, lookback: 2024 };
+}
+
 export async function evaluateSeniorQuickCheck(params: {
   state: string;
+  taxYear?: 2026 | 2027;
   age: number;
   householdSize: number;
   annualMagiUsd: number;
   filingStatus: "single" | "hoh" | "mfj" | "mfs";
   housingStatus: "homeowner" | "renter";
+  bothSpouses65Plus?: boolean;
 }): Promise<Cat15QuickCheckResult> {
+  const taxYear: 2026 | 2027 = params.taxYear === 2027 ? 2027 : 2026;
   const normalizedState = normalizeUsStateFilter(params.state) || "CA";
   const fpl = await calculateCat01Fpl({
     state: normalizedState,
@@ -646,21 +713,30 @@ export async function evaluateSeniorQuickCheck(params: {
   } else if (params.filingStatus === "mfs") {
     deductionNote = "Not eligible: Married Filing Separately (MFS) returns are excluded under OBBBA Schedule 1-A.";
   } else {
-    const baseMax = params.filingStatus === "mfj" ? 12000 : 6000;
+    const mfjMax = params.bothSpouses65Plus === false ? 6000 : 12000;
+    const baseMax = params.filingStatus === "mfj" ? mfjMax : 6000;
     const threshold = params.filingStatus === "mfj" ? 150000 : 75000;
     const excess = Math.max(0, params.annualMagiUsd - threshold);
     const reduction = Math.ceil(excess * 0.06);
     deduction = Math.max(0, baseMax - reduction);
+    const fullPhaseoutAt = threshold + Math.ceil(baseMax / 0.06);
     deductionNote =
       deduction === baseMax
         ? `Full $${baseMax.toLocaleString("en-US")} OBBBA Schedule 1-A Senior Deduction eligible (stacks on top of regular & age-65+ standard deductions).`
         : deduction > 0
           ? `Phased-down OBBBA Senior Deduction estimated at $${deduction.toLocaleString("en-US")} (6% phaseout above $${threshold.toLocaleString("en-US")} MAGI).`
-          : `Phased out at MAGI above $${(threshold + (params.filingStatus === "mfj" ? 100000 : 100000)).toLocaleString("en-US")}.`;
+          : `Phased out at MAGI above $${fullPhaseoutAt.toLocaleString("en-US")}.`;
   }
+
+  const irmaa = evaluateMedicareIrmaa({
+    taxYear,
+    filingStatus: params.filingStatus,
+    magi: params.annualMagiUsd,
+  });
 
   return {
     stateCode: normalizedState,
+    taxYear,
     age: params.age,
     householdSize: params.householdSize,
     annualMagiUsd: params.annualMagiUsd,
@@ -675,7 +751,19 @@ export async function evaluateSeniorQuickCheck(params: {
     sfmnpIncomeEligible: params.age >= 60 && params.annualMagiUsd <= sfmnpCap,
     estimatedSeniorDeductionUsd: deduction,
     seniorDeductionNote: deductionNote,
+    ssi2026Rates: { single: 994, couple: 1491, essentialPerson: 498 },
     ssi2027Rates: { single: 1029, couple: 1544, essentialPerson: 516 },
+    colaPct: taxYear === 2027 ? 3.6 : 2.8,
+    medicarePartBMonthlyUsd: irmaa.monthly,
+    medicarePartBStandardUsd: irmaa.standard,
+    medicarePartBDeductibleUsd: irmaa.partBDed,
+    medicarePartAHospitalDeductibleUsd: irmaa.partADed,
+    irmaaTierLabel: irmaa.tier,
+    irmaaSurchargeApplied: irmaa.surcharge,
+    irmaaLookbackReturnYear: irmaa.lookback,
+    mspQmb100Eligible: params.annualMagiUsd <= fpl100,
+    mspSlmb120Eligible: params.annualMagiUsd <= Math.round(fpl100 * 1.2),
+    mspQi135Eligible: params.annualMagiUsd <= Math.round(fpl100 * 1.35),
     stateAgingPortal: findStateAgingPortal(normalizedState) ?? null,
     aclPensionProject: findAclPensionProject(normalizedState),
   };

@@ -7,11 +7,13 @@ export async function GET(request: NextRequest) {
   try {
     const parsed = Cat15QuickCheckSchema.parse({
       state: sp.get("state") ?? "CA",
+      taxYear: sp.get("taxYear") ?? 2026,
       age: sp.get("age") ?? 66,
       householdSize: sp.get("householdSize") ?? 1,
       annualMagiUsd: sp.get("annualMagiUsd") ?? 24000,
       filingStatus: sp.get("filingStatus") ?? "single",
       housingStatus: sp.get("housingStatus") ?? "homeowner",
+      bothSpouses65Plus: sp.get("bothSpouses65Plus") ?? undefined,
     });
 
     const result = await evaluateSeniorQuickCheck(parsed);

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
+  AlertCircleIcon,
   ArrowRightIcon,
   BriefcaseIcon,
   CalculatorIcon,
@@ -15,8 +16,10 @@ import {
   HomeIcon,
   LayersIcon,
   LifeBuoyIcon,
+  MapPinIcon,
   MedalStarIcon,
   MenuIcon,
+  SearchIcon,
   SeniorClockIcon,
   StorefrontIcon,
   UsersFamilyIcon,
@@ -46,39 +49,45 @@ const ALL_CATEGORY_LINKS = [
 
 const CALCULATOR_TOOLS = [
   {
-    title: "Household FPL & Benefit Calculator",
-    subtitle: "Check 2026 poverty thresholds for SNAP, Medicaid, WIC & LIHEAP",
-    href: "/categories/financial-assistance?tab=calculator",
+    title: "2026 FPL & Safety-Net Calculator",
+    subtitle: "Check 2026 poverty thresholds for SNAP, Medicaid, WIC & Lifeline",
+    href: "/calculators?tool=fpl",
     icon: CalculatorIcon,
   },
   {
-    title: "Senior Benefit & $6,000 OBBBA Check",
-    subtitle: "Estimate Social Security COLA, Medicare Part B & property tax relief",
-    href: "/categories/senior-citizens-and-retirement",
+    title: "2026 IRS EITC Credit Estimator",
+    subtitle: "Rev. Proc. 2025-32 family tax credit up to $8,231 ($12,200 inv. cap)",
+    href: "/calculators?tool=eitc",
+    icon: CalculatorIcon,
+  },
+  {
+    title: "Senior COLA, IRMAA & $6,000 OBBBA",
+    subtitle: "Estimate 2026/2027 Part B IRMAA, SSI & Schedule 1-A bonus deduction",
+    href: "/calculators?tool=senior",
     icon: SeniorClockIcon,
   },
   {
-    title: "Disability ABLE (<46), SGA & GI Bill Screener",
-    subtitle: "Verify 2027 SGA limits, VA rating unlocks & approved GIDS schools",
-    href: "/categories/disability-and-veterans-support",
+    title: "Disability ABLE (<46), SGA & GI Bill",
+    subtitle: "Check 2026/2027 Blind & Non-Blind SGA, VA rating & live GIDS schools",
+    href: "/calculators?tool=disability",
     icon: MedalStarIcon,
   },
   {
-    title: "College Cost & Aid Scorecard Lookup",
-    subtitle: "Compare net price, Pell Grant eligibility & tuition-free options",
-    href: "/categories/education-and-scholarships",
+    title: "2026–27 Pell & College Scorecard",
+    subtitle: "Estimate $7,395 Max Pell & compare live college net prices",
+    href: "/calculators?tool=education",
     icon: GraduationCapIcon,
   },
   {
-    title: "EV Charger & Utility Rebate Finder",
-    subtitle: "Check charging incentives & state utility assistance by ZIP/state",
-    href: "/categories/ev-and-transportation-incentives",
+    title: "ZIP Utility Rates & EV Chargers",
+    subtitle: "NREL utility rates, nearby EV chargers & active state rebate rules",
+    href: "/calculators?tool=energy",
     icon: CarPlugIcon,
   },
   {
-    title: "FEMA Disaster & CPSC Recall Lookup",
-    subtitle: "Search OpenFEMA county IA declarations, safety recalls & unclaimed money",
-    href: "/categories/other-government-community",
+    title: "Disaster IHP, Recalls & State UI",
+    subtitle: "Live OpenFEMA counties, CPSC safety recalls, BLS UI & NAUPA money",
+    href: "/calculators?tool=disaster",
     icon: LifeBuoyIcon,
   },
 ];
@@ -87,44 +96,44 @@ const USE_CASES = [
   {
     title: "Families & Everyday Households",
     subtitle: "Food aid, cash support, childcare subsidies & utility bills",
-    href: "/categories/financial-assistance",
+    href: "/use-cases/families-and-households",
     icon: UsersFamilyIcon,
   },
   {
-    title: "Renters & First-Time Buyers",
-    subtitle: "Section 8 PHAs, emergency rental aid & homebuyer grants",
-    href: "/categories/housing-assistance",
-    icon: HomeIcon,
-  },
-  {
     title: "Students & Career Switchers",
-    subtitle: "Scholarships, Pell grants, free job training & UI benefits",
-    href: "/categories/education-and-scholarships",
+    subtitle: "2026–27 Pell grants, free job training & UI benefits",
+    href: "/use-cases/students-and-job-seekers",
     icon: BriefcaseIcon,
   },
   {
     title: "Retirees & Aging Parents",
-    subtitle: "Social Security, Medicare savings, meals & senior property relief",
-    href: "/categories/senior-citizens-and-retirement",
+    subtitle: "Social Security COLA, Medicare relief, $6k tax rule & AAA",
+    href: "/use-cases/seniors-and-retirees",
     icon: SeniorClockIcon,
   },
   {
     title: "Veterans & People with Disabilities",
-    subtitle: "SSDI/SSI, VA compensation, SAH housing & accredited free VSOs",
-    href: "/categories/disability-and-veterans-support",
+    subtitle: "SSDI/SSI, ABLE (<46), VA comp, SAH housing & free VSOs",
+    href: "/use-cases/veterans-and-disability",
     icon: MedalStarIcon,
   },
   {
     title: "Small Businesses & Nonprofits",
-    subtitle: "SBIR/STTR R&D, federal NOFOs, 501(c)(3) & rural/farm grants",
-    href: "/categories/business-grants-and-funding",
+    subtitle: "SAM.gov UEI & AOR track, SBIR/STTR, 501(c)(3) & USDA grants",
+    href: "/use-cases/business-and-nonprofits",
     icon: StorefrontIcon,
   },
   {
     title: "Disaster Relief & Emergency 211",
-    subtitle: "FEMA IHP grants, emergency food banks, Lifeline & consumer aid",
-    href: "/categories/other-government-community",
+    subtitle: "OpenFEMA county IA, emergency 211 food banks & recalls",
+    href: "/use-cases/disaster-recovery",
     icon: LifeBuoyIcon,
+  },
+  {
+    title: "Renters & First-Time Buyers",
+    subtitle: "Match Section 8 PHAs, rental relief & homebuyer grants",
+    href: "/finder?goal=housing",
+    icon: HomeIcon,
   },
 ];
 
@@ -334,9 +343,19 @@ export default function SiteHeader() {
                 aria-label="Browse by Use Case"
                 className="absolute right-0 top-full mt-2.5 w-[min(450px,calc(100vw-2rem))] rounded-2xl border border-[#563d2b] bg-[#291b12] p-3.5 shadow-2xl xl:left-0 xl:right-auto"
               >
-                <p className="mb-2 border-b border-[#442e20] pb-2 text-xs font-semibold uppercase tracking-wider text-[#e7ba8c]">
-                  Find Aid by Who You Are
-                </p>
+                <div className="mb-2 flex items-center justify-between border-b border-[#442e20] pb-2">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#e7ba8c]">
+                    Find Aid by Who You Are
+                  </p>
+                  <Link
+                    href="/use-cases"
+                    onClick={() => setOpenMenu(null)}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#e7ba8c] hover:underline"
+                  >
+                    <span>All Playbooks</span>
+                    <ArrowRightIcon size={12} />
+                  </Link>
+                </div>
                 <div className="space-y-1">
                   {USE_CASES.map((uc) => {
                     const IconComp = uc.icon;
@@ -366,24 +385,31 @@ export default function SiteHeader() {
           </div>
 
           <Link
-            href="/#gov-levels"
-            className="whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium text-[#decbb7] transition-colors hover:bg-[#3c291d] hover:text-[#fbf7f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d1975e]"
+            href="/finder"
+            className="whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-medium text-[#decbb7] transition-colors hover:bg-[#3c291d] hover:text-[#fbf7f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d1975e] xl:px-3.5 xl:text-sm"
           >
-            Federal &amp; State
+            Aid Finder
           </Link>
 
           <Link
-            href="/#how-it-works"
-            className="whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium text-[#decbb7] transition-colors hover:bg-[#3c291d] hover:text-[#fbf7f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d1975e]"
+            href="/local-help"
+            className="whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-medium text-[#decbb7] transition-colors hover:bg-[#3c291d] hover:text-[#fbf7f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d1975e] xl:px-3.5 xl:text-sm"
           >
-            How It Works
+            Local Help
+          </Link>
+
+          <Link
+            href="/alerts"
+            className="whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-medium text-[#decbb7] transition-colors hover:bg-[#3c291d] hover:text-[#fbf7f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d1975e] xl:px-3.5 xl:text-sm"
+          >
+            Alerts
           </Link>
         </nav>
 
         {/* Pill CTA & Mobile Trigger */}
         <div className="flex shrink-0 items-center gap-2">
           <Link
-            href="/categories/financial-assistance?tab=calculator"
+            href="/calculators"
             className="hidden items-center gap-2 whitespace-nowrap rounded-full bg-[#b3743c] px-4 py-2 text-xs font-semibold text-[#ffffff] transition-colors hover:bg-[#9c612e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e7ba8c] sm:inline-flex"
           >
             <span>Check Eligibility</span>
@@ -411,6 +437,58 @@ export default function SiteHeader() {
           className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-[#4c3525] bg-[#2b1d14] px-4 py-4 lg:hidden"
         >
           <div className="mx-auto max-w-7xl space-y-5">
+            <div>
+              <p className="mb-1.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-[#e7ba8c]">
+                Directories &amp; Matcher
+              </p>
+              <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+                <Link
+                  href="/finder"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-medium text-[#fbf7f2] transition-colors hover:bg-[#3c291d]"
+                >
+                  <span className="flex items-center gap-2">
+                    <SearchIcon size={14} className="shrink-0 text-[#e7ba8c]" />
+                    <span>Aid &amp; Grant Matcher</span>
+                  </span>
+                  <ArrowRightIcon size={14} className="shrink-0 text-[#d1975e]" />
+                </Link>
+                <Link
+                  href="/local-help"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-medium text-[#fbf7f2] transition-colors hover:bg-[#3c291d]"
+                >
+                  <span className="flex items-center gap-2">
+                    <MapPinIcon size={14} className="shrink-0 text-[#e7ba8c]" />
+                    <span>Local Help Directory</span>
+                  </span>
+                  <ArrowRightIcon size={14} className="shrink-0 text-[#d1975e]" />
+                </Link>
+                <Link
+                  href="/alerts"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-medium text-[#fbf7f2] transition-colors hover:bg-[#3c291d]"
+                >
+                  <span className="flex items-center gap-2">
+                    <AlertCircleIcon size={14} className="shrink-0 text-[#e7ba8c]" />
+                    <span>Deadlines &amp; Alerts</span>
+                  </span>
+                  <ArrowRightIcon size={14} className="shrink-0 text-[#d1975e]" />
+                </Link>
+                <Link
+                  href="/use-cases"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-medium text-[#fbf7f2] transition-colors hover:bg-[#3c291d]"
+                >
+                  <span className="flex items-center gap-2">
+                    <LayersIcon size={14} className="shrink-0 text-[#e7ba8c]" />
+                    <span>All Use-Case Playbooks</span>
+                  </span>
+                  <ArrowRightIcon size={14} className="shrink-0 text-[#d1975e]" />
+                </Link>
+              </div>
+            </div>
+
             <div>
               <p className="mb-1.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-[#e7ba8c]">
                 Calculators &amp; Live Tools
@@ -488,7 +566,7 @@ export default function SiteHeader() {
             </div>
 
             <Link
-              href="/categories/financial-assistance?tab=calculator"
+              href="/calculators"
               onClick={() => setMobileOpen(false)}
               className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full bg-[#b3743c] px-4 py-2 text-sm font-semibold text-[#ffffff] transition-colors hover:bg-[#9c612e]"
             >

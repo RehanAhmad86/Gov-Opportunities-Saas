@@ -14,25 +14,25 @@ const QUICK_TOOL_LINKS = [
   {
     title: "FPL Calculator",
     sub: "Income & SNAP check",
-    href: "/categories/financial-assistance?tab=calculator",
+    href: "/calculators?tool=fpl",
     icon: CalculatorIcon,
   },
   {
-    title: "Senior Benefit Check",
-    sub: "COLA & $6k tax rule",
-    href: "/categories/senior-citizens-and-retirement",
+    title: "2026 EITC Credit",
+    sub: "Up to $8,231 IRS est.",
+    href: "/calculators?tool=eitc",
     icon: SeniorClockIcon,
   },
   {
     title: "VA & ABLE Screener",
     sub: "GI Bill & <46 rules",
-    href: "/categories/disability-and-veterans-support",
+    href: "/calculators?tool=disability",
     icon: MedalStarIcon,
   },
   {
     title: "Disaster & 211 Lookup",
     sub: "OpenFEMA & recalls",
-    href: "/categories/other-government-community",
+    href: "/calculators?tool=disaster",
     icon: LifeBuoyIcon,
   },
 ];
@@ -68,22 +68,30 @@ export default function HeroSection() {
             </p>
 
             {/* Clickable Pill CTAs */}
-            <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-2.5">
-              <a
-                href="#categories"
+            <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5">
+              <Link
+                href="/finder"
                 className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full bg-[#b3743c] px-5 py-2 text-xs font-semibold text-[#ffffff] transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#9c612e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e7ba8c] sm:min-h-[42px] sm:px-6 sm:text-sm"
               >
-                <span>Browse All Categories</span>
+                <span>Run Aid Matcher</span>
                 <ArrowRightIcon size={15} />
-              </a>
+              </Link>
 
               <Link
-                href="/categories/financial-assistance?tab=calculator"
+                href="/calculators"
                 className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full border border-[#6e4b31] bg-[#2f2016] px-5 py-2 text-xs font-semibold text-[#fbf7f2] transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#3c291d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e7ba8c] sm:min-h-[42px] sm:px-6 sm:text-sm"
               >
                 <CalculatorIcon size={14} />
-                <span>Run Eligibility Calculator</span>
+                <span>Open Calculators Hub</span>
               </Link>
+
+              <a
+                href="#categories"
+                className="inline-flex items-center justify-center gap-1 px-2 py-1 text-xs font-medium text-[#e7ba8c] underline-offset-4 hover:underline sm:text-sm"
+              >
+                <span>Or browse all 17 categories</span>
+                <ArrowRightIcon size={13} />
+              </a>
             </div>
 
             {/* Trust Safeguards */}

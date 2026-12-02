@@ -11,11 +11,12 @@ const TOP_CATEGORIES = [
 ];
 
 const TOOLS_AND_LINKS = [
-  { label: "2026 FPL Calculator", href: "/categories/financial-assistance?tab=calculator" },
-  { label: "Federal & State Tiers", href: "/#gov-levels" },
-  { label: "How Discovery Works", href: "/#how-it-works" },
-  { label: "Planned Tiers", href: "/#plans" },
-  { label: "Contact & Corrections", href: "/#contact" },
+  { label: "Aid & Grant Matcher", href: "/finder" },
+  { label: "2026–27 Calculators Hub", href: "/calculators" },
+  { label: "Local Help Directory", href: "/local-help" },
+  { label: "Deadlines & Policy Alerts", href: "/alerts" },
+  { label: "Use-Case Playbooks", href: "/use-cases" },
+  { label: "Planned Tiers & Contact", href: "/#plans" },
 ];
 
 export default function SiteFooter() {

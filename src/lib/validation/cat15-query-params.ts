@@ -124,6 +124,11 @@ export const Cat15AlertsQuerySchema = z.object({
 
 export const Cat15QuickCheckSchema = z.object({
   state: z.string().trim().max(10).optional().default("CA"),
+  taxYear: z.coerce
+    .number()
+    .int()
+    .refine((v) => v === 2026 || v === 2027, { message: "Tax/benefit year must be 2026 or 2027" })
+    .catch(2026),
   age: z.coerce.number().int().min(18).max(115).catch(66),
   householdSize: z.coerce.number().int().min(1).max(10).catch(1),
   annualMagiUsd: z.coerce.number().min(0).max(5_000_000).catch(24000),
@@ -131,4 +136,8 @@ export const Cat15QuickCheckSchema = z.object({
     .enum(["single", "hoh", "mfj", "mfs"])
     .catch("single"),
   housingStatus: z.enum(["homeowner", "renter"]).catch("homeowner"),
+  bothSpouses65Plus: z
+    .enum(["true", "false", "1", "0"])
+    .optional()
+    .transform((v) => v !== "false" && v !== "0"),
 });
