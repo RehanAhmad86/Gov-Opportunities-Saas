@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { Types } from "mongoose";
 import {
   ACCOUNT_LOCKOUT_POLICY,
   SESSION_TTL_MS,
@@ -41,7 +42,7 @@ function getAppBaseUrl(originUrl?: string): string {
 }
 
 async function createSessionForUser(params: {
-  userId: unknown;
+  userId: Types.ObjectId | string;
   rememberMe: boolean;
   ctx: AuthRequestContext;
 }): Promise<{ rawToken: string; expiresAt: Date }> {
@@ -67,7 +68,7 @@ async function createSessionForUser(params: {
 }
 
 async function issueEmailVerification(params: {
-  userId: unknown;
+  userId: Types.ObjectId | string;
   email: string;
   fullName: string;
   ctx: AuthRequestContext;

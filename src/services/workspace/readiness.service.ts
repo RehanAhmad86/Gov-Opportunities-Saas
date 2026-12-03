@@ -173,7 +173,7 @@ export async function listAndSeedReadinessItems(
   const query =
     level === "household_and_track_b"
       ? { userId: user.id }
-      : { userId: user.id, track: "household" };
+      : { userId: user.id, track: "household" as const };
 
   const docs = await DocumentReadinessModel.find(query)
     .sort({ track: 1, createdAt: 1 })

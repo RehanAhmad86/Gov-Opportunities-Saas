@@ -1626,8 +1626,13 @@ export function buildBriefTargetFromDocs(params: {
     })),
     structuredTables: (opportunity?.structuredTables ?? []).map((t) => ({
       title: t.title,
-      columns: t.columns,
-      rows: t.rows,
+      columns: Array.from(t.columns ?? []).map((c) => String(c ?? "")),
+      rows: Array.from(t.rows ?? []).map((r) => {
+        const raw = r as unknown;
+        return Array.isArray(raw)
+          ? raw.map((cell) => String(cell ?? ""))
+          : [];
+      }),
     })),
     pipelineStage: stage,
     pipelinePriority: pipelineItem?.priority ?? null,

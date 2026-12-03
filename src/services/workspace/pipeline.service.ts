@@ -194,7 +194,7 @@ export async function createPipelineItem(
     const officialUrl =
       opp.officialApplicationUrl || opp.officialSourceUrl || "";
     const checklistItems = buildStarterChecklist(
-      opp.requiredDocuments,
+      opp.requiredDocuments ?? undefined,
       opp.primaryCategory
     );
 

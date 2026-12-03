@@ -127,26 +127,39 @@ export default function CalculatorsWorkspace({
     let payload: Record<string, unknown>;
 
     switch (activeTool) {
-      case "fpl":
+      case "fpl": {
+        const regionState =
+          initialFpl.region === "ak"
+            ? "AK"
+            : initialFpl.region === "hi"
+              ? "HI"
+              : "";
+        const pct = initialFpl.percentOfFpl ?? 100;
         payload = {
           toolId: "fpl",
-          ruleYear: 2026,
-          stateCode: initialFpl.input.state,
-          label: `2026 FPL (${initialFpl.input.state}, Size ${initialFpl.input.householdSize})`,
-          headlineVerdict: `${initialFpl.fplPercentage}% FPL`,
-          estimatedValueUsd: initialFpl.fplThreshold100Usd,
+          ruleYear: initialFpl.year,
+          stateCode: regionState,
+          label: `${initialFpl.year} FPL (${initialFpl.regionLabel}, Size ${initialFpl.householdSize})`,
+          headlineVerdict:
+            initialFpl.percentOfFpl !== null
+              ? `${initialFpl.percentOfFpl}% FPL`
+              : `$${initialFpl.fpl100AnnualUsd.toLocaleString("en-US")} (100% FPL)`,
+          estimatedValueUsd: initialFpl.fpl100AnnualUsd,
           inputsSnapshot: {
-            state: initialFpl.input.state,
-            householdSize: initialFpl.input.householdSize,
-            annualIncomeUsd: initialFpl.input.annualIncomeUsd,
+            state: regionState,
+            householdSize: initialFpl.householdSize,
+            annualIncomeUsd: initialFpl.reportedAnnualIncomeUsd ?? 0,
           },
           resultSummary: {
-            fplPercentage: initialFpl.fplPercentage,
-            fplThreshold100Usd: initialFpl.fplThreshold100Usd,
-            eligibleProgramCount: initialFpl.programs.filter((p) => p.eligible).length,
+            fplPercentage: pct,
+            fplThreshold100Usd: initialFpl.fpl100AnnualUsd,
+            eligibleProgramCount: initialFpl.benchmarks.filter(
+              (p) => p.eligibleAtReportedIncome === true
+            ).length,
           },
         };
         break;
+      }
       case "eitc":
         payload = {
           toolId: "eitc",
@@ -168,73 +181,88 @@ export default function CalculatorsWorkspace({
           },
         };
         break;
-      case "senior":
+      case "senior": {
+        const mspTier = initialSenior.mspQmb100Eligible
+          ? "QMB Eligible (<=100% FPL)"
+          : initialSenior.mspSlmb120Eligible
+            ? "SLMB Eligible (<=120% FPL)"
+            : initialSenior.mspQi135Eligible
+              ? "QI Eligible (<=135% FPL)"
+              : "Above MSP Income Guideline";
         payload = {
           toolId: "senior",
-          ruleYear: 2026,
-          stateCode: initialSenior.state,
-          label: `Senior Benefits & IRMAA (${initialSenior.state})`,
-          headlineVerdict: initialSenior.medicareSavingsStatus,
-          estimatedValueUsd: initialSenior.obbbaSeniorDeductionUsd,
+          ruleYear: initialSenior.taxYear,
+          stateCode: initialSenior.stateCode,
+          label: `Senior Benefits & IRMAA (${initialSenior.stateCode})`,
+          headlineVerdict: mspTier,
+          estimatedValueUsd: initialSenior.estimatedSeniorDeductionUsd,
           inputsSnapshot: {
-            state: initialSenior.state,
-            age: initialSenior.input.age,
-            householdSize: initialSenior.input.householdSize,
-            annualMagiUsd: initialSenior.input.annualMagiUsd,
-            filingStatus: initialSenior.input.filingStatus,
+            state: initialSenior.stateCode,
+            age: initialSenior.age,
+            householdSize: initialSenior.householdSize,
+            annualMagiUsd: initialSenior.annualMagiUsd,
+            filingStatus: initialSenior.filingStatus,
           },
           resultSummary: {
-            partBPremiumMonthlyUsd: initialSenior.irmaaTier.totalPartBPremiumUsd,
-            obbbaDeductionUsd: initialSenior.obbbaSeniorDeductionUsd,
-            mspTier: initialSenior.medicareSavingsStatus,
+            partBPremiumMonthlyUsd: initialSenior.medicarePartBMonthlyUsd,
+            obbbaDeductionUsd: initialSenior.estimatedSeniorDeductionUsd,
+            mspTier,
           },
         };
         break;
+      }
       case "disability":
         payload = {
           toolId: "disability",
           ruleYear: 2026,
-          stateCode: initialDisability.state,
-          label: `Disability SGA & ABLE (${initialDisability.state})`,
-          headlineVerdict: initialDisability.sgaStatusLabel,
-          estimatedValueUsd: initialDisability.sgaLimitUsd,
+          stateCode: initialDisability.stateCode,
+          label: `Disability SGA & ABLE (${initialDisability.stateCode})`,
+          headlineVerdict: initialDisability.belowApplicable2026Sga
+            ? "Under 2026 SGA Cap"
+            : "Above 2026 SGA Cap",
+          estimatedValueUsd: initialDisability.applicable2026SgaLimitUsd,
           inputsSnapshot: {
-            state: initialDisability.state,
+            state: initialDisability.stateCode,
             track: initialDisability.track,
-            vaRatingPct: initialDisability.input.vaRatingPct,
-            disabilityOnsetAge: initialDisability.input.disabilityOnsetAge,
-            monthlyEarningsUsd: initialDisability.input.monthlyEarningsUsd,
-            isBlind: initialDisability.input.isBlind,
+            vaRatingPct: initialDisability.vaRatingPct,
+            disabilityOnsetAge: initialDisability.disabilityOnsetAge,
+            monthlyEarningsUsd: initialDisability.monthlyEarningsUsd,
+            isBlind: initialDisability.isBlind,
           },
           resultSummary: {
-            ableEligible: initialDisability.ableEligible,
-            underSgaCap: initialDisability.underSgaCap,
-            sgaLimitUsd: initialDisability.sgaLimitUsd,
+            ableEligible: initialDisability.ableEligibleUnder46,
+            underSgaCap: initialDisability.belowApplicable2026Sga,
+            sgaLimitUsd: initialDisability.applicable2026SgaLimitUsd,
           },
         };
         break;
-      case "education":
+      case "education": {
+        const fplPercent = Math.round(
+          (initialPell.familyAgiUsd / Math.max(1, initialPell.fpl100AnnualUsd)) *
+            100
+        );
         payload = {
           toolId: "education",
           ruleYear: 2026,
-          stateCode: initialPell.state,
-          label: `2026-27 Pell Estimator (${initialPell.state})`,
-          headlineVerdict: initialPell.tierLabel,
-          estimatedValueUsd: initialPell.estimatedPellUsd,
+          stateCode: initialPell.stateCode,
+          label: `2026-27 Pell Estimator (${initialPell.stateCode})`,
+          headlineVerdict: initialPell.likelyTier,
+          estimatedValueUsd: initialPell.adjustedMaxAwardUsd,
           inputsSnapshot: {
-            state: initialPell.state,
+            state: initialPell.stateCode,
             householdSize: initialPell.householdSize,
             familyAgiUsd: initialPell.familyAgiUsd,
             isSingleParent: initialPell.isSingleParent,
             enrollmentIntensity: initialPell.enrollmentIntensity,
           },
           resultSummary: {
-            estimatedPellUsd: initialPell.estimatedPellUsd,
-            fplPercent: initialPell.fplPercent,
-            tierLabel: initialPell.tierLabel,
+            estimatedPellUsd: initialPell.adjustedMaxAwardUsd,
+            fplPercent,
+            tierLabel: initialPell.likelyTier,
           },
         };
         break;
+      }
       case "energy":
         payload = {
           toolId: "energy",
@@ -255,16 +283,16 @@ export default function CalculatorsWorkspace({
         payload = {
           toolId: "disaster",
           ruleYear: 2026,
-          stateCode: initialDisaster.state,
-          label: `Disaster & UI Snapshot (${initialDisaster.state})`,
-          headlineVerdict: `${initialDisaster.openFemaIaDeclarations.length} IA declarations · Max $${initialBls.maxWeeklyBenefitUsd ?? 0}/wk UI`,
-          estimatedValueUsd: initialBls.maxWeeklyBenefitUsd ?? null,
+          stateCode: initialDisaster.stateCode,
+          label: `Disaster & UI Snapshot (${initialDisaster.stateCode})`,
+          headlineVerdict: `${initialDisaster.femaDeclarations.length} declarations · Max $${initialBls.stateRule.maxWeeklyUsd}/wk UI`,
+          estimatedValueUsd: initialBls.stateRule.maxWeeklyUsd,
           inputsSnapshot: {
-            state: initialDisaster.state,
-            county: initialDisaster.countyQuery,
+            state: initialDisaster.stateCode,
+            county: "",
           },
           resultSummary: {
-            activeIaCount: initialDisaster.openFemaIaDeclarations.length,
+            activeIaCount: initialDisaster.femaDeclarations.length,
             cpscRecallsCount: initialDisaster.cpscRecalls.length,
           },
         };
