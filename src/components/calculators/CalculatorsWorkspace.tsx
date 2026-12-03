@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import {
   EducationPellScorecardPanel,
@@ -114,7 +116,185 @@ export default function CalculatorsWorkspace({
   initialDisaster,
   initialBls,
 }: CalculatorsWorkspaceProps) {
+  const router = useRouter();
   const [activeTool, setActiveTool] = useState<CalculatorToolId>(initialTool);
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [saveMessage, setSaveMessage] = useState<string | null>(null);
+
+  const saveCurrentBenchmarkSnapshot = async () => {
+    setSaveState("saving");
+    setSaveMessage(null);
+    let payload: Record<string, unknown>;
+
+    switch (activeTool) {
+      case "fpl":
+        payload = {
+          toolId: "fpl",
+          ruleYear: 2026,
+          stateCode: initialFpl.input.state,
+          label: `2026 FPL (${initialFpl.input.state}, Size ${initialFpl.input.householdSize})`,
+          headlineVerdict: `${initialFpl.fplPercentage}% FPL`,
+          estimatedValueUsd: initialFpl.fplThreshold100Usd,
+          inputsSnapshot: {
+            state: initialFpl.input.state,
+            householdSize: initialFpl.input.householdSize,
+            annualIncomeUsd: initialFpl.input.annualIncomeUsd,
+          },
+          resultSummary: {
+            fplPercentage: initialFpl.fplPercentage,
+            fplThreshold100Usd: initialFpl.fplThreshold100Usd,
+            eligibleProgramCount: initialFpl.programs.filter((p) => p.eligible).length,
+          },
+        };
+        break;
+      case "eitc":
+        payload = {
+          toolId: "eitc",
+          ruleYear: 2026,
+          stateCode: "",
+          label: `2026 IRS EITC (${initialEitc.qualifyingChildren} children)`,
+          headlineVerdict: initialEitc.phaseStatus,
+          estimatedValueUsd: initialEitc.estimatedEitcUsd,
+          inputsSnapshot: {
+            filingStatus: initialEitc.filingStatus,
+            qualifyingChildren: initialEitc.qualifyingChildren,
+            earnedIncomeUsd: initialEitc.earnedIncomeUsd,
+            agiUsd: initialEitc.agiUsd,
+            investmentIncomeUsd: initialEitc.investmentIncomeUsd,
+          },
+          resultSummary: {
+            estimatedEitcUsd: initialEitc.estimatedEitcUsd,
+            phaseStatus: initialEitc.phaseStatus,
+          },
+        };
+        break;
+      case "senior":
+        payload = {
+          toolId: "senior",
+          ruleYear: 2026,
+          stateCode: initialSenior.state,
+          label: `Senior Benefits & IRMAA (${initialSenior.state})`,
+          headlineVerdict: initialSenior.medicareSavingsStatus,
+          estimatedValueUsd: initialSenior.obbbaSeniorDeductionUsd,
+          inputsSnapshot: {
+            state: initialSenior.state,
+            age: initialSenior.input.age,
+            householdSize: initialSenior.input.householdSize,
+            annualMagiUsd: initialSenior.input.annualMagiUsd,
+            filingStatus: initialSenior.input.filingStatus,
+          },
+          resultSummary: {
+            partBPremiumMonthlyUsd: initialSenior.irmaaTier.totalPartBPremiumUsd,
+            obbbaDeductionUsd: initialSenior.obbbaSeniorDeductionUsd,
+            mspTier: initialSenior.medicareSavingsStatus,
+          },
+        };
+        break;
+      case "disability":
+        payload = {
+          toolId: "disability",
+          ruleYear: 2026,
+          stateCode: initialDisability.state,
+          label: `Disability SGA & ABLE (${initialDisability.state})`,
+          headlineVerdict: initialDisability.sgaStatusLabel,
+          estimatedValueUsd: initialDisability.sgaLimitUsd,
+          inputsSnapshot: {
+            state: initialDisability.state,
+            track: initialDisability.track,
+            vaRatingPct: initialDisability.input.vaRatingPct,
+            disabilityOnsetAge: initialDisability.input.disabilityOnsetAge,
+            monthlyEarningsUsd: initialDisability.input.monthlyEarningsUsd,
+            isBlind: initialDisability.input.isBlind,
+          },
+          resultSummary: {
+            ableEligible: initialDisability.ableEligible,
+            underSgaCap: initialDisability.underSgaCap,
+            sgaLimitUsd: initialDisability.sgaLimitUsd,
+          },
+        };
+        break;
+      case "education":
+        payload = {
+          toolId: "education",
+          ruleYear: 2026,
+          stateCode: initialPell.state,
+          label: `2026-27 Pell Estimator (${initialPell.state})`,
+          headlineVerdict: initialPell.tierLabel,
+          estimatedValueUsd: initialPell.estimatedPellUsd,
+          inputsSnapshot: {
+            state: initialPell.state,
+            householdSize: initialPell.householdSize,
+            familyAgiUsd: initialPell.familyAgiUsd,
+            isSingleParent: initialPell.isSingleParent,
+            enrollmentIntensity: initialPell.enrollmentIntensity,
+          },
+          resultSummary: {
+            estimatedPellUsd: initialPell.estimatedPellUsd,
+            fplPercent: initialPell.fplPercent,
+            tierLabel: initialPell.tierLabel,
+          },
+        };
+        break;
+      case "energy":
+        payload = {
+          toolId: "energy",
+          ruleYear: 2026,
+          stateCode: "",
+          label: "ZIP Utility & EV Lookup",
+          headlineVerdict: "NREL Rate Benchmark Saved",
+          estimatedValueUsd: null,
+          inputsSnapshot: { zip: "", state: "" },
+          resultSummary: {
+            utilityName: "NREL Lookup",
+            residentialRateCents: null,
+            evStationCount: 0,
+          },
+        };
+        break;
+      case "disaster":
+        payload = {
+          toolId: "disaster",
+          ruleYear: 2026,
+          stateCode: initialDisaster.state,
+          label: `Disaster & UI Snapshot (${initialDisaster.state})`,
+          headlineVerdict: `${initialDisaster.openFemaIaDeclarations.length} IA declarations · Max $${initialBls.maxWeeklyBenefitUsd ?? 0}/wk UI`,
+          estimatedValueUsd: initialBls.maxWeeklyBenefitUsd ?? null,
+          inputsSnapshot: {
+            state: initialDisaster.state,
+            county: initialDisaster.countyQuery,
+          },
+          resultSummary: {
+            activeIaCount: initialDisaster.openFemaIaDeclarations.length,
+            cpscRecallsCount: initialDisaster.cpscRecalls.length,
+          },
+        };
+        break;
+    }
+
+    try {
+      const res = await fetch("/api/workspace/calculations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (res.status === 401) {
+        router.push("/login?next=/calculators");
+        return;
+      }
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        setSaveState("error");
+        setSaveMessage(json.error || "Unable to save check.");
+        return;
+      }
+      window.dispatchEvent(new Event("fga-auth-changed"));
+      setSaveState("saved");
+      setSaveMessage("Saved to your Calculators & Stacking Workspace.");
+    } catch {
+      setSaveState("error");
+      setSaveMessage("Network error saving calculation.");
+    }
+  };
 
   const selectTool = useCallback((tool: CalculatorToolId) => {
     setActiveTool(tool);
@@ -203,6 +383,40 @@ export default function CalculatorsWorkspace({
             initialBls={initialBls}
           />
         )}
+      </div>
+
+      {/* Save Check & Benefit Stacking Action Bar */}
+      <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#d6c5af] bg-[#ffffff] p-4 sm:flex-row sm:items-center">
+        <div className="text-xs text-[#594436]">
+          <strong className="text-[#1f140e]">Track Eligibility &amp; Cliff Effects:</strong>{" "}
+          Save a snapshot of this tool to unlock the Benefit Stacking Guide and annual
+          threshold checks.
+          {saveMessage ? (
+            <span
+              className={`ml-2 font-semibold ${
+                saveState === "error" ? "text-red-700" : "text-emerald-700"
+              }`}
+            >
+              {saveMessage}
+            </span>
+          ) : null}
+        </div>
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={saveState === "saving"}
+            onClick={() => void saveCurrentBenchmarkSnapshot()}
+            className="rounded-full bg-[#b3743c] px-4 py-2 text-xs font-semibold text-[#ffffff] hover:bg-[#9c612e] disabled:opacity-60"
+          >
+            {saveState === "saving" ? "Saving..." : "Save Check to Workspace"}
+          </button>
+          <Link
+            href="/dashboard/calculators"
+            className="rounded-full border border-[#cbb8a0] px-4 py-2 text-xs font-semibold text-[#3f2d22] hover:bg-[#faf6f0]"
+          >
+            Saved Checks &amp; Stacking →
+          </Link>
+        </div>
       </div>
     </section>
   );

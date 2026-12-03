@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import GuestPreviewBanner from "@/components/auth/GuestPreviewBanner";
 import OpportunityCard from "@/components/opportunities/OpportunityCard";
 import {
   ChevronLeftIcon,
@@ -23,6 +25,7 @@ interface FinderWorkspaceProps {
   initialItems: OpportunityListItemDTO[];
   initialPagination: PaginationMeta;
   initialCategoryCounts: Array<{ category: string; count: number }>;
+  initialGuestLimited?: boolean;
 }
 
 const GOAL_OPTIONS: Array<{ id: FinderGoalKey; label: string }> = [
@@ -55,13 +58,17 @@ export default function FinderWorkspace({
   initialItems,
   initialPagination,
   initialCategoryCounts,
+  initialGuestLimited = false,
 }: FinderWorkspaceProps) {
+  const router = useRouter();
   const [filters, setFilters] = useState<FinderQueryFilters>(initialFilters);
   const [searchInput, setSearchInput] = useState(initialFilters.q);
   const [items, setItems] = useState(initialItems);
   const [pagination, setPagination] = useState(initialPagination);
   const [categoryCounts, setCategoryCounts] = useState(initialCategoryCounts);
+  const [guestLimited, setGuestLimited] = useState(initialGuestLimited);
   const [loading, setLoading] = useState(false);
+  const [presetMsg, setPresetMsg] = useState<string | null>(null);
 
   const isFirst = useRef(true);
   const abortRef = useRef<AbortController | null>(null);
@@ -129,11 +136,13 @@ export default function FinderWorkspace({
           items?: OpportunityListItemDTO[];
           pagination?: PaginationMeta;
           categoryCounts?: Array<{ category: string; count: number }>;
+          guestLimited?: boolean;
         };
         if (res.ok && json.ok && json.items && json.pagination) {
           setItems(json.items);
           setPagination(json.pagination);
           if (json.categoryCounts) setCategoryCounts(json.categoryCounts);
+          setGuestLimited(Boolean(json.guestLimited));
         }
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
@@ -333,11 +342,60 @@ export default function FinderWorkspace({
             </label>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5c371d]">
-            <ShieldCheckIcon size={13} />
-            <span>{pagination.total} matching verified records</span>
-          </span>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={async () => {
+                const defaultName = [
+                  filters.state || "All US",
+                  filters.goal !== "all" ? filters.goal.replace("_", " ") : "All Aid",
+                  filters.grantsOnly ? "Grants Only" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" · ");
+                const res = await fetch("/api/workspace/preferences/presets", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    name: defaultName.slice(0, 60),
+                    q: filters.q,
+                    state: filters.state,
+                    goal: filters.goal,
+                    audience: filters.audience,
+                    level: filters.level,
+                    grantsOnly: filters.grantsOnly,
+                    govOnly: filters.govOnly,
+                  }),
+                });
+                const json = (await res.json()) as { ok?: boolean; error?: string };
+                if (res.status === 401) {
+                  router.push("/login?next=/finder");
+                  return;
+                }
+                setPresetMsg(
+                  res.ok && json.ok
+                    ? "Saved preset to Alert Preferences."
+                    : json.error || "Unable to save preset."
+                );
+              }}
+              className="rounded-full border border-[#cbb8a0] bg-[#faf6f0] px-3 py-1 text-xs font-semibold text-[#5c371d] hover:border-[#b3743c]"
+            >
+              Save Search Preset
+            </button>
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5c371d]">
+              <ShieldCheckIcon size={13} />
+              <span>{pagination.total} matching verified records</span>
+            </span>
+          </div>
         </div>
+        {presetMsg ? (
+          <p className="mt-2 text-xs font-medium text-[#8a572a]">
+            {presetMsg}{" "}
+            <Link href="/dashboard/preferences" className="underline">
+              Manage Presets &amp; Alerts →
+            </Link>
+          </p>
+        ) : null}
       </div>
 
       {/* Category Distribution Bar */}
@@ -393,7 +451,16 @@ export default function FinderWorkspace({
         </div>
       )}
 
-      {pagination.totalPages > 1 && (
+      {guestLimited && !loading ? (
+        <GuestPreviewBanner
+          shownCount={items.length}
+          totalMatched={pagination.total}
+          resourceLabel="matching programs"
+          currentPath="/finder"
+        />
+      ) : null}
+
+      {pagination.totalPages > 1 && !guestLimited && (
         <div className="flex items-center justify-between rounded-2xl border border-[#e4d8c8] bg-[#ffffff] px-4 py-3 text-sm">
           <span className="text-xs text-[#594436]">
             Page <strong>{pagination.page}</strong> of{" "}
@@ -423,6 +490,25 @@ export default function FinderWorkspace({
           </div>
         </div>
       )}
+
+      {/* Custom Missing-Grant Concierge Callout */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#d6c5af] bg-[#ffffff] px-5 py-4">
+        <div>
+          <p className="text-sm font-semibold text-[#1f140e]">
+            Can&apos;t find an exact county, municipal, or specialized grant?
+          </p>
+          <p className="text-xs text-[#594436]">
+            Paid members can request custom aid research and import matched
+            official options directly into My Pipeline.
+          </p>
+        </div>
+        <Link
+          href="/dashboard/requests"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#231710] px-4 py-2 text-xs font-semibold text-[#fbf7f2] hover:bg-[#3c291d]"
+        >
+          <span>Request Custom Aid Research →</span>
+        </Link>
+      </div>
     </section>
   );
 }

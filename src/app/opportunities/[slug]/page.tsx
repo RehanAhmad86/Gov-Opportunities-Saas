@@ -6,6 +6,8 @@ import { Suspense } from "react";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
 import DocumentChecklist from "@/components/opportunities/DocumentChecklist";
+import SaveToPipelineButton from "@/components/opportunities/SaveToPipelineButton";
+import PdfDownloadButton from "@/components/exports/PdfDownloadButton";
 import StatusBadge from "@/components/opportunities/StatusBadge";
 import {
   AlertCircleIcon,
@@ -541,6 +543,16 @@ async function OpportunityDetailContent({
                 <ExternalLinkIcon size={13} className="shrink-0" />
               </a>
             )}
+
+            <div className="mt-2.5 space-y-2">
+              <SaveToPipelineButton opportunityId={item.id} compact={false} />
+              <PdfDownloadButton
+                endpointUrl={`/api/exports/pdf/opportunity/${encodeURIComponent(item.slug)}`}
+                label="Download Readiness Packet (PDF)"
+                variant="outline"
+                fullWidth
+              />
+            </div>
 
             <p className="mt-3 text-xs leading-relaxed text-[#594436]">
               FindGovAid never charges application fees or collects sensitive SSN/bank

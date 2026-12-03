@@ -10,6 +10,11 @@ import {
   SearchIcon,
   ShieldCheckIcon,
 } from "@/components/ui/Icons";
+import {
+  buildGuestAwarePagination,
+  resolveDiscoveryWindow,
+} from "@/lib/auth/guest-limits";
+import { getCurrentUser } from "@/lib/auth/session";
 import { parseFinderQuery } from "@/lib/validation/platform-query-params";
 import { queryCrossCategoryFinder } from "@/services/platform/discovery-hub.service";
 
@@ -39,15 +44,33 @@ async function FinderLiveBody({
 }) {
   await connection();
   const sp = await searchParams;
-  const initialFilters = parseFinderQuery(sp);
+  const parsedFilters = parseFinderQuery(sp);
+  const session = await getCurrentUser();
+  const { isGuest, effectiveLimit, effectivePage } = resolveDiscoveryWindow(
+    session?.user ?? null,
+    "finder",
+    parsedFilters.page,
+    parsedFilters.limit
+  );
+  const initialFilters = {
+    ...parsedFilters,
+    page: effectivePage,
+    limit: effectiveLimit,
+  };
   const data = await queryCrossCategoryFinder(initialFilters);
+  const gated = buildGuestAwarePagination(
+    data.pagination,
+    isGuest,
+    data.items.length
+  );
 
   return (
     <FinderWorkspace
       initialFilters={initialFilters}
       initialItems={data.items}
-      initialPagination={data.pagination}
+      initialPagination={gated.pagination}
       initialCategoryCounts={data.categoryCounts}
+      initialGuestLimited={gated.guestLimited}
     />
   );
 }

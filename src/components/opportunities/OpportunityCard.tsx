@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SaveToPipelineButton from "@/components/opportunities/SaveToPipelineButton";
 import {
   ArrowRightIcon,
   CalendarIcon,
@@ -224,6 +225,7 @@ export default function OpportunityCard({ item }: OpportunityCardProps) {
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
+            <SaveToPipelineButton opportunityId={item.id} compact />
             {primaryPortalUrl && portalHost && (
               <a
                 href={primaryPortalUrl}

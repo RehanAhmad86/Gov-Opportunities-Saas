@@ -10,6 +10,11 @@ import {
   MapPinIcon,
   ShieldCheckIcon,
 } from "@/components/ui/Icons";
+import {
+  buildGuestAwarePagination,
+  resolveDiscoveryWindow,
+} from "@/lib/auth/guest-limits";
+import { getCurrentUser } from "@/lib/auth/session";
 import { LocalHelpQuerySchema } from "@/lib/validation/platform-query-params";
 import { queryAllServiceProviders } from "@/services/platform/discovery-hub.service";
 
@@ -63,14 +68,32 @@ async function LocalHelpLiveBody({
         limit: 18,
       };
 
-  const data = await queryAllServiceProviders(filters);
+  const session = await getCurrentUser();
+  const { isGuest, effectiveLimit, effectivePage } = resolveDiscoveryWindow(
+    session?.user ?? null,
+    "localHelp",
+    filters.page,
+    filters.limit
+  );
+
+  const data = await queryAllServiceProviders({
+    ...filters,
+    page: effectivePage,
+    limit: effectiveLimit,
+  });
+  const gated = buildGuestAwarePagination(
+    data.pagination,
+    isGuest,
+    data.items.length
+  );
 
   return (
     <LocalHelpDirectory
       initialItems={data.items}
-      initialPagination={data.pagination}
+      initialPagination={gated.pagination}
       initialFacets={data.facets}
       initialCategory={filters.category}
+      initialGuestLimited={gated.guestLimited}
     />
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import {
   ArrowRightIcon,
@@ -21,12 +22,47 @@ export default function ContactSection() {
   const [topic, setTopic] = useState(TOPICS[0]);
   const [stateCode, setStateCode] = useState("");
   const [message, setMessage] = useState("");
+  const [companyWebsite, setCompanyWebsite] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [referenceId, setReferenceId] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim() || !email.trim() || !message.trim()) return;
-    setSubmitted(true);
+    setSubmitting(true);
+    setErrorMsg(null);
+    try {
+      const res = await fetch("/api/contact/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          email,
+          topic,
+          stateCode,
+          message,
+          companyWebsite,
+        }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        referenceId?: string;
+        error?: string;
+      };
+      if (!res.ok || !data.ok) {
+        setErrorMsg(data.error || "Unable to send feedback right now.");
+        setSubmitting(false);
+        return;
+      }
+      setReferenceId(data.referenceId || null);
+      setSubmitted(true);
+    } catch {
+      setErrorMsg("Network error submitting message.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   function handleReset() {
@@ -34,6 +70,9 @@ export default function ContactSection() {
     setEmail("");
     setStateCode("");
     setMessage("");
+    setCompanyWebsite("");
+    setReferenceId(null);
+    setErrorMsg(null);
     setSubmitted(false);
   }
 
@@ -78,11 +117,22 @@ export default function ContactSection() {
                 </ul>
               </div>
 
-              <div className="mt-6 rounded-xl border border-[#4c3525] bg-[#2b1d14] px-3.5 py-2.5 text-[11px] leading-relaxed text-[#decbb7]">
-                <strong className="text-[#e7ba8c]">Important Boundary:</strong>{" "}
-                FindGovAid provides discovery tools only. We cannot submit benefit
-                or grant applications on your behalf—always apply directly on
-                official government sites.
+              <div className="mt-6 space-y-2.5">
+                <div className="rounded-xl border border-[#4c3525] bg-[#2b1d14] px-3.5 py-2.5 text-[11px] leading-relaxed text-[#decbb7]">
+                  <strong className="text-[#e7ba8c]">Important Boundary:</strong>{" "}
+                  FindGovAid provides discovery tools only. We cannot submit benefit
+                  or grant applications on your behalf—always apply directly on
+                  official government sites.
+                </div>
+                <div className="rounded-xl border border-[#5c3e2a] bg-[#332217] px-3.5 py-2.5 text-[11px] text-[#decbb7]">
+                  Need personalized missing-grant research tracked to your profile?{" "}
+                  <Link
+                    href="/dashboard/requests"
+                    className="font-semibold text-[#e7ba8c] underline"
+                  >
+                    Open Member Custom Aid Requests →
+                  </Link>
+                </div>
               </div>
             </div>
 
@@ -102,8 +152,8 @@ export default function ContactSection() {
                     <span className="font-medium text-[#1f140e]">{email}</span>.
                     <br />
                     <span className="text-[11px] text-[#764827]">
-                      Frontend preview mode — connect your mail webhook when
-                      deploying notifications.
+                      Saved to our catalog review queue
+                      {referenceId ? ` (Ref: ${referenceId})` : ""}.
                     </span>
                   </p>
                   <button
@@ -218,15 +268,38 @@ export default function ContactSection() {
                     />
                   </div>
 
+                  {errorMsg ? (
+                    <div
+                      role="alert"
+                      className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-800"
+                    >
+                      {errorMsg}
+                    </div>
+                  ) : null}
+
+                  {/* Invisible anti-spam honeypot */}
+                  <div className="hidden" aria-hidden="true">
+                    <label htmlFor="contact-website">Website</label>
+                    <input
+                      id="contact-website"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={companyWebsite}
+                      onChange={(e) => setCompanyWebsite(e.target.value)}
+                    />
+                  </div>
+
                   <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
                     <span className="text-[11px] text-[#594436]">
                       No spam · Never shared with third-party brokers
                     </span>
                     <button
                       type="submit"
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#b3743c] px-6 py-2.5 text-xs font-semibold text-[#ffffff] transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#9c612e] sm:w-auto sm:text-sm"
+                      disabled={submitting}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#b3743c] px-6 py-2.5 text-xs font-semibold text-[#ffffff] transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#9c612e] disabled:opacity-50 sm:w-auto sm:text-sm"
                     >
-                      <span>Send Message</span>
+                      <span>{submitting ? "Sending..." : "Send Message"}</span>
                       <ArrowRightIcon size={14} />
                     </button>
                   </div>

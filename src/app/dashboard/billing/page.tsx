@@ -1,0 +1,106 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import BillingPortalPanel from "@/components/billing/BillingPortalPanel";
+import SiteFooter from "@/components/layout/SiteFooter";
+import SiteHeader from "@/components/layout/SiteHeader";
+import { ChevronLeftIcon, ShieldCheckIcon } from "@/components/ui/Icons";
+import {
+  getUserEntitlementSummary,
+  refreshUsageWindowIfExpired,
+} from "@/lib/auth/entitlements";
+import { getCurrentUser } from "@/lib/auth/session";
+import { getActiveSubscriptionForUser } from "@/services/billing/subscription.service";
+
+export const metadata: Metadata = {
+  title: "Billing, Plan & Quotas — FindGovAid",
+  description:
+    "View your active FindGovAid membership tier, monthly PDF & sourcing quotas, and renewal settings.",
+};
+
+async function BillingLiveBody({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  await connection();
+  const session = await getCurrentUser();
+  if (!session) {
+    redirect("/login?next=/dashboard/billing");
+  }
+
+  await refreshUsageWindowIfExpired(session.user.id);
+  const refreshed = (await getCurrentUser()) ?? session;
+  const { entitlements } = getUserEntitlementSummary(refreshed.user);
+  const subscription = await getActiveSubscriptionForUser(refreshed.user.id);
+
+  const sp = await searchParams;
+  const checkoutStatus = Array.isArray(sp.checkout)
+    ? sp.checkout[0]
+    : sp.checkout;
+
+  return (
+    <BillingPortalPanel
+      user={refreshed.user}
+      entitlements={entitlements}
+      subscription={subscription}
+      checkoutStatus={checkoutStatus}
+    />
+  );
+}
+
+export default function BillingDashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  return (
+    <div className="flex min-h-screen flex-col bg-[#f3ede2]">
+      <SiteHeader />
+
+      <section className="relative overflow-hidden bg-[#2b1d14] text-[#fbf7f2]">
+        <div className="mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-6 sm:pb-10 sm:pt-8 lg:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#decbb7]">
+            <Link
+              href="/account"
+              className="inline-flex items-center gap-1.5 font-medium hover:text-[#fbf7f2]"
+            >
+              <ChevronLeftIcon size={14} />
+              <span>Back to Account Overview</span>
+            </Link>
+            <Link
+              href="/pricing"
+              className="font-medium text-[#e7ba8c] hover:underline"
+            >
+              Compare All Plans →
+            </Link>
+          </div>
+
+          <div className="mt-4">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#563d2b] bg-[#241811] px-3 py-1 text-xs font-medium text-[#e7ba8c]">
+              <ShieldCheckIcon size={13} />
+              <span>Membership &amp; Usage Quotas</span>
+            </div>
+            <h1 className="mt-2.5 text-3xl font-semibold tracking-tight text-[#fbf7f2]">
+              Plan &amp; Quota Management
+            </h1>
+          </div>
+        </div>
+      </section>
+
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
+        <Suspense
+          fallback={
+            <div className="h-80 animate-pulse rounded-2xl bg-[#ffffff]" />
+          }
+        >
+          <BillingLiveBody searchParams={searchParams} />
+        </Suspense>
+      </main>
+
+      <SiteFooter />
+    </div>
+  );
+}

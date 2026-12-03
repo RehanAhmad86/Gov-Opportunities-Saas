@@ -16,7 +16,7 @@ const TOOLS_AND_LINKS = [
   { label: "Local Help Directory", href: "/local-help" },
   { label: "Deadlines & Policy Alerts", href: "/alerts" },
   { label: "Use-Case Playbooks", href: "/use-cases" },
-  { label: "Planned Tiers & Contact", href: "/#plans" },
+  { label: "Membership Plans & Pricing", href: "/pricing" },
 ];
 
 export default function SiteFooter() {

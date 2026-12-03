@@ -232,7 +232,7 @@ export default function HowItWorksSection() {
                   {plan.tagline}
                 </p>
 
-                <ul className="mt-5 space-y-2.5 border-t border-current/15 pt-5 text-sm">
+                <ul className="mt-5 flex-1 space-y-2.5 border-t border-current/15 pt-5 text-sm">
                   {plan.features.map((feat) => (
                     <li key={feat} className="flex items-start gap-2">
                       <CheckCircleIcon
@@ -245,6 +245,20 @@ export default function HowItWorksSection() {
                     </li>
                   ))}
                 </ul>
+
+                <div className="mt-6 pt-2">
+                  <Link
+                    href={`/pricing?plan=${plan.name.toLowerCase()}`}
+                    className={`inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
+                      plan.recommended
+                        ? "bg-[#b3743c] text-[#ffffff] hover:bg-[#9c612e]"
+                        : "border border-[#d6c5af] bg-[#faf6f0] text-[#3f2d22] hover:border-[#b3743c]"
+                    }`}
+                  >
+                    <span>Explore {plan.name}</span>
+                    <ArrowRightIcon size={13} />
+                  </Link>
+                </div>
               </div>
             ))}
           </div>

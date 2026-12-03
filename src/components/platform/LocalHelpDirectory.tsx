@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import GuestPreviewBanner from "@/components/auth/GuestPreviewBanner";
 import {
   BuildingIcon,
   ChevronLeftIcon,
@@ -24,6 +25,7 @@ interface LocalHelpDirectoryProps {
     governmentCount: number;
   };
   initialCategory?: string;
+  initialGuestLimited?: boolean;
 }
 
 export default function LocalHelpDirectory({
@@ -31,9 +33,11 @@ export default function LocalHelpDirectory({
   initialPagination,
   initialFacets,
   initialCategory = "",
+  initialGuestLimited = false,
 }: LocalHelpDirectoryProps) {
   const [items, setItems] = useState(initialItems);
   const [pagination, setPagination] = useState(initialPagination);
+  const [guestLimited, setGuestLimited] = useState(initialGuestLimited);
   const [stateFilter, setStateFilter] = useState("");
   const [catFilter, setCatFilter] = useState(initialCategory);
   const [sourceClass, setSourceClass] = useState<"" | "government" | "nonprofit_community">("");
@@ -85,10 +89,12 @@ export default function LocalHelpDirectory({
           ok: boolean;
           items?: ServiceProviderDTO[];
           pagination?: PaginationMeta;
+          guestLimited?: boolean;
         };
         if (res.ok && json.ok && json.items && json.pagination) {
           setItems(json.items);
           setPagination(json.pagination);
+          setGuestLimited(Boolean(json.guestLimited));
         }
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
@@ -296,7 +302,16 @@ export default function LocalHelpDirectory({
         </div>
       )}
 
-      {pagination.totalPages > 1 && (
+      {guestLimited && !loading ? (
+        <GuestPreviewBanner
+          shownCount={items.length}
+          totalMatched={pagination.total}
+          resourceLabel="verified local offices"
+          currentPath="/local-help"
+        />
+      ) : null}
+
+      {pagination.totalPages > 1 && !guestLimited && (
         <div className="flex items-center justify-between rounded-2xl border border-[#e4d8c8] bg-[#ffffff] px-4 py-3 text-sm">
           <span className="text-xs text-[#594436]">
             Page <strong>{pagination.page}</strong> of{" "}

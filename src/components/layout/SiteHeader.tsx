@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   AlertCircleIcon,
@@ -21,11 +22,18 @@ import {
   MenuIcon,
   SearchIcon,
   SeniorClockIcon,
+  ShieldCheckIcon,
   StorefrontIcon,
   UsersFamilyIcon,
 } from "@/components/ui/Icons";
+import type { AuthUserDTO } from "@/types/auth";
 
-type DesktopMenuKey = "categories" | "calculators" | "use-cases" | null;
+type DesktopMenuKey =
+  | "categories"
+  | "calculators"
+  | "use-cases"
+  | "account"
+  | null;
 
 const ALL_CATEGORY_LINKS = [
   { label: "Financial Assistance", href: "/categories/financial-assistance" },
@@ -138,11 +146,41 @@ const USE_CASES = [
 ];
 
 export default function SiteHeader() {
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<DesktopMenuKey>(null);
-  const navRef = useRef<HTMLDivElement>(null);
+  const [authUser, setAuthUser] = useState<AuthUserDTO | null>(null);
+  const [authLoaded, setAuthLoaded] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    let active = true;
+    const loadSession = async () => {
+      try {
+        const res = await fetch("/api/auth/me", { cache: "no-store" });
+        if (!active) return;
+        if (res.ok) {
+          const data = (await res.json()) as {
+            authenticated?: boolean;
+            user?: AuthUserDTO | null;
+          };
+          setAuthUser(data.authenticated ? (data.user ?? null) : null);
+        } else {
+          setAuthUser(null);
+        }
+      } catch {
+        if (active) setAuthUser(null);
+      } finally {
+        if (active) setAuthLoaded(true);
+      }
+    };
+
+    void loadSession();
+    const onAuthChanged = () => {
+      void loadSession();
+    };
+    window.addEventListener("fga-auth-changed", onAuthChanged);
+
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setMobileOpen(false);
@@ -150,13 +188,18 @@ export default function SiteHeader() {
       }
     };
     const onMouseDown = (event: MouseEvent) => {
-      if (navRef.current && !navRef.current.contains(event.target as Node)) {
+      if (
+        headerRef.current &&
+        !headerRef.current.contains(event.target as Node)
+      ) {
         setOpenMenu(null);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("mousedown", onMouseDown);
     return () => {
+      active = false;
+      window.removeEventListener("fga-auth-changed", onAuthChanged);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("mousedown", onMouseDown);
     };
@@ -166,8 +209,20 @@ export default function SiteHeader() {
     setOpenMenu((prev) => (prev === key ? null : key));
   };
 
+  const handleSignOut = async () => {
+    setOpenMenu(null);
+    setMobileOpen(false);
+    await fetch("/api/auth/logout", { method: "POST" });
+    setAuthUser(null);
+    window.dispatchEvent(new Event("fga-auth-changed"));
+    router.refresh();
+  };
+
   return (
-    <header className="sticky top-0 z-30 w-full border-b border-[#4c3525] bg-[#231710]/95 text-[#fbf7f2] backdrop-blur-md">
+    <header
+      ref={headerRef}
+      className="sticky top-0 z-30 w-full border-b border-[#4c3525] bg-[#231710]/95 text-[#fbf7f2] backdrop-blur-md"
+    >
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         {/* Brand Identity */}
         <Link
@@ -189,9 +244,8 @@ export default function SiteHeader() {
 
         {/* Focused Desktop Navigation */}
         <nav
-          ref={navRef}
           aria-label="Primary"
-          className="hidden items-center gap-1.5 lg:flex"
+          className="hidden items-center gap-1 lg:flex"
         >
           {/* Categories Mega-Dropdown */}
           <div className="relative">
@@ -406,15 +460,167 @@ export default function SiteHeader() {
           </Link>
         </nav>
 
-        {/* Pill CTA & Mobile Trigger */}
+        {/* Auth Actions & Mobile Trigger */}
         <div className="flex shrink-0 items-center gap-2">
-          <Link
-            href="/calculators"
-            className="hidden items-center gap-2 whitespace-nowrap rounded-full bg-[#b3743c] px-4 py-2 text-xs font-semibold text-[#ffffff] transition-colors hover:bg-[#9c612e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e7ba8c] sm:inline-flex"
-          >
-            <span>Check Eligibility</span>
-            <ArrowRightIcon size={14} />
-          </Link>
+          {!authLoaded ? (
+            <div className="hidden h-9 w-36 animate-pulse rounded-full bg-[#332217] sm:block" />
+          ) : authUser ? (
+            <div className="relative hidden sm:block">
+              <button
+                type="button"
+                onClick={() => toggleMenu("account")}
+                aria-expanded={openMenu === "account"}
+                aria-haspopup="true"
+                className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[#563d2b] bg-[#2f2016] px-3.5 py-1.5 text-xs font-semibold text-[#fbf7f2] transition-colors hover:bg-[#3c291d]"
+              >
+                <span className="grid h-5 w-5 place-items-center rounded-full bg-[#b3743c] text-[10px] font-bold uppercase text-[#ffffff]">
+                  {authUser.displayName.slice(0, 1)}
+                </span>
+                <span className="max-w-[110px] truncate">
+                  {authUser.displayName}
+                </span>
+                <span className="rounded-full bg-[#3c291d] px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-[#e7ba8c]">
+                  {authUser.planSnapshot.tier}
+                </span>
+              </button>
+
+              {openMenu === "account" && (
+                <div
+                  role="menu"
+                  aria-label="Account menu"
+                  className="absolute right-0 top-full mt-2.5 w-64 rounded-2xl border border-[#563d2b] bg-[#291b12] p-2.5 shadow-2xl"
+                >
+                  <div className="border-b border-[#442e20] px-2.5 pb-2">
+                    <p className="truncate text-xs font-semibold text-[#fbf7f2]">
+                      {authUser.fullName}
+                    </p>
+                    <p className="truncate text-[11px] text-[#decbb7]">
+                      {authUser.email || authUser.phoneMasked}
+                    </p>
+                  </div>
+                  <div className="mt-1.5 space-y-1">
+                    <Link
+                      href="/dashboard"
+                      role="menuitem"
+                      onClick={() => setOpenMenu(null)}
+                      className="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-semibold text-[#e7ba8c] hover:bg-[#3c291d]"
+                    >
+                      <span>Member Workspace Hub</span>
+                      <ArrowRightIcon size={12} />
+                    </Link>
+                    <Link
+                      href="/dashboard/pipeline"
+                      role="menuitem"
+                      onClick={() => setOpenMenu(null)}
+                      className="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium text-[#fbf7f2] hover:bg-[#3c291d]"
+                    >
+                      <span>My Pipeline &amp; Appeals</span>
+                      <ArrowRightIcon size={12} />
+                    </Link>
+                    <Link
+                      href="/dashboard/calculators"
+                      role="menuitem"
+                      onClick={() => setOpenMenu(null)}
+                      className="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium text-[#fbf7f2] hover:bg-[#3c291d]"
+                    >
+                      <span>Saved Checks &amp; Stacking</span>
+                      <ArrowRightIcon size={12} />
+                    </Link>
+                    <Link
+                      href="/dashboard/readiness"
+                      role="menuitem"
+                      onClick={() => setOpenMenu(null)}
+                      className="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium text-[#fbf7f2] hover:bg-[#3c291d]"
+                    >
+                      <span>Doc Readiness &amp; SAM UEI</span>
+                      <ArrowRightIcon size={12} />
+                    </Link>
+                    <Link
+                      href="/account"
+                      role="menuitem"
+                      onClick={() => setOpenMenu(null)}
+                      className="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium text-[#fbf7f2] hover:bg-[#3c291d]"
+                    >
+                      <span className="flex items-center gap-2">
+                        <ShieldCheckIcon size={13} className="text-[#e7ba8c]" />
+                        <span>Account &amp; Security</span>
+                      </span>
+                      <ArrowRightIcon size={12} />
+                    </Link>
+                    <Link
+                      href="/dashboard/preferences"
+                      role="menuitem"
+                      onClick={() => setOpenMenu(null)}
+                      className="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium text-[#fbf7f2] hover:bg-[#3c291d]"
+                    >
+                      <span>Alert Preferences &amp; Calendar</span>
+                      <ArrowRightIcon size={12} />
+                    </Link>
+                    <Link
+                      href="/dashboard/billing"
+                      role="menuitem"
+                      onClick={() => setOpenMenu(null)}
+                      className="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium text-[#fbf7f2] hover:bg-[#3c291d]"
+                    >
+                      <span>Plan &amp; Billing Quotas</span>
+                      <ArrowRightIcon size={12} />
+                    </Link>
+                    <Link
+                      href="/pricing"
+                      role="menuitem"
+                      onClick={() => setOpenMenu(null)}
+                      className="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium text-[#decbb7] hover:bg-[#3c291d] hover:text-[#fbf7f2]"
+                    >
+                      <span>Compare Plans</span>
+                      <ArrowRightIcon size={12} />
+                    </Link>
+                    <Link
+                      href="/finder"
+                      role="menuitem"
+                      onClick={() => setOpenMenu(null)}
+                      className="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium text-[#decbb7] hover:bg-[#3c291d] hover:text-[#fbf7f2]"
+                    >
+                      <span>Aid &amp; Grant Matcher</span>
+                      <ArrowRightIcon size={12} />
+                    </Link>
+                    <Link
+                      href="/calculators"
+                      role="menuitem"
+                      onClick={() => setOpenMenu(null)}
+                      className="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium text-[#decbb7] hover:bg-[#3c291d] hover:text-[#fbf7f2]"
+                    >
+                      <span>Eligibility Calculators</span>
+                      <ArrowRightIcon size={12} />
+                    </Link>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => void handleSignOut()}
+                      className="mt-1 w-full rounded-xl border-t border-[#442e20] px-2.5 py-2 text-left text-xs font-semibold text-[#e7ba8c] hover:bg-[#3c291d]"
+                    >
+                      Sign Out
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="hidden items-center gap-1.5 sm:inline-flex">
+              <Link
+                href="/login"
+                className="whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold text-[#decbb7] transition-colors hover:bg-[#3c291d] hover:text-[#fbf7f2]"
+              >
+                Sign In
+              </Link>
+              <Link
+                href="/register"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#b3743c] px-3.5 py-1.5 text-xs font-semibold text-[#ffffff] transition-colors hover:bg-[#9c612e]"
+              >
+                <span>Get Started</span>
+                <ArrowRightIcon size={13} />
+              </Link>
+            </div>
+          )}
 
           <button
             type="button"
@@ -565,14 +771,53 @@ export default function SiteHeader() {
               </div>
             </div>
 
-            <Link
-              href="/calculators"
-              onClick={() => setMobileOpen(false)}
-              className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full bg-[#b3743c] px-4 py-2 text-sm font-semibold text-[#ffffff] transition-colors hover:bg-[#9c612e]"
-            >
-              <span>Check Eligibility</span>
-              <ArrowRightIcon size={15} />
-            </Link>
+            {authUser ? (
+              <div className="space-y-2 border-t border-[#442e20] pt-4">
+                <div className="flex items-center justify-between px-2">
+                  <div>
+                    <p className="text-sm font-semibold text-[#fbf7f2]">
+                      {authUser.fullName}
+                    </p>
+                    <p className="text-xs text-[#decbb7]">
+                      {authUser.email || authUser.phoneMasked} ·{" "}
+                      {authUser.planSnapshot.tier} plan
+                    </p>
+                  </div>
+                  <Link
+                    href="/dashboard"
+                    onClick={() => setMobileOpen(false)}
+                    className="rounded-full bg-[#b3743c] px-3.5 py-1.5 text-xs font-semibold text-[#ffffff]"
+                  >
+                    Workspace
+                  </Link>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void handleSignOut()}
+                  className="inline-flex min-h-[40px] w-full items-center justify-center rounded-full border border-[#563d2b] px-4 py-2 text-xs font-semibold text-[#e7ba8c] hover:bg-[#3c291d]"
+                >
+                  Sign Out
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-2 border-t border-[#442e20] pt-4">
+                <Link
+                  href="/login"
+                  onClick={() => setMobileOpen(false)}
+                  className="inline-flex min-h-[42px] items-center justify-center rounded-full border border-[#563d2b] px-4 py-2 text-sm font-semibold text-[#fbf7f2] hover:bg-[#3c291d]"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  href="/register"
+                  onClick={() => setMobileOpen(false)}
+                  className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full bg-[#b3743c] px-4 py-2 text-sm font-semibold text-[#ffffff] hover:bg-[#9c612e]"
+                >
+                  <span>Sign Up</span>
+                  <ArrowRightIcon size={14} />
+                </Link>
+              </div>
+            )}
           </div>
         </nav>
       )}
