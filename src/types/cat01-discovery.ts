@@ -117,6 +117,7 @@ export interface OpportunityDetailDTO extends OpportunityListItemDTO {
   categorySpecificData: Record<string, unknown> | null;
   fplReferenceYear: number | null;
   dataQualityStatus: "verified" | "needs_review";
+  updatedAt?: string;
   linkedProviders: ServiceProviderDTO[];
   alnFunding: AlnFundingDTO[];
   relatedAlerts: PolicyAlertDTO[];

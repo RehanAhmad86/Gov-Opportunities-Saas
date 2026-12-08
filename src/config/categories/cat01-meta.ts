@@ -42,7 +42,7 @@ export const CAT01_STATUS_META: Record<
 };
 
 export const CAT01_ENTITY_LABELS: Record<EntityType, string> = {
-  programme: "Standing Programme",
+  programme: "Standing Program",
   opportunity: "Active Relief Window",
   service_provider: "Local Office",
 };

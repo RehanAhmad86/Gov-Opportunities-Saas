@@ -30,12 +30,13 @@ export default function LockedDetailBlurCard({
 
   return (
     <div
+      data-nosnippet=""
       className={`relative overflow-hidden rounded-2xl border border-[#e4d8c8] bg-[#ffffff] ${
         compact ? "p-4" : "p-5"
       }`}
     >
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold text-[#241811]">{title}</h3>
+        <h2 className="text-sm font-semibold text-[#241811]">{title}</h2>
         <span className="inline-flex items-center gap-1 rounded-full border border-[#e7d4ba] bg-[#fbf5ec] px-2.5 py-0.5 text-[11px] font-semibold text-[#8a572a]">
           <ShieldCheckIcon size={11} />
           Locked

@@ -7,12 +7,13 @@ import ReadinessWorkspace from "@/components/workspace/ReadinessWorkspace";
 import { getUserEntitlementSummary } from "@/lib/auth/entitlements";
 import { getCurrentUser } from "@/lib/auth/session";
 import { listAndSeedReadinessItems } from "@/services/workspace/readiness.service";
+import { buildPrivatePageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
-  title: "Document Readiness & Track B SAM.gov Validator — GrabGrant",
+export const metadata: Metadata = buildPrivatePageMetadata({
+  title: "Document Readiness & Track B SAM.gov Validator",
   description:
     "Track 30-day household document freshness, annual SAM.gov UEI readiness, and Grants.gov attachment filename rules without storing raw PII.",
-};
+});
 
 async function ReadinessLiveBody() {
   await connection();

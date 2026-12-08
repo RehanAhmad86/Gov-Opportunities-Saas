@@ -15,7 +15,7 @@ export const CAT08_SUBSECTION_LABELS: Record<string, string> = {
 };
 
 export const CAT08_ENTITY_LABELS: Record<EntityType, string> = {
-  programme: "Standing Training Programme",
+  programme: "Standing Training Program",
   opportunity: "Workforce Grant / NOFO",
   service_provider: "AJC / ETPL / Library Hub",
 };

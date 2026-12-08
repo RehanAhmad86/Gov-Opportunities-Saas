@@ -19,6 +19,13 @@ const TOOLS_AND_LINKS = [
   { label: "Membership Plans & Pricing", href: "/grants/pricing" },
 ];
 
+const TRUST_AND_LEGAL_LINKS = [
+  { label: "About GrabGrant", href: "/about" },
+  { label: "Editorial Policy", href: "/editorial-policy" },
+  { label: "Privacy Policy", href: "/privacy" },
+  { label: "Terms of Use", href: "/terms" },
+];
+
 export default function SiteFooter() {
   return (
     <footer className="mt-auto border-t border-[#4c3525] bg-[#1e140e] text-[#fbf7f2]">
@@ -97,10 +104,23 @@ export default function SiteFooter() {
 
       {/* Bottom Legal & Boundaries Strip */}
       <div className="border-t border-[#3a281c] px-4 py-4 sm:px-6 lg:px-8">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-2 text-[11px] text-[#decbb7] sm:flex-row sm:items-center sm:text-xs">
-          <p>&copy; 2026 GrabGrant. Discovery &amp; eligibility guidance only.</p>
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-3 text-[11px] text-[#decbb7] sm:text-xs lg:flex-row lg:items-center">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            <p>&copy; 2026 GrabGrant. Discovery &amp; eligibility guidance only.</p>
+            <nav aria-label="Trust and legal links" className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              {TRUST_AND_LEGAL_LINKS.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="text-[#decbb7] underline-offset-2 transition-colors hover:text-[#fbf7f2] hover:underline"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
           <p className="text-[#c5af99]">
-            Not affiliated with any government agency. We never file applications on your behalf.
+            GrabGrant is an independent private platform and is not affiliated with any U.S. government agency.
           </p>
         </div>
       </div>

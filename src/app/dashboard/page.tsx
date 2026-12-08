@@ -10,12 +10,13 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { listSavedCalculations } from "@/services/workspace/calculators-history.service";
 import { listPipelineItems } from "@/services/workspace/pipeline.service";
 import { listRenewalTrackers } from "@/services/workspace/renewals.service";
+import { buildPrivatePageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
-  title: "Member Workspace Overview — GrabGrant",
+export const metadata: Metadata = buildPrivatePageMetadata({
+  title: "Member Workspace Overview",
   description:
     "Your personalized GrabGrant hub: saved grants pipeline, eligibility history, stacking advisories, document readiness, and alert preferences.",
-};
+});
 
 async function DashboardOverviewBody() {
   await connection();

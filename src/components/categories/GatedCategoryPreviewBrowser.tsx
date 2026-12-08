@@ -5,6 +5,7 @@ import { useAccessGate } from "@/components/auth/AccessGateContext";
 import BlurredMoreResultsGrid from "@/components/auth/BlurredMoreResultsGrid";
 import GuestPreviewBanner from "@/components/auth/GuestPreviewBanner";
 import LockedSearchAndFilterBar from "@/components/auth/LockedSearchAndFilterBar";
+import CrawlablePaginationBar from "@/components/categories/CrawlablePaginationBar";
 import OpportunityCard from "@/components/opportunities/OpportunityCard";
 import type { SearchTrialStatusDTO } from "@/lib/auth/search-gate";
 import type { OpportunityListItemDTO, PaginationMeta } from "@/types/cat01-discovery";
@@ -115,6 +116,13 @@ export default function GatedCategoryPreviewBrowser({
 
       {!loading && (
         <>
+          <CrawlablePaginationBar
+            pagination={pagination}
+            basePath={currentPath}
+            queryParams={
+              searchInput.trim() ? { q: searchInput.trim() } : undefined
+            }
+          />
           <BlurredMoreResultsGrid
             hiddenCount={Math.max(0, pagination.total - items.length)}
             resourceLabel={resourceLabel}

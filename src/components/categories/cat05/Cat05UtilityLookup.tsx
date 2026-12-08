@@ -184,7 +184,7 @@ export default function Cat05UtilityLookup() {
             <div>
               <h3 className="mb-3 text-base font-semibold text-[#1f140e]">
                 Official {result.location.stateName} ({result.location.state}) State
-                Energy &amp; Rebate Programmes
+                Energy &amp; Rebate Programs
               </h3>
               <div className="grid auto-rows-fr grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {result.stateProgrammes.map((item) => (

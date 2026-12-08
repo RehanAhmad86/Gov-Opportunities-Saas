@@ -110,7 +110,7 @@ export default function Cat02Workspace({
   }> = [
     {
       id: "programmes",
-      label: "Housing Programmes & Grants",
+      label: "Housing Programs & Grants",
       countLabel: String(stats.opportunitiesTotal),
       icon: LayersIcon,
     },

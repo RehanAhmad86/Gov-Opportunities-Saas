@@ -214,6 +214,7 @@ export default function GovernanceTrustSection() {
                   alt="Federal Capitol connected with verified pathways to State agencies and local community homes, clinics, and libraries"
                   width={1280}
                   height={720}
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 42vw, 24vw"
                   className="aspect-[16/9] w-full object-cover"
                 />
               </div>

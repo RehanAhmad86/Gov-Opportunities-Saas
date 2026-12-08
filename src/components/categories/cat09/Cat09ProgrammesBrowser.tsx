@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import CrawlablePaginationBar from "@/components/categories/CrawlablePaginationBar";
 import OpportunityCard from "@/components/opportunities/OpportunityCard";
 import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
   CloseIcon,
   FilterIcon,
   SearchIcon,
@@ -644,7 +643,7 @@ export default function Cat09ProgrammesBrowser({
             <span>
               Showing <strong className="text-[#1f140e]">{items.length}</strong> of{" "}
               <strong className="text-[#1f140e]">{pagination.total}</strong> verified legal
-              aid programmes &amp; state portals
+              aid programs &amp; state portals
             </span>
             {loading && <span className="font-medium text-[#9e5f2e]">Refreshing…</span>}
           </div>
@@ -658,7 +657,7 @@ export default function Cat09ProgrammesBrowser({
           {items.length === 0 ? (
             <div className="rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-8 text-center">
               <p className="text-sm font-semibold text-[#1f140e]">
-                No Category 09 legal assistance programmes matched those filters.
+                No legal assistance programs matched those filters.
               </p>
               <button
                 type="button"
@@ -676,36 +675,13 @@ export default function Cat09ProgrammesBrowser({
             </div>
           )}
 
-          {pagination.totalPages > 1 && (
-            <div className="flex items-center justify-between rounded-2xl border border-[#e4d8c8] bg-[#ffffff] px-4 py-3 text-xs text-[#3f2d22]">
-              <span>
-                Page <strong>{pagination.page}</strong> of{" "}
-                <strong>{pagination.totalPages}</strong>
-              </span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={!pagination.hasPrevPage}
-                  onClick={() =>
-                    setFilters((p) => ({ ...p, page: Math.max(1, p.page - 1) }))
-                  }
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#d4c1aa] px-3 py-1.5 font-medium disabled:opacity-40"
-                >
-                  <ChevronLeftIcon size={14} />
-                  <span>Prev</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={!pagination.hasNextPage}
-                  onClick={() => setFilters((p) => ({ ...p, page: p.page + 1 }))}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#d4c1aa] px-3 py-1.5 font-medium disabled:opacity-40"
-                >
-                  <span>Next</span>
-                  <ChevronRightIcon size={14} />
-                </button>
-              </div>
-            </div>
-          )}
+          <CrawlablePaginationBar
+            pagination={pagination}
+            queryParams={filters.q ? { q: filters.q } : undefined}
+            onPageSelect={(targetPage) =>
+              setFilters((p) => ({ ...p, page: targetPage }))
+            }
+          />
         </div>
       </div>
 

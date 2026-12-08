@@ -22,13 +22,20 @@ import {
   queryCat13Opportunities,
   queryCat13Providers,
 } from "@/services/cat13/agriculture-query.service";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  buildCategoryJsonLd,
+  buildCategoryMetadata,
+} from "@/config/categories/category-seo-meta";
 
-export const metadata: Metadata = {
-  title:
-    "Agriculture & Rural Development Grants, NRCS Conservation & FSA Farm Loans (Cat. 13) — GrabGrant",
-  description:
-    "Explore USDA NRCS EQIP high-tunnel & conservation cost-share, CSP, CRP, Specialty Crop Block Grants (50 states), SARE grants, county disaster designations, and clearly labeled FSA farm & microloans.",
-};
+export async function generateMetadata(
+  props: PageProps<"/grants/categories/agriculture-and-rural-dev">
+): Promise<Metadata> {
+  return buildCategoryMetadata(
+    "agriculture-and-rural-dev",
+    await props.searchParams
+  );
+}
 
 function Cat13StatsSkeleton() {
   return (
@@ -153,6 +160,7 @@ export default function AgricultureAndRuralDevPage(
 ) {
   return (
     <div className="flex min-h-screen flex-col bg-[#faf6f0] text-[#1f140e]">
+      <JsonLd data={buildCategoryJsonLd("agriculture-and-rural-dev")} />
       <SiteHeader />
       <main className="flex-1">
         <div className="border-b border-[#4c3525] bg-gradient-to-br from-[#231710] via-[#2b1d14] to-[#3a2518] text-[#fbf7f2]">
@@ -168,7 +176,7 @@ export default function AgricultureAndRuralDevPage(
 
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-950/60 px-3 py-1 text-[11px] font-semibold text-emerald-200">
                 <ShieldCheckIcon size={13} />
-                <span>Live Verified Atlas Directory · Category 13</span>
+                <span>Verified US Agency Directory</span>
               </span>
             </div>
 
@@ -176,7 +184,7 @@ export default function AgricultureAndRuralDevPage(
               <div className="inline-flex items-center gap-2 rounded-full border border-[#5c3e2a] bg-[#332217] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#e7ba8c]">
                 <LayersIcon size={13} />
                 <span>
-                  13 · NRCS EQIP / CSP / CRP · 50-State Ag · SARE · Disaster Relief · FSA Loans
+                  NRCS EQIP / CSP / CRP · 50-State Ag · SARE · Disaster Relief · FSA Loans
                 </span>
               </div>
               <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#fbf7f2] sm:text-4xl">

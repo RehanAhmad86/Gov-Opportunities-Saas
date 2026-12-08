@@ -27,6 +27,9 @@ import {
 } from "@/lib/auth/content-access";
 import { getCurrentUser } from "@/lib/auth/session";
 import { queryCrossCategoryFinder } from "@/services/platform/discovery-hub.service";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildPublicPageMetadata } from "@/lib/seo/metadata";
+import { buildWebOrCollectionPageJsonLd } from "@/lib/seo/schema";
 
 export function generateStaticParams() {
   return USE_CASE_PLAYBOOKS.map((playbook) => ({ role: playbook.slug }));
@@ -40,12 +43,13 @@ export async function generateMetadata({
   const { role } = await params;
   const playbook = getPlaybookBySlug(role);
   if (!playbook) {
-    return { title: "Use-Case Playbook Not Found — GrabGrant" };
+    notFound();
   }
-  return {
-    title: `${playbook.title} Playbook — GrabGrant`,
+  return buildPublicPageMetadata({
+    pathname: `/grants/use-cases/${playbook.slug}`,
+    title: `Grants & Aid for ${playbook.shortTitle}`,
     description: playbook.heroSummary,
-  };
+  });
 }
 
 function PlaybookMatchesSkeleton() {
@@ -141,6 +145,22 @@ export default async function UseCasePlaybookPage({
 
   return (
     <div className="flex min-h-screen flex-col bg-[#f3ede2]">
+      <JsonLd
+        data={buildWebOrCollectionPageJsonLd({
+          pageType: "CollectionPage",
+          pathname: `/grants/use-cases/${playbook.slug}`,
+          name: `Grants & Aid for ${playbook.shortTitle}`,
+          description: playbook.heroSummary,
+          breadcrumbs: [
+            { name: "Home", pathname: "/" },
+            { name: "Use-Case Guides", pathname: "/grants/use-cases" },
+            {
+              name: playbook.shortTitle,
+              pathname: `/grants/use-cases/${playbook.slug}`,
+            },
+          ],
+        })}
+      />
       <SiteHeader />
 
       {/* Dark Hero */}

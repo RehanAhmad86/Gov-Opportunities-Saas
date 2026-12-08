@@ -145,7 +145,7 @@ export default function Cat12Workspace({
   }> = [
     {
       id: "programmes",
-      label: "State UI, DUA & Employment Programmes",
+      label: "State UI, DUA & Employment Programs",
       countLabel: String(stats.opportunitiesTotal),
       icon: LayersIcon,
     },

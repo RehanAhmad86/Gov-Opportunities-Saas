@@ -7,12 +7,13 @@ import RegisterForm from "@/components/auth/RegisterForm";
 import { appendReturnToQuery } from "@/lib/auth/plan-status";
 import { sanitizeNextPath } from "@/lib/auth/safe-redirect";
 import { getCurrentUser } from "@/lib/auth/session";
+import { buildPrivatePageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
-  title: "Create Account — GrabGrant",
+export const metadata: Metadata = buildPrivatePageMetadata({
+  title: "Create Account",
   description:
     "Sign up for a free GrabGrant account with your email or phone number to prepare eligibility checks, grant alerts, and checklists.",
-};
+});
 
 async function RegisterBody({
   searchParams,

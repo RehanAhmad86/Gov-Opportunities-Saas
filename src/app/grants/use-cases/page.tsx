@@ -15,12 +15,16 @@ import {
   UsersFamilyIcon,
 } from "@/components/ui/Icons";
 import { USE_CASE_PLAYBOOKS } from "@/config/use-cases/use-case-playbooks";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildPublicPageMetadata } from "@/lib/seo/metadata";
+import { buildWebOrCollectionPageJsonLd } from "@/lib/seo/schema";
 
-export const metadata: Metadata = {
-  title: "Aid & Grant Playbooks by Household or Organization Role — GrabGrant",
+export const metadata: Metadata = buildPublicPageMetadata({
+  pathname: "/grants/use-cases",
+  title: "Grant & Aid Guides by Household or Organization",
   description:
-    "Explore guided playbooks for families, students & job seekers, seniors, veterans & people with disabilities, small businesses & nonprofits, and disaster survivors.",
-};
+    "Step-by-step US grant and assistance guides for families, students, seniors, veterans, small businesses, nonprofits, and disaster survivors.",
+});
 
 const ROLE_ICONS = {
   "families-and-households": UsersFamilyIcon,
@@ -34,6 +38,19 @@ const ROLE_ICONS = {
 export default function UseCasesIndexPage() {
   return (
     <div className="flex min-h-screen flex-col bg-[#f3ede2]">
+      <JsonLd
+        data={buildWebOrCollectionPageJsonLd({
+          pageType: "CollectionPage",
+          pathname: "/grants/use-cases",
+          name: "Grant & Aid Guides by Household or Organization",
+          description:
+            "Step-by-step US grant and assistance guides for families, students, seniors, veterans, small businesses, nonprofits, and disaster survivors.",
+          breadcrumbs: [
+            { name: "Home", pathname: "/" },
+            { name: "Use-Case Guides", pathname: "/grants/use-cases" },
+          ],
+        })}
+      />
       <SiteHeader />
 
       <section className="relative overflow-hidden bg-[#2b1d14] text-[#fbf7f2]">

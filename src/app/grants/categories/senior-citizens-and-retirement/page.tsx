@@ -23,13 +23,20 @@ import {
   queryCat15Opportunities,
   queryCat15Providers,
 } from "@/services/cat15/senior-query.service";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  buildCategoryJsonLd,
+  buildCategoryMetadata,
+} from "@/config/categories/category-seo-meta";
 
-export const metadata: Metadata = {
-  title:
-    "Senior Citizens, Retirement, PBGC Pensions, PACE & $6k Tax Relief (Cat. 15) — GrabGrant",
-  description:
-    "Discover Social Security retirement & SSI Aged (2027 +3.6% COLA), PBGC & EBSA lost pension recovery, Medicare PACE (55+), OBBBA $6,000 senior deduction, 50-state senior property tax freezes & renter rebates, OAA Meals, SCSEP & CMS Home Health providers.",
-};
+export async function generateMetadata(
+  props: PageProps<"/grants/categories/senior-citizens-and-retirement">
+): Promise<Metadata> {
+  return buildCategoryMetadata(
+    "senior-citizens-and-retirement",
+    await props.searchParams
+  );
+}
 
 function Cat15StatsSkeleton() {
   return (
@@ -104,7 +111,7 @@ async function Cat15LiveBody({
       <div className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           <div className="min-w-0 rounded-xl border border-[#442e20] bg-[#291b12] px-3.5 py-2.5">
-            <dt className="text-[11px] text-[#decbb7]">Active Programmes</dt>
+            <dt className="text-[11px] text-[#decbb7]">Active Programs</dt>
             <dd className="mt-0.5 font-mono text-lg font-bold text-emerald-300">
               {stats.opportunitiesTotal}
             </dd>
@@ -168,6 +175,7 @@ export default function SeniorCitizensAndRetirementPage(
 ) {
   return (
     <div className="flex min-h-screen flex-col bg-[#faf6f0] text-[#1f140e]">
+      <JsonLd data={buildCategoryJsonLd("senior-citizens-and-retirement")} />
       <SiteHeader />
       <main className="flex-1">
         <div className="border-b border-[#4c3525] bg-gradient-to-br from-[#231710] via-[#2b1d14] to-[#3a2518] text-[#fbf7f2]">
@@ -183,7 +191,7 @@ export default function SeniorCitizensAndRetirementPage(
 
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-950/60 px-3 py-1 text-[11px] font-semibold text-emerald-200">
                 <ShieldCheckIcon size={13} />
-                <span>Live Verified Atlas Directory · Category 15</span>
+                <span>Verified US Agency Directory</span>
               </span>
             </div>
 
@@ -191,7 +199,7 @@ export default function SeniorCitizensAndRetirementPage(
               <div className="inline-flex items-center gap-2 rounded-full border border-[#5c3e2a] bg-[#332217] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#e7ba8c]">
                 <LayersIcon size={13} />
                 <span>
-                  15 · SSA Retirement &amp; SSI Aged · PBGC &amp; EBSA Pension Recovery · PACE · $6k Senior Deduction · 50-State Tax Relief
+                  SSA Retirement &amp; SSI Aged · PBGC &amp; EBSA Pension Recovery · PACE · $6k Senior Deduction · 50-State Tax Relief
                 </span>
               </div>
               <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#fbf7f2] sm:text-4xl">

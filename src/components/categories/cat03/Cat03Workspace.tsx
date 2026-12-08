@@ -113,7 +113,7 @@ export default function Cat03Workspace({
   }> = [
     {
       id: "programmes",
-      label: "Coverage & Healthcare Programmes",
+      label: "Coverage & Healthcare Programs",
       countLabel: String(stats.opportunitiesTotal),
       icon: LayersIcon,
     },

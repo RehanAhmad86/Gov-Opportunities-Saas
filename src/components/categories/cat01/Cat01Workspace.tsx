@@ -115,7 +115,7 @@ export default function Cat01Workspace({
   }> = [
     {
       id: "programmes",
-      label: "Programmes & Relief",
+      label: "Programs & Relief",
       countLabel: String(stats.opportunitiesTotal),
       icon: LayersIcon,
     },

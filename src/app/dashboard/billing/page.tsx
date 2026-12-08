@@ -14,12 +14,13 @@ import {
 import { sanitizeNextPath } from "@/lib/auth/safe-redirect";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getActiveSubscriptionForUser } from "@/services/billing/subscription.service";
+import { buildPrivatePageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
-  title: "Billing, Plan & Quotas — GrabGrant",
+export const metadata: Metadata = buildPrivatePageMetadata({
+  title: "Billing, Plan & Quotas",
   description:
     "View your active GrabGrant membership tier, monthly PDF & sourcing quotas, and renewal settings.",
-};
+});
 
 async function BillingLiveBody({
   searchParams,

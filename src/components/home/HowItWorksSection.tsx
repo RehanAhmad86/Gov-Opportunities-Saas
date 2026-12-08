@@ -85,6 +85,7 @@ export default function HowItWorksSection() {
                 alt="People reviewing verified government benefit cards and an organized document checklist on a laptop"
                 width={1280}
                 height={720}
+                sizes="(max-width: 1024px) 100vw, 33vw"
                 className="aspect-[16/10] w-full object-cover"
               />
             </div>

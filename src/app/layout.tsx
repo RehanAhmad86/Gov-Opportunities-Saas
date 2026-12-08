@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { AccessGateProvider } from "@/components/auth/AccessGateContext";
+import { SITE_ORIGIN } from "@/lib/seo/indexability";
 import "./globals.css";
 
 const geistSans = localFont({
@@ -21,16 +22,45 @@ const geistMono = localFont({
   fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
 });
 
+const DEFAULT_TITLE =
+  "GrabGrant — Find US Grants, Public Aid & Eligibility Rules";
+const DEFAULT_DESCRIPTION =
+  "Explore verified US federal, state, and local grants, public aid programs, and eligibility tools with direct official .gov application links.";
+
 export const metadata: Metadata = {
-  title: "GrabGrant — US Government Benefits, Grants & Community Programmes",
-  description:
-    "Structured discovery across public assistance, grant, housing, healthcare, energy, education, business, senior, and veteran categories across Federal, State, and County/City levels.",
+  metadataBase: new URL(SITE_ORIGIN),
+  title: {
+    default: DEFAULT_TITLE,
+    template: "%s | GrabGrant",
+  },
+  description: DEFAULT_DESCRIPTION,
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    siteName: "GrabGrant",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
+      lang="en-US"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#faf6f0] text-[#1f140e]">

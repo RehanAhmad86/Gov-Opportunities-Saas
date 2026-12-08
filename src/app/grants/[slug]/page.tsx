@@ -54,31 +54,32 @@ import {
   getSafeHostname,
   isSafeHttpUrl,
 } from "@/lib/formatting/display";
-import {
-  hasPaidPlanAccess,
-  redactOpportunityDetail,
-} from "@/lib/auth/content-access";
+import { redactOpportunityDetail } from "@/lib/auth/content-access";
 import { getCurrentUser } from "@/lib/auth/session";
-import { getCat01OpportunityBySlug } from "@/services/cat01/opportunity-query.service";
+import { isOpportunityIndexable } from "@/lib/seo/indexability";
+import { buildOpportunityDetailMetadata } from "@/lib/seo/metadata";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildOpportunityDetailJsonLd } from "@/lib/seo/schema";
+import {
+  getCachedPublicOpportunityDetailBySlug,
+  getCachedRelatedIndexableOpportunities,
+  getPublicOpportunityMetadataBySlug,
+} from "@/services/cat01/opportunity-query.service";
 
 export async function generateMetadata(
   props: PageProps<"/grants/[slug]">
 ): Promise<Metadata> {
-  await connection();
   const { slug } = await props.params;
-  const item = await getCat01OpportunityBySlug(slug);
+  const item = await getPublicOpportunityMetadataBySlug(slug);
   if (!item) {
-    return { title: "Programme Not Found — GrabGrant" };
+    notFound();
   }
-  const user = (await getCurrentUser())?.user ?? null;
-  const isPaid = hasPaidPlanAccess(user);
-  return {
-    title: `${item.title} — GrabGrant`,
-    description: isPaid
-      ? (item.summary ??
-          `${item.title} administered by ${item.department}. Direct official application portal and eligibility breakdown.`)
-      : `${item.title} administered by ${item.department}. Unlock full eligibility rules, required documents, and direct application site on GrabGrant.`,
-  };
+  const { indexable } = isOpportunityIndexable(item);
+  return buildOpportunityDetailMetadata({
+    slug,
+    item,
+    forceNoIndex: !indexable,
+  });
 }
 
 function OpportunityDetailSkeleton() {
@@ -106,11 +107,21 @@ async function OpportunityDetailContent({
 }) {
   await connection();
   const { slug } = await params;
-  const rawItem = await getCat01OpportunityBySlug(slug);
+  const rawItem = await getCachedPublicOpportunityDetailBySlug(slug);
   if (!rawItem) {
     notFound();
   }
-  const user = (await getCurrentUser())?.user ?? null;
+  const [session, relatedPrograms] = await Promise.all([
+    getCurrentUser(),
+    getCachedRelatedIndexableOpportunities({
+      excludeSlug: rawItem.slug,
+      primaryCategory: rawItem.primaryCategory,
+      department: rawItem.department,
+      states: rawItem.geography.states,
+      limit: 6,
+    }),
+  ]);
+  const user = session?.user ?? null;
   const item = redactOpportunityDetail(rawItem, user);
 
   const primaryUrl = isSafeHttpUrl(item.officialApplicationUrl)
@@ -133,10 +144,8 @@ async function OpportunityDetailContent({
     : item.geography.states.map(getUsStateName).join(", ");
 
   const catMeta = getRegisteredCategoryByCode(item.primaryCategory);
-  const categoryHref = catMeta?.href ?? "/#categories";
-  const categoryTitle = catMeta
-    ? `${catMeta.title} (Cat. ${catMeta.code})`
-    : `Category ${item.primaryCategory}`;
+  const categoryHref = catMeta?.href ?? "/grants/finder";
+  const categoryTitle = catMeta?.title ?? "US Grant Programs";
   const subsectionLabel =
     item.primaryCategory === "02"
       ? formatLabel(CAT02_SUBSECTION_LABELS, item.subsection)
@@ -172,8 +181,31 @@ async function OpportunityDetailContent({
                                     ? formatLabel(CAT17_SUBSECTION_LABELS, item.subsection)
                                     : formatLabel(CAT01_SUBSECTION_LABELS, item.subsection);
 
+  const areaServedForSchema = item.geography.states.includes("ALL")
+    ? "US"
+    : item.geography.states.map(getUsStateName);
+  const schemaDescription =
+    item.summary ??
+    item.eligibility?.summary ??
+    `${item.title} administered by ${item.department}.`;
+
   return (
-    <>
+    <article>
+      <JsonLd
+        data={buildOpportunityDetailJsonLd({
+          slug: item.slug,
+          title: item.title,
+          description: schemaDescription,
+          department: item.department,
+          isGovernment: item.sourceClassification === "government",
+          isLoanNotGrant: item.isLoanNotGrant,
+          areaServed: areaServedForSchema,
+          officialUrl: !item.isLockedPreview ? (sourceUrl ?? primaryUrl) : undefined,
+          categoryName: categoryTitle,
+          categoryPath: categoryHref,
+          dateModified: item.updatedAt ?? item.lastVerifiedAt,
+        })}
+      />
       {/* Top Breadcrumb + Hero Header */}
       <section className="border-b border-[#e4d8c8] bg-[#f3ece2] px-4 py-7 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
@@ -226,58 +258,6 @@ async function OpportunityDetailContent({
       <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-7 px-4 py-8 sm:px-6 lg:grid-cols-12 lg:px-8">
         {/* Left Main Content (8 cols ~ 65%) */}
         <div className="min-w-0 space-y-6 lg:col-span-8">
-          {item.isLockedPreview && (
-            <>
-              <LockedDetailBlurCard
-                title="Programme Overview &amp; Benefit Breakdown"
-                teaserLabel="Full program description and payment details are locked in free preview."
-                previewRows={[
-                  "Complete eligibility overview, benefit payout ranges, and state-level program highlights.",
-                  "Official verification summary and key qualification thresholds.",
-                ]}
-                compact
-              />
-              <LockedDetailBlurCard
-                title="Eligibility &amp; Income Rules"
-                teaserLabel={
-                  item.lockedCounts?.rulesCount
-                    ? `${item.lockedCounts.rulesCount} verified eligibility and income rules hidden`
-                    : "Household eligibility rules and income thresholds hidden"
-                }
-                previewRows={[
-                  "Household gross and net income threshold ceilings based on federal poverty percentage",
-                  "Residency, citizenship/qualified status, and priority group qualification rules",
-                  "Work requirements, renewal timelines, and categorical exemptions",
-                ]}
-              />
-              <LockedDetailBlurCard
-                title="Required Documents Checklist"
-                teaserLabel={
-                  item.lockedCounts?.docsCount
-                    ? `${item.lockedCounts.docsCount} required documents hidden`
-                    : "Interactive required documents checklist hidden"
-                }
-                previewRows={[
-                  "Photo ID and proof of household members / dependents",
-                  "30-day pay stubs, benefit award letter, or tax return summary",
-                  "Current lease, mortgage statement, or utility bill verification",
-                ]}
-              />
-              <LockedDetailBlurCard
-                title="How to Apply (Official Steps)"
-                teaserLabel={
-                  item.lockedCounts?.stepsCount
-                    ? `${item.lockedCounts.stepsCount} step-by-step official intake instructions hidden`
-                    : "Step-by-step official application procedure hidden"
-                }
-                previewRows={[
-                  "Step 1: Verify state portal account and household zip code",
-                  "Step 2: Upload verification documents and submit signed intake form",
-                  "Step 3: Complete caseworker interview or online confirmation check",
-                ]}
-              />
-            </>
-          )}
           {/* Policy / Cutoff Notices */}
           {item.notices.length > 0 && (
             <div className="space-y-3">
@@ -314,7 +294,7 @@ async function OpportunityDetailContent({
               className="scroll-mt-24 rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-5 sm:p-6"
             >
               <h2 className="text-lg font-semibold text-[#1f140e]">
-                Programme Overview
+                Program Overview
               </h2>
               {item.summary && (
                 <p className="mt-2.5 text-sm leading-relaxed text-[#1f140e] sm:text-base">
@@ -417,6 +397,50 @@ async function OpportunityDetailContent({
                 )}
               </section>
             )}
+
+          {item.isLockedPreview && (
+            <>
+              <LockedDetailBlurCard
+                title="Detailed Eligibility Rules &amp; Income Guidelines"
+                teaserLabel={
+                  item.lockedCounts?.rulesCount
+                    ? `${item.lockedCounts.rulesCount} detailed eligibility and income criteria hidden`
+                    : "Full income limits and rule criteria hidden"
+                }
+                previewRows={[
+                  "Household gross and net income threshold ceilings based on federal poverty percentage",
+                  "Residency, citizenship/qualified status, and priority group qualification rules",
+                  "Work requirements, renewal timelines, and categorical exemptions",
+                ]}
+              />
+              <LockedDetailBlurCard
+                title="Required Documents Checklist"
+                teaserLabel={
+                  item.lockedCounts?.docsCount
+                    ? `${item.lockedCounts.docsCount} required documents hidden`
+                    : "Interactive required documents checklist hidden"
+                }
+                previewRows={[
+                  "Photo ID and proof of household members / dependents",
+                  "30-day pay stubs, benefit award letter, or tax return summary",
+                  "Current lease, mortgage statement, or utility bill verification",
+                ]}
+              />
+              <LockedDetailBlurCard
+                title="How to Apply (Official Steps)"
+                teaserLabel={
+                  item.lockedCounts?.stepsCount
+                    ? `${item.lockedCounts.stepsCount} step-by-step official intake instructions hidden`
+                    : "Step-by-step official application procedure hidden"
+                }
+                previewRows={[
+                  "Step 1: Verify state portal account and household ZIP code",
+                  "Step 2: Upload verification documents and submit signed intake form",
+                  "Step 3: Complete caseworker interview or online confirmation check",
+                ]}
+              />
+            </>
+          )}
 
           {/* Interactive Documents Checklist */}
           {!item.isLockedPreview && (
@@ -574,6 +598,47 @@ async function OpportunityDetailContent({
                       {formatCompactUsd(f.obligatedAmountUsd)}
                     </span>
                   </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Related US Programs */}
+          {relatedPrograms.length > 0 && (
+            <section
+              aria-labelledby="related-us-programs-heading"
+              className="rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-5 sm:p-6"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2
+                  id="related-us-programs-heading"
+                  className="text-lg font-semibold text-[#1f140e]"
+                >
+                  Related US Programs
+                </h2>
+                <Link
+                  href={categoryHref}
+                  className="text-xs font-semibold text-[#5c371d] hover:underline"
+                >
+                  Browse {categoryTitle}
+                </Link>
+              </div>
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {relatedPrograms.map((rel) => (
+                  <Link
+                    key={rel.slug}
+                    href={`/grants/${rel.slug}`}
+                    className="group rounded-xl border border-[#e4d8c8] bg-[#faf6f0] p-3.5 transition-colors hover:border-[#b3743c] hover:bg-[#ffffff]"
+                  >
+                    <p className="text-sm font-semibold text-[#1f140e] group-hover:text-[#5c371d] group-hover:underline">
+                      {rel.title}
+                    </p>
+                    <p className="mt-1 text-xs text-[#594436]">
+                      {rel.department}
+                      {rel.displayAmount ? ` · ${rel.displayAmount}` : ""}
+                      {rel.isLoanNotGrant ? " · Loan" : ""}
+                    </p>
+                  </Link>
                 ))}
               </div>
             </section>
@@ -739,7 +804,7 @@ async function OpportunityDetailContent({
           </div>
         </aside>
       </div>
-    </>
+    </article>
   );
 }
 

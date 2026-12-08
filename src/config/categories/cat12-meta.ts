@@ -14,7 +14,7 @@ export const CAT12_SUBSECTION_LABELS: Record<string, string> = {
 };
 
 export const CAT12_ENTITY_LABELS: Record<EntityType, string> = {
-  programme: "Standing Employment Programme",
+  programme: "Standing Employment Program",
   opportunity: "Open UI / DUA / Federal NOFO Window",
   service_provider: "State UI / Bonding Office",
 };

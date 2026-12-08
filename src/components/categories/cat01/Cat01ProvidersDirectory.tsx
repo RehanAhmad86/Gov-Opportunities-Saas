@@ -103,7 +103,7 @@ export default function Cat01ProvidersDirectory({
             <p className="mt-0.5 text-xs text-[#594436]">
               Synced from official Socrata open-data feeds (NYC Benefits Access Centers
               &amp; New York State WIC Clinic Sites). State portals for all 50 states
-              are listed in the Programmes tab.
+              are listed in the Programs tab.
             </p>
           </div>
           <span className="rounded-full bg-[#f3ece2] px-3 py-1 text-xs font-semibold text-[#5c371d]">

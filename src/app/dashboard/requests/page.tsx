@@ -10,12 +10,13 @@ import {
 } from "@/lib/auth/entitlements";
 import { getCurrentUser } from "@/lib/auth/session";
 import { listMemberMissingGrantRequests } from "@/services/concierge/missing-grant-request.service";
+import { buildPrivatePageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
-  title: "Custom Grant Requests — GrabGrant",
+export const metadata: Metadata = buildPrivatePageMetadata({
+  title: "Custom Grant Requests",
   description:
     "Request personalized missing-grant and county-aid research from GrabGrant and import curated options directly into your application pipeline.",
-};
+});
 
 async function RequestsLiveBody() {
   await connection();

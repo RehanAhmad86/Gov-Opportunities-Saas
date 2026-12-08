@@ -3,11 +3,12 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import AuthShell from "@/components/auth/AuthShell";
 import ResetPasswordForm from "@/components/auth/ResetPasswordForm";
+import { buildPrivatePageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
-  title: "Reset Password — GrabGrant",
+export const metadata: Metadata = buildPrivatePageMetadata({
+  title: "Reset Password",
   description: "Choose a new password for your GrabGrant account.",
-};
+});
 
 async function ResetBody({
   searchParams,

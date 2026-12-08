@@ -1,0 +1,26 @@
+import type { MetadataRoute } from "next";
+
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    name: "GrabGrant — US Grants & Public Aid Directory",
+    short_name: "GrabGrant",
+    description:
+      "Search US federal, state, and local grants, public assistance programs, eligibility calculators, and official application portals.",
+    start_url: "/",
+    display: "standalone",
+    background_color: "#faf6f0",
+    theme_color: "#2b1d14",
+    icons: [
+      {
+        src: "/favicon.ico",
+        sizes: "any",
+        type: "image/x-icon",
+      },
+      {
+        src: "/icon",
+        sizes: "48x48",
+        type: "image/png",
+      },
+    ],
+  };
+}

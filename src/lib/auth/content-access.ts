@@ -174,9 +174,15 @@ export function redactOpportunityDetail(
 
   return {
     ...detail,
-    summary: null,
+    summary: detail.summary,
     description: null,
-    eligibility: null,
+    eligibility: detail.eligibility?.summary
+      ? {
+          summary: detail.eligibility.summary,
+          criteria: [],
+          incomeRequirements: null,
+        }
+      : null,
     requiredDocuments: [],
     applicationProcedure: [],
     structuredTables: [],
@@ -185,7 +191,7 @@ export function redactOpportunityDetail(
     officialApplicationUrl: null,
     officialSourceUrl: "",
     keyFacts: [],
-    tags: [],
+    tags: detail.tags ?? [],
     linkedProviders: [],
     alnFunding: [],
     relatedAlerts: [],
@@ -215,16 +221,31 @@ export function redactCategoryListingData<
     .slice(0, FREE_PREVIEW_LIMIT)
     .map((item) => redactOpportunityListItem(item, user));
 
+  const realTotalPages = Math.max(
+    1,
+    data.pagination.totalPages ||
+      Math.ceil(data.pagination.total / FREE_PREVIEW_LIMIT)
+  );
+  const currentPage = Math.min(
+    Math.max(1, data.pagination.page),
+    realTotalPages
+  );
+
   return {
     ...data,
     items: cappedItems,
-    pagination: buildLockedPreviewPagination({
-      page: 1,
+    pagination: {
+      page: currentPage,
       limit: FREE_PREVIEW_LIMIT,
       total: data.pagination.total,
-      totalPages: data.pagination.totalPages,
-      user,
-    }),
+      totalPages: realTotalPages,
+      shownCount: cappedItems.length,
+      hiddenCount: Math.max(0, data.pagination.total - cappedItems.length),
+      hasNextPage: currentPage < realTotalPages,
+      hasPrevPage: currentPage > 1,
+      isGuestPreview: !user,
+      isLockedPreview: true,
+    },
   };
 }
 

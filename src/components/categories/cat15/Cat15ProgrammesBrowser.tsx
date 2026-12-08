@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import CrawlablePaginationBar from "@/components/categories/CrawlablePaginationBar";
 import OpportunityCard from "@/components/opportunities/OpportunityCard";
 import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
   CloseIcon,
   FilterIcon,
   SearchIcon,
@@ -143,7 +142,7 @@ export default function Cat15ProgrammesBrowser({
           error?: string;
         };
         if (!res.ok || !data.ok || !data.items || !data.pagination || !data.facets) {
-          throw new Error(data.error ?? "Failed to fetch senior programmes.");
+          throw new Error(data.error ?? "Failed to fetch senior programs.");
         }
         setItems(data.items);
         setPagination(data.pagination);
@@ -652,7 +651,7 @@ export default function Cat15ProgrammesBrowser({
             <span>
               Showing <strong className="text-[#1f140e]">{items.length}</strong> of{" "}
               <strong className="text-[#1f140e]">{pagination.total}</strong> senior &amp;
-              retirement programmes
+              retirement programs
             </span>
             <span className="font-mono">
               Page {pagination.page} / {pagination.totalPages}
@@ -701,31 +700,13 @@ export default function Cat15ProgrammesBrowser({
             </div>
           )}
 
-          {pagination.totalPages > 1 && (
-            <div className="flex items-center justify-between rounded-2xl border border-[#e4d8c8] bg-[#ffffff] px-4 py-3 text-xs">
-              <button
-                type="button"
-                disabled={!pagination.hasPrevPage || loading}
-                onClick={() =>
-                  setFilters((p) => ({ ...p, page: Math.max(1, p.page - 1) }))
-                }
-                className="inline-flex items-center gap-1 rounded-lg border border-[#d6c5af] px-3 py-1.5 font-semibold text-[#3f2d22] disabled:opacity-40"
-              >
-                <ChevronLeftIcon size={14} /> Previous
-              </button>
-              <span className="font-mono text-[#594436]">
-                Page {pagination.page} of {pagination.totalPages}
-              </span>
-              <button
-                type="button"
-                disabled={!pagination.hasNextPage || loading}
-                onClick={() => setFilters((p) => ({ ...p, page: p.page + 1 }))}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#d6c5af] px-3 py-1.5 font-semibold text-[#3f2d22] disabled:opacity-40"
-              >
-                Next <ChevronRightIcon size={14} />
-              </button>
-            </div>
-          )}
+          <CrawlablePaginationBar
+            pagination={pagination}
+            queryParams={filters.q ? { q: filters.q } : undefined}
+            onPageSelect={(targetPage) =>
+              setFilters((p) => ({ ...p, page: targetPage }))
+            }
+          />
         </div>
       </div>
 
@@ -735,7 +716,7 @@ export default function Cat15ProgrammesBrowser({
           className="fixed inset-0 z-50 flex justify-end bg-black/50 lg:hidden"
           role="dialog"
           aria-modal="true"
-          aria-label="Category 15 Filters"
+          aria-label="Filter Senior & Retirement Programs"
         >
           <div className="flex h-full w-full max-w-xs flex-col overflow-y-auto bg-[#ffffff] p-5">
             <div className="mb-4 flex items-center justify-between border-b border-[#e4d8c8] pb-3">

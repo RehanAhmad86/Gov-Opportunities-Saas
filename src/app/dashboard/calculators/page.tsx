@@ -10,12 +10,13 @@ import { listSavedCalculations } from "@/services/workspace/calculators-history.
 import { listPipelineItems } from "@/services/workspace/pipeline.service";
 import { listRenewalTrackers } from "@/services/workspace/renewals.service";
 import { evaluateUserStackingReport } from "@/services/workspace/stacking-advisor.service";
+import { buildPrivatePageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
-  title: "Saved Calculator History, Stacking & Renewals — GrabGrant",
+export const metadata: Metadata = buildPrivatePageMetadata({
+  title: "Saved Calculator History, Stacking & Renewals",
   description:
     "Review saved 2026–2027 eligibility checks, benefit stacking and cliff warnings, and 6/12-month recertification reminders.",
-};
+});
 
 async function SavedCalcsLiveBody() {
   await connection();

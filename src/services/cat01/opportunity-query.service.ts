@@ -1,5 +1,12 @@
+import { cache } from "react";
+import { cacheLife } from "next/cache";
 import { connectToDatabase } from "@/lib/db/mongodb";
 import { cleanDisplaySummary } from "@/lib/formatting/display";
+import {
+  isOpportunityIndexable,
+  OPPORTUNITY_INDEXABILITY_PROJECTION,
+  type OpportunityIndexabilityInput,
+} from "@/lib/seo/indexability";
 import { normalizeUsStateFilter } from "@/config/geography/us-states";
 import { AlnFundingHistoryModel } from "@/models/AlnFundingHistory";
 import { OpportunityModel } from "@/models/Opportunity";
@@ -297,6 +304,20 @@ export async function queryCat01Opportunities(
   };
 }
 
+export const getPublicOpportunityMetadataBySlug = cache(
+  async (slug: string): Promise<OpportunityIndexabilityInput | null> => {
+    "use cache";
+    cacheLife("hours");
+    await connectToDatabase();
+    const doc = (await OpportunityModel.findOne(
+      { slug },
+      OPPORTUNITY_INDEXABILITY_PROJECTION
+    ).lean()) as OpportunityIndexabilityInput | null;
+    if (!doc) return null;
+    return JSON.parse(JSON.stringify(doc)) as OpportunityIndexabilityInput;
+  }
+);
+
 export async function getCat01OpportunityBySlug(
   slug: string
 ): Promise<OpportunityDetailDTO | null> {
@@ -423,8 +444,97 @@ export async function getCat01OpportunityBySlug(
       typeof doc.fplReferenceYear === "number" ? doc.fplReferenceYear : null,
     dataQualityStatus:
       doc.dataQualityStatus === "needs_review" ? "needs_review" : "verified",
+    updatedAt: doc.updatedAt
+      ? new Date(String(doc.updatedAt)).toISOString()
+      : undefined,
     linkedProviders,
     alnFunding,
     relatedAlerts,
   };
 }
+
+export const getCachedPublicOpportunityDetailBySlug = cache(
+  async (slug: string): Promise<OpportunityDetailDTO | null> => {
+    "use cache";
+    cacheLife("hours");
+    const detail = await getCat01OpportunityBySlug(slug);
+    return detail ? (JSON.parse(JSON.stringify(detail)) as OpportunityDetailDTO) : null;
+  }
+);
+
+export interface RelatedIndexableOpportunity {
+  slug: string;
+  title: string;
+  department: string;
+  isLoanNotGrant: boolean;
+  displayAmount: string | null;
+}
+
+export const getCachedRelatedIndexableOpportunities = cache(
+  async (params: {
+    excludeSlug: string;
+    primaryCategory: string;
+    department: string;
+    states: string[];
+    limit?: number;
+  }): Promise<RelatedIndexableOpportunity[]> => {
+    "use cache";
+    cacheLife("hours");
+
+    if (!process.env.MONGODB_URI?.trim()) {
+      return [];
+    }
+
+    const maxItems = Math.min(6, Math.max(4, params.limit ?? 6));
+    await connectToDatabase();
+
+    const orClauses: Array<Record<string, unknown>> = [
+      { primaryCategory: params.primaryCategory },
+      { department: params.department },
+    ];
+    if (params.states.length > 0 && !params.states.includes("ALL")) {
+      orClauses.push({ "geography.states": { $in: params.states } });
+    }
+
+    const docs = (await OpportunityModel.find(
+      {
+        slug: { $ne: params.excludeSlug },
+        $or: orClauses,
+      },
+      OPPORTUNITY_INDEXABILITY_PROJECTION
+    )
+      .sort({ dataQualityStatus: 1, lastVerifiedAt: -1, updatedAt: -1 })
+      .limit(30)
+      .lean()) as unknown as OpportunityIndexabilityInput[];
+
+    const scored: Array<{ item: RelatedIndexableOpportunity; score: number }> =
+      [];
+
+    for (const doc of docs) {
+      if (!isOpportunityIndexable(doc).indexable) continue;
+      let score = 0;
+      if (doc.primaryCategory === params.primaryCategory) score += 3;
+      if (doc.department === params.department) score += 2;
+      if (
+        params.states.some((s) =>
+          (doc.geography?.states ?? []).includes(s)
+        )
+      ) {
+        score += 1;
+      }
+      scored.push({
+        score,
+        item: {
+          slug: String(doc.slug),
+          title: String(doc.title),
+          department: String(doc.department ?? "US Public Agency"),
+          isLoanNotGrant: Boolean(doc.isLoanNotGrant),
+          displayAmount: doc.benefitAmount?.displayText?.trim() || null,
+        },
+      });
+    }
+
+    scored.sort((a, b) => b.score - a.score);
+    return scored.slice(0, maxItems).map((entry) => entry.item);
+  }
+);

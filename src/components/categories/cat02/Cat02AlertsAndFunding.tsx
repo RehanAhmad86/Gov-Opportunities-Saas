@@ -107,7 +107,7 @@ export default function Cat02AlertsAndFunding({
         </div>
         <p className="mt-1 text-xs leading-relaxed text-[#594436]">
           Live FY26 Assistance Listing (ALN) federal funding obligations for HUD and
-          USDA Rural Housing programmes.
+          USDA Rural Housing programs.
         </p>
 
         <ul className="mt-4 space-y-3.5">

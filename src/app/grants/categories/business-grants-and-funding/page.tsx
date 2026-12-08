@@ -22,12 +22,20 @@ import {
   queryCat10Opportunities,
   queryCat10Providers,
 } from "@/services/cat10/business-query.service";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  buildCategoryJsonLd,
+  buildCategoryMetadata,
+} from "@/config/categories/category-seo-meta";
 
-export const metadata: Metadata = {
-  title: "Business Grants, SBIR/STTR & SBA Loans (Category 10) — GrabGrant",
-  description:
-    "Explore non-repayable federal small business grants, reauthorized 2026–2031 SBIR/STTR awards, clearly labeled SBA 7(a)/504/Microloan/EIDL loans, Treasury SSBCI, IRS WOTC/R&D credits, USDA REAP/RBDG, and free SBDC advising.",
-};
+export async function generateMetadata(
+  props: PageProps<"/grants/categories/business-grants-and-funding">
+): Promise<Metadata> {
+  return buildCategoryMetadata(
+    "business-grants-and-funding",
+    await props.searchParams
+  );
+}
 
 function Cat10StatsSkeleton() {
   return (
@@ -152,6 +160,7 @@ export default function BusinessGrantsAndFundingPage(
 ) {
   return (
     <div className="flex min-h-screen flex-col bg-[#faf6f0] text-[#1f140e]">
+      <JsonLd data={buildCategoryJsonLd("business-grants-and-funding")} />
       <SiteHeader />
       <main className="flex-1">
         <div className="border-b border-[#4c3525] bg-gradient-to-br from-[#231710] via-[#2b1d14] to-[#3a2518] text-[#fbf7f2]">
@@ -167,7 +176,7 @@ export default function BusinessGrantsAndFundingPage(
 
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-950/60 px-3 py-1 text-[11px] font-semibold text-emerald-200">
                 <ShieldCheckIcon size={13} />
-                <span>Live Verified Atlas Directory · Category 10</span>
+                <span>Verified US Agency Directory</span>
               </span>
             </div>
 
@@ -175,7 +184,7 @@ export default function BusinessGrantsAndFundingPage(
               <div className="inline-flex items-center gap-2 rounded-full border border-[#5c3e2a] bg-[#332217] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#e7ba8c]">
                 <LayersIcon size={13} />
                 <span>
-                  10 · SBIR / STTR · SBA Loans (Labeled) · SSBCI · Tax Credits · USDA Rural
+                  SBIR / STTR · SBA Loans (Labeled) · SSBCI · Tax Credits · USDA Rural
                 </span>
               </div>
               <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#fbf7f2] sm:text-4xl">

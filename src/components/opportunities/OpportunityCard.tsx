@@ -268,9 +268,11 @@ export default function OpportunityCard({ item }: OpportunityCardProps) {
 
             <Link
               href={`/grants/${item.slug}`}
+              aria-label={`View ${item.title} program details`}
               className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#5c371d] px-3.5 py-1.5 text-xs font-semibold text-[#ffffff] transition-colors hover:bg-[#462915] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5c371d]"
             >
-              <span>Details</span>
+              <span>View Program</span>
+              <span className="sr-only"> — {item.title}</span>
               <ArrowRightIcon size={13} className="shrink-0" />
             </Link>
           </div>

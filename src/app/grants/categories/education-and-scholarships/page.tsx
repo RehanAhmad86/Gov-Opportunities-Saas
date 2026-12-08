@@ -22,12 +22,20 @@ import {
   queryCat07Opportunities,
   queryCat07Providers,
 } from "@/services/cat07/education-query.service";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  buildCategoryJsonLd,
+  buildCategoryMetadata,
+} from "@/config/categories/category-seo-meta";
 
-export const metadata: Metadata = {
-  title: "Education & Scholarships (Category 07) — GrabGrant",
-  description:
-    "Live Federal Pell Grant ($7,395), 50-state higher-ed aid portals, free community college Promise programs, PSLF & IBR loan relief, NSF S-STEM, NIH F31/F32 fellowships, and U.S. Dept. of Education College Scorecard lookup.",
-};
+export async function generateMetadata(
+  props: PageProps<"/grants/categories/education-and-scholarships">
+): Promise<Metadata> {
+  return buildCategoryMetadata(
+    "education-and-scholarships",
+    await props.searchParams
+  );
+}
 
 function Cat07StatsSkeleton() {
   return (
@@ -152,6 +160,7 @@ export default function EducationScholarshipsPage(
 ) {
   return (
     <div className="flex min-h-screen flex-col bg-[#faf6f0] text-[#1f140e]">
+      <JsonLd data={buildCategoryJsonLd("education-and-scholarships")} />
       <SiteHeader />
       <main className="flex-1">
         <div className="border-b border-[#4c3525] bg-gradient-to-br from-[#231710] via-[#2b1d14] to-[#3a2518] text-[#fbf7f2]">
@@ -167,14 +176,14 @@ export default function EducationScholarshipsPage(
 
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-950/60 px-3 py-1 text-[11px] font-semibold text-emerald-200">
                 <ShieldCheckIcon size={13} />
-                <span>Live Verified Atlas Directory · Category 07</span>
+                <span>Verified US Agency Directory</span>
               </span>
             </div>
 
             <div className="mt-5 max-w-3xl">
               <div className="inline-flex items-center gap-2 rounded-full border border-[#5c3e2a] bg-[#332217] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#e7ba8c]">
                 <LayersIcon size={13} />
-                <span>07 · Pell Grant · Free Community College · Scholarships · PSLF · NSF / NIH</span>
+                <span>Pell Grant · Free Community College · Scholarships · PSLF · NSF / NIH</span>
               </div>
               <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#fbf7f2] sm:text-4xl">
                 Education &amp; Scholarships Directory

@@ -11,12 +11,13 @@ import {
 import { getCurrentUser } from "@/lib/auth/session";
 import { listUserExportLogs } from "@/services/exports/export-orchestrator.service";
 import { listPipelineItems } from "@/services/workspace/pipeline.service";
+import { buildPrivatePageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
-  title: "PDF Exports & History — GrabGrant",
+export const metadata: Metadata = buildPrivatePageMetadata({
+  title: "PDF Exports & History",
   description:
     "Download structured Application Pipeline Reports, Single-Grant Readiness Packets, and Side-by-Side Comparison PDFs.",
-};
+});
 
 async function ExportsLiveBody() {
   await connection();

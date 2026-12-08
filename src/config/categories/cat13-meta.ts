@@ -15,7 +15,7 @@ export const CAT13_SUBSECTION_LABELS: Record<string, string> = {
 };
 
 export const CAT13_ENTITY_LABELS: Record<EntityType, string> = {
-  programme: "Standing USDA / State Farm Programme",
+  programme: "Standing USDA / State Farm Program",
   opportunity: "Open Grant Cycle / Disaster Trigger / NOFO",
   service_provider: "USDA State Office / State Dept. of Ag / SARE",
 };

@@ -18,13 +18,22 @@ import type { BlsStateUiSnapshot } from "@/services/cat12/employment-query.servi
 import { evaluateSeniorQuickCheck } from "@/services/cat15/senior-query.service";
 import { evaluateCat16GidsAndScreener } from "@/services/cat16/disability-veterans-query.service";
 import { lookupCat17DisasterAndRecalls } from "@/services/cat17/community-query.service";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildPublicPageMetadata } from "@/lib/seo/metadata";
+import { buildWebOrCollectionPageJsonLd } from "@/lib/seo/schema";
 
-export const metadata: Metadata = {
-  title:
-    "2026–2027 Eligibility Calculators & Live Gov Screeners — GrabGrant",
-  description:
-    "Verified 2026 FPL & Safety-Net Checker, IRS EITC Estimator, Senior COLA/Medicare IRMAA & $6,000 OBBBA Tax Rule, Disability SGA/ABLE (<46) & VA GIDS, 2026-27 Pell & College Scorecard, NREL ZIP Utility/EV, and OpenFEMA Disaster lookups.",
-};
+export async function generateMetadata(
+  props: PageProps<"/grants/calculators">
+): Promise<Metadata> {
+  return buildPublicPageMetadata({
+    pathname: "/grants/calculators",
+    title: "US Benefit & Grant Eligibility Calculators",
+    description:
+      "Run 2026 FPL, IRS EITC, Pell Grant, Senior Medicare IRMAA, Disability ABLE/SGA, VA GIDS, utility rebate, and OpenFEMA eligibility screeners.",
+    searchParams: await props.searchParams,
+    allowPurePagination: false,
+  });
+}
 
 const VALID_TOOLS = new Set<CalculatorToolId>([
   "fpl",
@@ -137,6 +146,19 @@ async function CalculatorsLiveBody({
 export default function CalculatorsPage(props: PageProps<"/grants/calculators">) {
   return (
     <div className="flex min-h-screen flex-col bg-[#faf6f0] text-[#1f140e]">
+      <JsonLd
+        data={buildWebOrCollectionPageJsonLd({
+          pageType: "WebPage",
+          pathname: "/grants/calculators",
+          name: "US Benefit & Grant Eligibility Calculators",
+          description:
+            "Run 2026 FPL, IRS EITC, Pell Grant, Senior Medicare IRMAA, Disability ABLE/SGA, VA GIDS, utility rebate, and OpenFEMA eligibility screeners.",
+          breadcrumbs: [
+            { name: "Home", pathname: "/" },
+            { name: "Eligibility Calculators", pathname: "/grants/calculators" },
+          ],
+        })}
+      />
       <SiteHeader />
       <main className="flex-1">
         <div className="border-b border-[#4c3525] bg-gradient-to-br from-[#231710] via-[#2b1d14] to-[#3a2518] text-[#fbf7f2]">

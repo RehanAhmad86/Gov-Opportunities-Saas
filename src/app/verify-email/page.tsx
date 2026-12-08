@@ -3,11 +3,12 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import AuthShell from "@/components/auth/AuthShell";
 import VerifyEmailPanel from "@/components/auth/VerifyEmailPanel";
+import { buildPrivatePageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
-  title: "Verify Email — GrabGrant",
+export const metadata: Metadata = buildPrivatePageMetadata({
+  title: "Verify Email",
   description: "Verify your email address on GrabGrant.",
-};
+});
 
 async function VerifyBody({
   searchParams,

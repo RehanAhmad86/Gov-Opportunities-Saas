@@ -22,12 +22,20 @@ import {
   queryCat11Opportunities,
   queryCat11Providers,
 } from "@/services/cat11/nonprofit-query.service";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  buildCategoryJsonLd,
+  buildCategoryMetadata,
+} from "@/config/categories/category-seo-meta";
 
-export const metadata: Metadata = {
-  title: "Nonprofit & NGO Funding, 501(c)(3) Grants & Foundations (Cat. 11) — GrabGrant",
-  description:
-    "Browse live federal & state nonprofit grants (FEMA NSGP, AmeriCorps, CDBG, NEA, NEH, IMLS, CA Grants Portal), separately labeled direct private foundations, and free ProPublica IRS Form 990 funder records.",
-};
+export async function generateMetadata(
+  props: PageProps<"/grants/categories/nonprofit-and-ngo-funding">
+): Promise<Metadata> {
+  return buildCategoryMetadata(
+    "nonprofit-and-ngo-funding",
+    await props.searchParams
+  );
+}
 
 function Cat11StatsSkeleton() {
   return (
@@ -152,6 +160,7 @@ export default function NonprofitAndNgoFundingPage(
 ) {
   return (
     <div className="flex min-h-screen flex-col bg-[#faf6f0] text-[#1f140e]">
+      <JsonLd data={buildCategoryJsonLd("nonprofit-and-ngo-funding")} />
       <SiteHeader />
       <main className="flex-1">
         <div className="border-b border-[#4c3525] bg-gradient-to-br from-[#231710] via-[#2b1d14] to-[#3a2518] text-[#fbf7f2]">
@@ -167,7 +176,7 @@ export default function NonprofitAndNgoFundingPage(
 
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-950/60 px-3 py-1 text-[11px] font-semibold text-emerald-200">
                 <ShieldCheckIcon size={13} />
-                <span>Live Verified Atlas Directory · Category 11</span>
+                <span>Verified US Agency Directory</span>
               </span>
             </div>
 
@@ -175,7 +184,7 @@ export default function NonprofitAndNgoFundingPage(
               <div className="inline-flex items-center gap-2 rounded-full border border-[#5c3e2a] bg-[#332217] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#e7ba8c]">
                 <LayersIcon size={13} />
                 <span>
-                  11 · Grants.gov 501(c)(3) · FEMA NSGP · NEA/NEH/IMLS · Direct Foundations · 990-PF
+                  Grants.gov 501(c)(3) · FEMA NSGP · NEA/NEH/IMLS · Direct Foundations · 990-PF
                 </span>
               </div>
               <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#fbf7f2] sm:text-4xl">

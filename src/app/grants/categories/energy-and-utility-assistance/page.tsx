@@ -22,12 +22,20 @@ import {
   queryCat05Opportunities,
   queryCat05Providers,
 } from "@/services/cat05/energy-query.service";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  buildCategoryJsonLd,
+  buildCategoryMetadata,
+} from "@/config/categories/category-seo-meta";
 
-export const metadata: Metadata = {
-  title: "Energy & Utility Assistance (Category 05) — GrabGrant",
-  description:
-    "Live 50-state + DC DOE Weatherization (WAP), HEAR/HOMES rebates up to $14,000, LIHEAP heating & cooling, FCC Lifeline, NLR ZIP electric utility matcher, and local CAA/cooling centers.",
-};
+export async function generateMetadata(
+  props: PageProps<"/grants/categories/energy-and-utility-assistance">
+): Promise<Metadata> {
+  return buildCategoryMetadata(
+    "energy-and-utility-assistance",
+    await props.searchParams
+  );
+}
 
 function Cat05StatsSkeleton() {
   return (
@@ -152,6 +160,7 @@ export default function EnergyUtilityPage(
 ) {
   return (
     <div className="flex min-h-screen flex-col bg-[#faf6f0] text-[#1f140e]">
+      <JsonLd data={buildCategoryJsonLd("energy-and-utility-assistance")} />
       <SiteHeader />
       <main className="flex-1">
         <div className="border-b border-[#4c3525] bg-gradient-to-br from-[#231710] via-[#2b1d14] to-[#3a2518] text-[#fbf7f2]">
@@ -167,14 +176,14 @@ export default function EnergyUtilityPage(
 
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-950/60 px-3 py-1 text-[11px] font-semibold text-emerald-200">
                 <ShieldCheckIcon size={13} />
-                <span>Live Verified Atlas Directory · Category 05</span>
+                <span>Verified US Agency Directory</span>
               </span>
             </div>
 
             <div className="mt-5 max-w-3xl">
               <div className="inline-flex items-center gap-2 rounded-full border border-[#5c3e2a] bg-[#332217] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#e7ba8c]">
                 <LayersIcon size={13} />
-                <span>05 · LIHEAP · DOE WAP · HEAR &amp; HOMES Rebates · Solar · Lifeline</span>
+                <span>LIHEAP · DOE WAP · HEAR &amp; HOMES Rebates · Solar · Lifeline</span>
               </div>
               <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#fbf7f2] sm:text-4xl">
                 Energy &amp; Utility Assistance Directory

@@ -8,7 +8,7 @@ import type {
 export const CAT11_SUBSECTION_LABELS: Record<string, string> = {
   federal_state_nonprofit_grants: "Federal & State Nonprofit Grants",
   community_development_capacity: "Community Development & Capacity (CDBG/USDA)",
-  charitable_social_impact: "Charitable & Social Impact Programmes",
+  charitable_social_impact: "Charitable & Social Impact Programs",
   arts_humanities_science_research: "Arts, Humanities, Museums & Libraries",
   foundation_direct_opportunities: "Direct Private Foundations (Non-Gov)",
 };

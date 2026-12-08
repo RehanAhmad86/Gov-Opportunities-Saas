@@ -10,12 +10,13 @@ import { ShieldCheckIcon } from "@/components/ui/Icons";
 import { getCurrentUser } from "@/lib/auth/session";
 import { listAdminMissingGrantRequests } from "@/services/concierge/missing-grant-request.service";
 import { listAdminPublicFeedback } from "@/services/concierge/public-feedback.service";
+import { buildPrivatePageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
-  title: "Admin Concierge & Feedback Queue — GrabGrant",
+export const metadata: Metadata = buildPrivatePageMetadata({
+  title: "Admin Concierge & Feedback Queue",
   description:
     "Staff queue for triaging missing-grant sourcing requests, promoting curated programs to catalog, and reviewing link reports.",
-};
+});
 
 async function AdminLiveBody() {
   await connection();

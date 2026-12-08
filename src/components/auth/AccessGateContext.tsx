@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import {
+  Suspense,
   createContext,
   useCallback,
   useContext,
@@ -65,8 +66,50 @@ const AccessGateContext = createContext<AccessGateContextValue>({
   closeUnlockModal: () => {},
 });
 
-export function AccessGateProvider({ children }: { children: ReactNode }) {
+function AutoModalScheduler({
+  authResolved,
+  isPaid,
+  modalOpen,
+  onTrigger,
+}: {
+  authResolved: boolean;
+  isPaid: boolean;
+  modalOpen: boolean;
+  onTrigger: () => void;
+}) {
   const pathname = usePathname();
+
+  useEffect(() => {
+    if (!authResolved || isPaid || modalOpen || isExcludedPath(pathname)) {
+      return;
+    }
+    if (
+      typeof window !== "undefined" &&
+      window.sessionStorage.getItem(AUTO_MODAL_SESSION_KEY) === "1"
+    ) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      if (
+        window.sessionStorage.getItem(AUTO_MODAL_SESSION_KEY) === "1" ||
+        isExcludedPath(window.location.pathname)
+      ) {
+        return;
+      }
+      window.sessionStorage.setItem(AUTO_MODAL_SESSION_KEY, "1");
+      onTrigger();
+    }, AUTO_MODAL_DELAY_MS);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [authResolved, isPaid, modalOpen, pathname, onTrigger]);
+
+  return null;
+}
+
+export function AccessGateProvider({ children }: { children: ReactNode }) {
   const [authResolved, setAuthResolved] = useState(false);
   const [isPaid, setIsPaid] = useState(false);
   const [isGuest, setIsGuest] = useState(true);
@@ -157,35 +200,11 @@ export function AccessGateProvider({ children }: { children: ReactNode }) {
     setModalOpen(false);
   }, []);
 
-  // Proactive once-per-session prompt after 5 seconds for non-paid visitors
-  useEffect(() => {
-    if (!authResolved || isPaid || modalOpen || isExcludedPath(pathname)) {
-      return;
-    }
-    if (
-      typeof window !== "undefined" &&
-      window.sessionStorage.getItem(AUTO_MODAL_SESSION_KEY) === "1"
-    ) {
-      return;
-    }
-
-    const timer = window.setTimeout(() => {
-      if (
-        window.sessionStorage.getItem(AUTO_MODAL_SESSION_KEY) === "1" ||
-        isExcludedPath(window.location.pathname)
-      ) {
-        return;
-      }
-      window.sessionStorage.setItem(AUTO_MODAL_SESSION_KEY, "1");
-      captureReturnTo();
-      setModalCopy({});
-      setModalOpen(true);
-    }, AUTO_MODAL_DELAY_MS);
-
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [authResolved, isPaid, modalOpen, pathname, captureReturnTo]);
+  const handleAutoTrigger = useCallback(() => {
+    captureReturnTo();
+    setModalCopy({});
+    setModalOpen(true);
+  }, [captureReturnTo]);
 
   const value = useMemo(
     () => ({
@@ -209,6 +228,14 @@ export function AccessGateProvider({ children }: { children: ReactNode }) {
   return (
     <AccessGateContext.Provider value={value}>
       {children}
+      <Suspense fallback={null}>
+        <AutoModalScheduler
+          authResolved={authResolved}
+          isPaid={isPaid}
+          modalOpen={modalOpen}
+          onTrigger={handleAutoTrigger}
+        />
+      </Suspense>
       <UpgradeUnlockModal
         open={modalOpen}
         onClose={closeUnlockModal}

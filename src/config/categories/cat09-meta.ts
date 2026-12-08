@@ -15,7 +15,7 @@ export const CAT09_SUBSECTION_LABELS: Record<string, string> = {
 };
 
 export const CAT09_ENTITY_LABELS: Record<EntityType, string> = {
-  programme: "Standing Legal Programme",
+  programme: "Standing Legal Program",
   opportunity: "Legal Aid / Victim Grant Cycle",
   service_provider: "FHAP / FHIP / Legal Office",
 };

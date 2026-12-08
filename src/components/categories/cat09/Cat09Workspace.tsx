@@ -157,7 +157,7 @@ export default function Cat09Workspace({
           href="/grants/categories/housing-assistance"
           className="shrink-0 rounded-full border border-[#5c371d] bg-[#ffffff] px-3 py-1 text-xs font-semibold text-[#5c371d] hover:bg-[#5c371d] hover:text-[#ffffff]"
         >
-          Rental Cash Aid (Cat. 02)
+          Rental Cash Aid (Housing)
         </Link>
       </div>
 

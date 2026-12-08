@@ -22,12 +22,20 @@ import {
   queryCat03Opportunities,
   queryCat03Providers,
 } from "@/services/cat03/healthcare-query.service";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  buildCategoryJsonLd,
+  buildCategoryMetadata,
+} from "@/config/categories/category-seo-meta";
 
-export const metadata: Metadata = {
-  title: "Healthcare & Medical Support (Category 03) — GrabGrant",
-  description:
-    "Live 50-state Medicaid & CHIP % FPL eligibility, ACA Marketplace subsidies, HRSA FQHCs, Hill-Burton free hospital care, Ryan White ADAP, dental, and 988/SAMHSA clinics.",
-};
+export async function generateMetadata(
+  props: PageProps<"/grants/categories/healthcare-and-medical-support">
+): Promise<Metadata> {
+  return buildCategoryMetadata(
+    "healthcare-and-medical-support",
+    await props.searchParams
+  );
+}
 
 function Cat03StatsSkeleton() {
   return (
@@ -89,7 +97,7 @@ async function Cat03LiveBody({
       <div className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           <div className="min-w-0 rounded-xl border border-[#442e20] bg-[#291b12] px-3.5 py-2.5">
-            <dt className="text-[11px] text-[#decbb7]">Health Programmes</dt>
+            <dt className="text-[11px] text-[#decbb7]">Health Programs</dt>
             <dd className="mt-0.5 font-mono text-lg font-bold text-[#e7ba8c]">
               {stats.programmesCount}
             </dd>
@@ -152,6 +160,7 @@ export default function HealthcareMedicalPage(
 ) {
   return (
     <div className="flex min-h-screen flex-col bg-[#faf6f0] text-[#1f140e]">
+      <JsonLd data={buildCategoryJsonLd("healthcare-and-medical-support")} />
       <SiteHeader />
       <main className="flex-1">
         <div className="border-b border-[#4c3525] bg-gradient-to-br from-[#231710] via-[#2b1d14] to-[#3a2518] text-[#fbf7f2]">
@@ -167,14 +176,14 @@ export default function HealthcareMedicalPage(
 
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-950/60 px-3 py-1 text-[11px] font-semibold text-emerald-200">
                 <ShieldCheckIcon size={13} />
-                <span>Live Verified Atlas Directory · Category 03</span>
+                <span>Verified US Agency Directory</span>
               </span>
             </div>
 
             <div className="mt-5 max-w-3xl">
               <div className="inline-flex items-center gap-2 rounded-full border border-[#5c3e2a] bg-[#332217] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#e7ba8c]">
                 <LayersIcon size={13} />
-                <span>03 · Medicaid · CHIP · ACA · HRSA Clinics · Dental · Mental Health</span>
+                <span>Medicaid · CHIP · ACA · HRSA Clinics · Dental · Mental Health</span>
               </div>
               <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#fbf7f2] sm:text-4xl">
                 Healthcare &amp; Medical Support Directory

@@ -8,12 +8,13 @@ import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
 import { ChevronLeftIcon, ShieldCheckIcon } from "@/components/ui/Icons";
 import { getCurrentUser } from "@/lib/auth/session";
+import { buildPrivatePageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
-  title: "Account & Profile — GrabGrant",
+export const metadata: Metadata = buildPrivatePageMetadata({
+  title: "Account & Profile",
   description:
     "Manage your GrabGrant profile, home state, verification status, plan tier, and active security sessions.",
-};
+});
 
 async function AccountLiveBody() {
   await connection();

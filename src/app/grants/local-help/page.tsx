@@ -26,12 +26,22 @@ import {
 import { getCurrentUser } from "@/lib/auth/session";
 import { LocalHelpQuerySchema } from "@/lib/validation/platform-query-params";
 import { queryAllServiceProviders } from "@/services/platform/discovery-hub.service";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildPublicPageMetadata } from "@/lib/seo/metadata";
+import { buildWebOrCollectionPageJsonLd } from "@/lib/seo/schema";
 
-export const metadata: Metadata = {
-  title: "Local Help Directory — State Offices, Legal Aid, 211 & VSOs — GrabGrant",
-  description:
-    "Search verified state agencies, county housing authorities, Legal Services legal aid offices, SBDCs, American Job Centers, Area Agencies on Aging, and 211 / Feeding America networks.",
-};
+export async function generateMetadata(
+  props: PageProps<"/grants/local-help">
+): Promise<Metadata> {
+  return buildPublicPageMetadata({
+    pathname: "/grants/local-help",
+    title: "Local Aid Offices, Legal Clinics & State Agencies",
+    description:
+      "Find verified US state agencies, public housing authorities, legal aid clinics, SBDCs, American Job Centers, and local 211 helplines near you.",
+    searchParams: await props.searchParams,
+    allowPurePagination: true,
+  });
+}
 
 function LocalHelpSkeleton() {
   return (
@@ -144,6 +154,19 @@ export default function LocalHelpPage({
 }) {
   return (
     <div className="flex min-h-screen flex-col bg-[#f3ede2]">
+      <JsonLd
+        data={buildWebOrCollectionPageJsonLd({
+          pageType: "CollectionPage",
+          pathname: "/grants/local-help",
+          name: "Local Aid Offices, Legal Clinics & State Agencies",
+          description:
+            "Find verified US state agencies, public housing authorities, legal aid clinics, SBDCs, American Job Centers, and local 211 helplines near you.",
+          breadcrumbs: [
+            { name: "Home", pathname: "/" },
+            { name: "Local Help Directory", pathname: "/grants/local-help" },
+          ],
+        })}
+      />
       <SiteHeader />
 
       <section className="relative overflow-hidden bg-[#2b1d14] text-[#fbf7f2]">

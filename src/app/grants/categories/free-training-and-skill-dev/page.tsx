@@ -22,12 +22,20 @@ import {
   queryCat08Opportunities,
   queryCat08Providers,
 } from "@/services/cat08/training-query.service";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  buildCategoryJsonLd,
+  buildCategoryMetadata,
+} from "@/config/categories/category-seo-meta";
 
-export const metadata: Metadata = {
-  title: "Free Training & Skill Development (Category 08) — GrabGrant",
-  description:
-    "Explore WIOA Individual Training Accounts (ITAs), Job Corps, ApprenticeshipUSA, 50-state ETPL & workforce portals, CISA NICCS cybersecurity, library learning hubs, and American Job Centers.",
-};
+export async function generateMetadata(
+  props: PageProps<"/grants/categories/free-training-and-skill-dev">
+): Promise<Metadata> {
+  return buildCategoryMetadata(
+    "free-training-and-skill-dev",
+    await props.searchParams
+  );
+}
 
 function Cat08StatsSkeleton() {
   return (
@@ -95,7 +103,7 @@ async function Cat08LiveBody({
             </dd>
           </div>
           <div className="min-w-0 rounded-xl border border-[#442e20] bg-[#291b12] px-3.5 py-2.5">
-            <dt className="text-[11px] text-[#decbb7]">Open Programmes</dt>
+            <dt className="text-[11px] text-[#decbb7]">Open Programs</dt>
             <dd className="mt-0.5 font-mono text-lg font-bold text-emerald-300">
               {stats.opportunitiesTotal}
             </dd>
@@ -152,6 +160,7 @@ export default function FreeTrainingAndSkillDevPage(
 ) {
   return (
     <div className="flex min-h-screen flex-col bg-[#faf6f0] text-[#1f140e]">
+      <JsonLd data={buildCategoryJsonLd("free-training-and-skill-dev")} />
       <SiteHeader />
       <main className="flex-1">
         <div className="border-b border-[#4c3525] bg-gradient-to-br from-[#231710] via-[#2b1d14] to-[#3a2518] text-[#fbf7f2]">
@@ -167,7 +176,7 @@ export default function FreeTrainingAndSkillDevPage(
 
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-950/60 px-3 py-1 text-[11px] font-semibold text-emerald-200">
                 <ShieldCheckIcon size={13} />
-                <span>Live Verified Atlas Directory · Category 08</span>
+                <span>Verified US Agency Directory</span>
               </span>
             </div>
 
@@ -175,7 +184,7 @@ export default function FreeTrainingAndSkillDevPage(
               <div className="inline-flex items-center gap-2 rounded-full border border-[#5c3e2a] bg-[#332217] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#e7ba8c]">
                 <LayersIcon size={13} />
                 <span>
-                  08 · WIOA Vouchers · Job Corps · Apprenticeships · NICCS Cyber · ETPL
+                  WIOA Vouchers · Job Corps · Apprenticeships · NICCS Cyber · ETPL
                 </span>
               </div>
               <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#fbf7f2] sm:text-4xl">

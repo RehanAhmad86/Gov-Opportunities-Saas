@@ -22,12 +22,17 @@ import {
   queryCat02Opportunities,
   queryCat02Providers,
 } from "@/services/cat02/housing-query.service";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  buildCategoryJsonLd,
+  buildCategoryMetadata,
+} from "@/config/categories/category-seo-meta";
 
-export const metadata: Metadata = {
-  title: "Housing Assistance (Category 02) — GrabGrant",
-  description:
-    "Section 8 HCV, HUD Public Housing, LIHTC affordable housing, 50-state HFA down payment portals, USDA rural housing, PHAs, and HUD-approved housing counselors.",
-};
+export async function generateMetadata(
+  props: PageProps<"/grants/categories/housing-assistance">
+): Promise<Metadata> {
+  return buildCategoryMetadata("housing-assistance", await props.searchParams);
+}
 
 function Cat02StatsSkeleton() {
   return (
@@ -93,7 +98,7 @@ async function Cat02LiveBody({
       <div className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           <div className="min-w-0 rounded-xl border border-[#442e20] bg-[#291b12] px-3.5 py-2.5">
-            <dt className="text-[11px] text-[#decbb7]">Standing Programmes</dt>
+            <dt className="text-[11px] text-[#decbb7]">Standing Programs</dt>
             <dd className="mt-0.5 font-mono text-lg font-bold text-[#e7ba8c]">
               {stats.programmesCount}
             </dd>
@@ -156,6 +161,7 @@ export default function HousingAssistancePage(
 ) {
   return (
     <div className="flex min-h-screen flex-col bg-[#faf6f0] text-[#1f140e]">
+      <JsonLd data={buildCategoryJsonLd("housing-assistance")} />
       <SiteHeader />
       <main className="flex-1">
         <div className="border-b border-[#4c3525] bg-gradient-to-br from-[#231710] via-[#2b1d14] to-[#3a2518] text-[#fbf7f2]">
@@ -171,14 +177,14 @@ export default function HousingAssistancePage(
 
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-950/60 px-3 py-1 text-[11px] font-semibold text-emerald-200">
                 <ShieldCheckIcon size={13} />
-                <span>Live Verified Atlas Directory · Category 02</span>
+                <span>Verified US Agency Directory</span>
               </span>
             </div>
 
             <div className="mt-5 max-w-3xl">
               <div className="inline-flex items-center gap-2 rounded-full border border-[#5c3e2a] bg-[#332217] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#e7ba8c]">
                 <LayersIcon size={13} />
-                <span>02 · Section 8 · Public &amp; Affordable Housing · Homebuyer · Shelter</span>
+                <span>Section 8 · Public &amp; Affordable Housing · Homebuyer · Shelter</span>
               </div>
               <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#fbf7f2] sm:text-4xl">
                 Housing Assistance Directory

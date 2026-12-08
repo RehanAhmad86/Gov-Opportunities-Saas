@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import CrawlablePaginationBar from "@/components/categories/CrawlablePaginationBar";
 import OpportunityCard from "@/components/opportunities/OpportunityCard";
 import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
   CloseIcon,
   FilterIcon,
   SearchIcon,
@@ -139,7 +138,7 @@ export default function Cat02ProgrammesBrowser({
           error?: string;
         };
         if (!res.ok || !data.ok || !data.items || !data.pagination) {
-          throw new Error(data.error ?? "Failed to load housing programmes.");
+          throw new Error(data.error ?? "Failed to load housing programs.");
         }
         setItems(data.items);
         setPagination(data.pagination);
@@ -474,7 +473,7 @@ export default function Cat02ProgrammesBrowser({
               htmlFor="cat02-search-q"
               className="block text-[11px] font-semibold uppercase tracking-wider text-[#764827]"
             >
-              Keyword, Housing Programme, or ALN
+              Keyword, Housing Program, or ALN
             </label>
             <div className="relative mt-1.5">
               <SearchIcon
@@ -551,7 +550,7 @@ export default function Cat02ProgrammesBrowser({
               </label>
             ) : (
               <span className="text-xs text-[#594436]">
-                Loans are clearly flagged; select a state to see your official State HFA portal + federal programmes.
+                Loans are clearly flagged; select a state to see your official State HFA portal + federal programs.
               </span>
             )}
           </div>
@@ -622,7 +621,7 @@ export default function Cat02ProgrammesBrowser({
           {items.length === 0 ? (
             <div className="rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-8 text-center">
               <h3 className="text-lg font-semibold text-[#1f140e]">
-                No housing programmes matched your current filters
+                No housing programs matched your current filters
               </h3>
               <p className="mx-auto mt-2 max-w-md text-sm text-[#594436]">
                 Broaden your search or reset filters to see nationwide HUD, USDA Rural
@@ -648,38 +647,12 @@ export default function Cat02ProgrammesBrowser({
             </div>
           )}
 
-          {pagination.totalPages > 1 && (
-            <nav
-              aria-label="Housing Pagination"
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e4d8c8] bg-[#ffffff] px-4 py-3"
-            >
-              <span className="text-xs font-medium text-[#594436]">
-                Page <strong className="text-[#1f140e]">{pagination.page}</strong> of{" "}
-                <strong className="text-[#1f140e]">{pagination.totalPages}</strong> (
-                {pagination.total} total)
-              </span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={!pagination.hasPrevPage}
-                  onClick={() => updateFilter("page", pagination.page - 1)}
-                  className="inline-flex min-h-[38px] items-center gap-1 rounded-full border border-[#d4c1aa] bg-[#ffffff] px-3.5 py-1.5 text-xs font-semibold text-[#3f2d22] disabled:opacity-40"
-                >
-                  <ChevronLeftIcon size={14} />
-                  <span>Previous</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={!pagination.hasNextPage}
-                  onClick={() => updateFilter("page", pagination.page + 1)}
-                  className="inline-flex min-h-[38px] items-center gap-1 rounded-full border border-[#d4c1aa] bg-[#ffffff] px-3.5 py-1.5 text-xs font-semibold text-[#3f2d22] disabled:opacity-40"
-                >
-                  <span>Next</span>
-                  <ChevronRightIcon size={14} />
-                </button>
-              </div>
-            </nav>
-          )}
+          <CrawlablePaginationBar
+            pagination={pagination}
+            ariaLabel="Housing Pagination"
+            queryParams={filters.q ? { q: filters.q } : undefined}
+            onPageSelect={(targetPage) => updateFilter("page", targetPage)}
+          />
         </div>
       </div>
 
@@ -688,7 +661,7 @@ export default function Cat02ProgrammesBrowser({
           className="fixed inset-0 z-40 flex lg:hidden"
           role="dialog"
           aria-modal="true"
-          aria-label="Filter Housing Programmes"
+          aria-label="Filter Housing Programs"
         >
           <div
             className="fixed inset-0 bg-[#1e140e]/60"
@@ -697,7 +670,7 @@ export default function Cat02ProgrammesBrowser({
           <div className="relative z-40 flex h-full w-full max-w-xs flex-col bg-[#ffffff] shadow-xl">
             <div className="flex items-center justify-between border-b border-[#e4d8c8] px-4 py-3.5">
               <span className="text-sm font-semibold text-[#1f140e]">
-                Filter Housing Programmes
+                Filter Housing Programs
               </span>
               <button
                 type="button"

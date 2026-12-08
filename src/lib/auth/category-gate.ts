@@ -62,11 +62,17 @@ export async function handleGatedCategoryOpportunitiesRequest<
     const isPaid = hasPaidPlanAccess(user);
     const raw = searchParamsToRecord(params.request.nextUrl.searchParams);
     const effectiveRaw = sanitizeDiscoveryParamsForTier(raw, user);
+    if (!isPaid && raw.page) {
+      const parsedPage = Number.parseInt(raw.page, 10);
+      if (Number.isFinite(parsedPage) && parsedPage > 1) {
+        effectiveRaw.page = String(Math.min(parsedPage, 500));
+      }
+    }
     const filters = params.parseFilters(effectiveRaw);
 
     if (!isPaid) {
-      filters.page = 1;
       filters.limit = FREE_PREVIEW_LIMIT;
+      filters.page = Math.min(Math.max(1, filters.page), 500);
     }
 
     const searchGate = await checkAndConsumeTrialSearch({
@@ -222,11 +228,17 @@ export async function prepareGatedCategorySsrContext<
 
   const raw = searchParamsToRecord(params.searchParams);
   const effectiveRaw = sanitizeDiscoveryParamsForTier(raw, user);
+  if (!isPaid && raw.page) {
+    const parsedPage = Number.parseInt(raw.page, 10);
+    if (Number.isFinite(parsedPage) && parsedPage > 1) {
+      effectiveRaw.page = String(Math.min(parsedPage, 500));
+    }
+  }
   const filters = params.parseFilters(effectiveRaw);
 
   if (!isPaid) {
-    filters.page = 1;
     filters.limit = FREE_PREVIEW_LIMIT;
+    filters.page = Math.min(Math.max(1, filters.page), 500);
   }
 
   const searchGate = await checkAndConsumeTrialSearch({

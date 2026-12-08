@@ -26,12 +26,22 @@ import {
 import { getCurrentUser } from "@/lib/auth/session";
 import { parseFinderQuery } from "@/lib/validation/platform-query-params";
 import { queryCrossCategoryFinder } from "@/services/platform/discovery-hub.service";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildPublicPageMetadata } from "@/lib/seo/metadata";
+import { buildWebOrCollectionPageJsonLd } from "@/lib/seo/schema";
 
-export const metadata: Metadata = {
-  title: "Aid & Grant Finder Across All Categories — GrabGrant",
-  description:
-    "Match federal, state, and local grants, safety-net programs, tax credits, scholarships, and rebates across all categories with Grants Only and Gov Only filters.",
-};
+export async function generateMetadata(
+  props: PageProps<"/grants/finder">
+): Promise<Metadata> {
+  return buildPublicPageMetadata({
+    pathname: "/grants/finder",
+    title: "Aid & Grant Finder — Search US Programs by State",
+    description:
+      "Search US federal, state, and local grants, safety-net programs, tax credits, and scholarships with Grants Only and official portal filters.",
+    searchParams: await props.searchParams,
+    allowPurePagination: false,
+  });
+}
 
 function FinderSkeleton() {
   return (
@@ -132,6 +142,19 @@ export default function FinderPage({
 }) {
   return (
     <div className="flex min-h-screen flex-col bg-[#f3ede2]">
+      <JsonLd
+        data={buildWebOrCollectionPageJsonLd({
+          pageType: "CollectionPage",
+          pathname: "/grants/finder",
+          name: "Aid & Grant Finder — Search US Programs by State",
+          description:
+            "Search US federal, state, and local grants, safety-net programs, tax credits, and scholarships with Grants Only and official portal filters.",
+          breadcrumbs: [
+            { name: "Home", pathname: "/" },
+            { name: "Aid & Grant Finder", pathname: "/grants/finder" },
+          ],
+        })}
+      />
       <SiteHeader />
 
       <section className="relative overflow-hidden bg-[#2b1d14] text-[#fbf7f2]">

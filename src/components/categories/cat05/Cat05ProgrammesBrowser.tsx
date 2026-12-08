@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import CrawlablePaginationBar from "@/components/categories/CrawlablePaginationBar";
 import OpportunityCard from "@/components/opportunities/OpportunityCard";
 import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
   CloseIcon,
   FilterIcon,
   SearchIcon,
@@ -146,7 +145,7 @@ export default function Cat05ProgrammesBrowser({
           error?: string;
         };
         if (!res.ok || !data.ok || !data.items || !data.pagination) {
-          throw new Error(data.error ?? "Failed to load energy programmes.");
+          throw new Error(data.error ?? "Failed to load energy programs.");
         }
         setItems(data.items);
         setPagination(data.pagination);
@@ -706,7 +705,7 @@ export default function Cat05ProgrammesBrowser({
           {items.length === 0 ? (
             <div className="rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-8 text-center">
               <h3 className="text-lg font-semibold text-[#1f140e]">
-                No energy or utility programmes matched your filters
+                No energy or utility programs matched your filters
               </h3>
               <button
                 type="button"
@@ -728,38 +727,12 @@ export default function Cat05ProgrammesBrowser({
             </div>
           )}
 
-          {pagination.totalPages > 1 && (
-            <nav
-              aria-label="Energy & Utility Pagination"
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e4d8c8] bg-[#ffffff] px-4 py-3"
-            >
-              <span className="text-xs font-medium text-[#594436]">
-                Page <strong className="text-[#1f140e]">{pagination.page}</strong> of{" "}
-                <strong className="text-[#1f140e]">{pagination.totalPages}</strong> (
-                {pagination.total} total)
-              </span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={!pagination.hasPrevPage}
-                  onClick={() => updateFilter("page", pagination.page - 1)}
-                  className="inline-flex min-h-[38px] items-center gap-1 rounded-full border border-[#d4c1aa] bg-[#ffffff] px-3.5 py-1.5 text-xs font-semibold text-[#3f2d22] disabled:opacity-40"
-                >
-                  <ChevronLeftIcon size={14} />
-                  <span>Previous</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={!pagination.hasNextPage}
-                  onClick={() => updateFilter("page", pagination.page + 1)}
-                  className="inline-flex min-h-[38px] items-center gap-1 rounded-full border border-[#d4c1aa] bg-[#ffffff] px-3.5 py-1.5 text-xs font-semibold text-[#3f2d22] disabled:opacity-40"
-                >
-                  <span>Next</span>
-                  <ChevronRightIcon size={14} />
-                </button>
-              </div>
-            </nav>
-          )}
+          <CrawlablePaginationBar
+            pagination={pagination}
+            ariaLabel="Energy & Utility Pagination"
+            queryParams={filters.q ? { q: filters.q } : undefined}
+            onPageSelect={(targetPage) => updateFilter("page", targetPage)}
+          />
         </div>
       </div>
 
@@ -768,7 +741,7 @@ export default function Cat05ProgrammesBrowser({
           className="fixed inset-0 z-40 flex lg:hidden"
           role="dialog"
           aria-modal="true"
-          aria-label="Filter Energy & Utility Programmes"
+          aria-label="Filter Energy & Utility Programs"
         >
           <div
             className="fixed inset-0 bg-[#1e140e]/60"

@@ -7,12 +7,13 @@ import LoginForm from "@/components/auth/LoginForm";
 import { appendReturnToQuery, isAuthUserPaid } from "@/lib/auth/plan-status";
 import { sanitizeNextPath } from "@/lib/auth/safe-redirect";
 import { getCurrentUser } from "@/lib/auth/session";
+import { buildPrivatePageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
-  title: "Sign In — GrabGrant",
+export const metadata: Metadata = buildPrivatePageMetadata({
+  title: "Sign In",
   description:
     "Sign in to your GrabGrant account with your email address or phone number.",
-};
+});
 
 async function LoginBody({
   searchParams,

@@ -24,13 +24,22 @@ import {
 import { getCurrentUser } from "@/lib/auth/session";
 import { AlertsHubQuerySchema } from "@/lib/validation/platform-query-params";
 import { queryAllAlertsDeadlinesAndFunding } from "@/services/platform/discovery-hub.service";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildPublicPageMetadata } from "@/lib/seo/metadata";
+import { buildWebOrCollectionPageJsonLd } from "@/lib/seo/schema";
 
-export const metadata: Metadata = {
-  title:
-    "Deadlines, Federal Policy Alerts & ALN Funding Tracker — GrabGrant",
-  description:
-    "Track upcoming federal and state application deadlines, live Federal Register rule & notice changes, and USAspending Assistance Listing (ALN) funding totals across all categories.",
-};
+export async function generateMetadata(
+  props: PageProps<"/grants/alerts">
+): Promise<Metadata> {
+  return buildPublicPageMetadata({
+    pathname: "/grants/alerts",
+    title: "Grant Deadlines, Rule Changes & US Funding Alerts",
+    description:
+      "Track upcoming US grant application deadlines, Federal Register policy updates, and Assistance Listing (ALN) funding totals across all categories.",
+    searchParams: await props.searchParams,
+    allowPurePagination: true,
+  });
+}
 
 function AlertsSkeleton() {
   return (
@@ -148,6 +157,19 @@ export default function AlertsPage({
 }) {
   return (
     <div className="flex min-h-screen flex-col bg-[#f3ede2]">
+      <JsonLd
+        data={buildWebOrCollectionPageJsonLd({
+          pageType: "CollectionPage",
+          pathname: "/grants/alerts",
+          name: "Grant Deadlines, Rule Changes & US Funding Alerts",
+          description:
+            "Track upcoming US grant application deadlines, Federal Register policy updates, and Assistance Listing (ALN) funding totals across all categories.",
+          breadcrumbs: [
+            { name: "Home", pathname: "/" },
+            { name: "Grant Deadlines & Alerts", pathname: "/grants/alerts" },
+          ],
+        })}
+      />
       <SiteHeader />
 
       <section className="relative overflow-hidden bg-[#2b1d14] text-[#fbf7f2]">

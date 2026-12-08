@@ -22,12 +22,17 @@ import {
   queryCat09Opportunities,
   queryCat09Providers,
 } from "@/services/cat09/legal-query.service";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  buildCategoryJsonLd,
+  buildCategoryMetadata,
+} from "@/config/categories/category-seo-meta";
 
-export const metadata: Metadata = {
-  title: "Legal Assistance & Free Civil Legal Aid (Category 09) — GrabGrant",
-  description:
-    "Discover LSC free civil legal aid, ABA Free Legal Answers, 50-state LawHelp & court self-help portals, eviction Right-to-Counsel, HUD FHAP/FHIP fair housing centers, DOJ EOIR pro bono providers, and IRS LITCs.",
-};
+export async function generateMetadata(
+  props: PageProps<"/grants/categories/legal-assistance">
+): Promise<Metadata> {
+  return buildCategoryMetadata("legal-assistance", await props.searchParams);
+}
 
 function Cat09StatsSkeleton() {
   return (
@@ -89,7 +94,7 @@ async function Cat09LiveBody({
       <div className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           <div className="min-w-0 rounded-xl border border-[#442e20] bg-[#291b12] px-3.5 py-2.5">
-            <dt className="text-[11px] text-[#decbb7]">Legal Programmes</dt>
+            <dt className="text-[11px] text-[#decbb7]">Legal Programs</dt>
             <dd className="mt-0.5 font-mono text-lg font-bold text-[#e7ba8c]">
               {stats.programmesCount}
             </dd>
@@ -152,6 +157,7 @@ export default function LegalAssistancePage(
 ) {
   return (
     <div className="flex min-h-screen flex-col bg-[#faf6f0] text-[#1f140e]">
+      <JsonLd data={buildCategoryJsonLd("legal-assistance")} />
       <SiteHeader />
       <main className="flex-1">
         <div className="border-b border-[#4c3525] bg-gradient-to-br from-[#231710] via-[#2b1d14] to-[#3a2518] text-[#fbf7f2]">
@@ -167,7 +173,7 @@ export default function LegalAssistancePage(
 
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-950/60 px-3 py-1 text-[11px] font-semibold text-emerald-200">
                 <ShieldCheckIcon size={13} />
-                <span>Live Verified Atlas Directory · Category 09</span>
+                <span>Verified US Agency Directory</span>
               </span>
             </div>
 
@@ -175,7 +181,7 @@ export default function LegalAssistancePage(
               <div className="inline-flex items-center gap-2 rounded-full border border-[#5c3e2a] bg-[#332217] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#e7ba8c]">
                 <LayersIcon size={13} />
                 <span>
-                  09 · LSC Legal Aid · Eviction RTC · Fair Housing · OVW DV · EOIR · IRS LITC
+                  LSC Legal Aid · Eviction RTC · Fair Housing · OVW DV · EOIR · IRS LITC
                 </span>
               </div>
               <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#fbf7f2] sm:text-4xl">

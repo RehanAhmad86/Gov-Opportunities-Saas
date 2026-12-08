@@ -11,12 +11,13 @@ import { getUserEntitlementSummary } from "@/lib/auth/entitlements";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getAlertMatchPreview } from "@/services/notifications/digest-matcher.service";
 import { getOrInitUserPreference } from "@/services/workspace/preferences.service";
+import { buildPrivatePageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
-  title: "Aid Preferences, Email Alerts & Calendar Feed — GrabGrant",
+export const metadata: Metadata = buildPrivatePageMetadata({
+  title: "Aid Preferences, Email Alerts & Calendar Feed",
   description:
     "Configure your state, grant categories, email digest cadence, deadline triggers, saved search presets, and private .ics calendar sync.",
-};
+});
 
 async function PreferencesLiveBody() {
   await connection();

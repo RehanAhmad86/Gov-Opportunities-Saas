@@ -68,6 +68,7 @@ export default function UpgradeUnlockModal({
 
   return (
     <div
+      data-nosnippet=""
       className="anim-modal-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-[#1f140e]/70 p-3 sm:p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"

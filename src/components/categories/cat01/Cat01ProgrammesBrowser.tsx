@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import CrawlablePaginationBar from "@/components/categories/CrawlablePaginationBar";
 import OpportunityCard from "@/components/opportunities/OpportunityCard";
 import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
   CloseIcon,
   FilterIcon,
   SearchIcon,
@@ -137,7 +136,7 @@ export default function Cat01ProgrammesBrowser({
           error?: string;
         };
         if (!res.ok || !data.ok || !data.items || !data.pagination) {
-          throw new Error(data.error ?? "Failed to load programmes.");
+          throw new Error(data.error ?? "Failed to load programs.");
         }
         setItems(data.items);
         setPagination(data.pagination);
@@ -440,7 +439,7 @@ export default function Cat01ProgrammesBrowser({
               Include closed FEMA windows ({facets.closedCount})
             </span>
             <span className="mt-0.5 block text-[11px] text-[#594436]">
-              Hidden by default so you only see currently open relief and ongoing programmes.
+              Hidden by default so you only see currently open relief and ongoing programs.
             </span>
           </span>
         </label>
@@ -533,7 +532,7 @@ export default function Cat01ProgrammesBrowser({
                   className="h-4 w-4 accent-[#5c371d]"
                 />
                 <span>
-                  Show {getUsStateName(filters.state)} state/local programmes only (hide Nationwide federal)
+                  Show {getUsStateName(filters.state)} state/local programs only (hide Nationwide federal)
                 </span>
               </label>
             ) : (
@@ -612,7 +611,7 @@ export default function Cat01ProgrammesBrowser({
           {items.length === 0 ? (
             <div className="rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-8 text-center">
               <h3 className="text-lg font-semibold text-[#1f140e]">
-                No programmes matched your exact filter combination
+                No programs matched your exact filter combination
               </h3>
               <p className="mx-auto mt-2 max-w-md text-sm text-[#594436]">
                 Try clearing a restrictive filter below to broaden results across
@@ -625,7 +624,7 @@ export default function Cat01ProgrammesBrowser({
                     onClick={() => updateFilter("stateOnly", false)}
                     className="rounded-full border border-[#5c371d] bg-[#ffffff] px-4 py-2 text-xs font-semibold text-[#5c371d] hover:bg-[#f3ece2]"
                   >
-                    Include Nationwide Federal Programmes
+                    Include Nationwide Federal Programs
                   </button>
                 )}
                 {!filters.includeClosed && (
@@ -658,42 +657,11 @@ export default function Cat01ProgrammesBrowser({
             </div>
           )}
 
-          {/* Pagination */}
-          {pagination.totalPages > 1 && (
-            <nav
-              aria-label="Pagination"
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e4d8c8] bg-[#ffffff] px-4 py-3"
-            >
-              <span className="text-xs font-medium text-[#594436]">
-                Page{" "}
-                <strong className="text-[#1f140e]">{pagination.page}</strong> of{" "}
-                <strong className="text-[#1f140e]">{pagination.totalPages}</strong>{" "}
-                ({pagination.total} total)
-              </span>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={!pagination.hasPrevPage}
-                  onClick={() => updateFilter("page", pagination.page - 1)}
-                  className="inline-flex min-h-[38px] items-center gap-1 rounded-full border border-[#d4c1aa] bg-[#ffffff] px-3.5 py-1.5 text-xs font-semibold text-[#3f2d22] disabled:cursor-not-allowed disabled:opacity-40 hover:bg-[#faf6f0]"
-                >
-                  <ChevronLeftIcon size={14} />
-                  <span>Previous</span>
-                </button>
-
-                <button
-                  type="button"
-                  disabled={!pagination.hasNextPage}
-                  onClick={() => updateFilter("page", pagination.page + 1)}
-                  className="inline-flex min-h-[38px] items-center gap-1 rounded-full border border-[#d4c1aa] bg-[#ffffff] px-3.5 py-1.5 text-xs font-semibold text-[#3f2d22] disabled:cursor-not-allowed disabled:opacity-40 hover:bg-[#faf6f0]"
-                >
-                  <span>Next</span>
-                  <ChevronRightIcon size={14} />
-                </button>
-              </div>
-            </nav>
-          )}
+          <CrawlablePaginationBar
+            pagination={pagination}
+            queryParams={filters.q ? { q: filters.q } : undefined}
+            onPageSelect={(targetPage) => updateFilter("page", targetPage)}
+          />
         </div>
       </div>
 
@@ -703,7 +671,7 @@ export default function Cat01ProgrammesBrowser({
           className="fixed inset-0 z-40 flex lg:hidden"
           role="dialog"
           aria-modal="true"
-          aria-label="Filter Category 01 Programmes"
+          aria-label="Filter Financial Assistance Programs"
         >
           <div
             className="fixed inset-0 bg-[#1e140e]/60"
@@ -712,7 +680,7 @@ export default function Cat01ProgrammesBrowser({
           <div className="relative z-40 flex h-full w-full max-w-xs flex-col bg-[#ffffff] shadow-xl">
             <div className="flex items-center justify-between border-b border-[#e4d8c8] px-4 py-3.5">
               <span className="text-sm font-semibold text-[#1f140e]">
-                Filter Programmes
+                Filter Programs
               </span>
               <button
                 type="button"

@@ -22,12 +22,20 @@ import {
   queryCat06Opportunities,
   queryCat06Providers,
 } from "@/services/cat06/transportation-query.service";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  buildCategoryJsonLd,
+  buildCategoryMetadata,
+} from "@/config/categories/category-seo-meta";
 
-export const metadata: Metadata = {
-  title: "EV & Transportation Incentives (Category 06) — GrabGrant",
-  description:
-    "Live NLR AFDC state & utility EV/charger rebates, state e-bike vouchers, Fair Fares NYC / Clipper START / ORCA LIFT transit discounts, FTA Section 5310, EPA Clean School Bus, and nearby public EV charging stations.",
-};
+export async function generateMetadata(
+  props: PageProps<"/grants/categories/ev-and-transportation-incentives">
+): Promise<Metadata> {
+  return buildCategoryMetadata(
+    "ev-and-transportation-incentives",
+    await props.searchParams
+  );
+}
 
 function Cat06StatsSkeleton() {
   return (
@@ -152,6 +160,7 @@ export default function EvTransportationPage(
 ) {
   return (
     <div className="flex min-h-screen flex-col bg-[#faf6f0] text-[#1f140e]">
+      <JsonLd data={buildCategoryJsonLd("ev-and-transportation-incentives")} />
       <SiteHeader />
       <main className="flex-1">
         <div className="border-b border-[#4c3525] bg-gradient-to-br from-[#231710] via-[#2b1d14] to-[#3a2518] text-[#fbf7f2]">
@@ -167,14 +176,14 @@ export default function EvTransportationPage(
 
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-950/60 px-3 py-1 text-[11px] font-semibold text-emerald-200">
                 <ShieldCheckIcon size={13} />
-                <span>Live Verified Atlas Directory · Category 06</span>
+                <span>Verified US Agency Directory</span>
               </span>
             </div>
 
             <div className="mt-5 max-w-3xl">
               <div className="inline-flex items-center gap-2 rounded-full border border-[#5c3e2a] bg-[#332217] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#e7ba8c]">
                 <LayersIcon size={13} />
-                <span>06 · State EV Rebates · E-Bikes · EVSE Chargers · Transit Discounts · Clean Fleet</span>
+                <span>State EV Rebates · E-Bikes · EVSE Chargers · Transit Discounts · Clean Fleet</span>
               </div>
               <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#fbf7f2] sm:text-4xl">
                 EV &amp; Transportation Incentives Directory

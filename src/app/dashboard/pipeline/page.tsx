@@ -7,12 +7,13 @@ import PipelineWorkspace from "@/components/workspace/PipelineWorkspace";
 import { getUserEntitlementSummary } from "@/lib/auth/entitlements";
 import { getCurrentUser } from "@/lib/auth/session";
 import { listPipelineItems } from "@/services/workspace/pipeline.service";
+import { buildPrivatePageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
-  title: "My Application Pipeline & Appeals — GrabGrant",
+export const metadata: Metadata = buildPrivatePageMetadata({
+  title: "My Application Pipeline & Appeals",
   description:
     "Track saved grants and public programs across preparation stages, interactive document checklists, and appeal timelines.",
-};
+});
 
 async function PipelineLiveBody() {
   await connection();

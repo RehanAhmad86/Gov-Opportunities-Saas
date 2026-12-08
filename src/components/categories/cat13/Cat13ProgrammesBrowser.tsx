@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import CrawlablePaginationBar from "@/components/categories/CrawlablePaginationBar";
 import OpportunityCard from "@/components/opportunities/OpportunityCard";
 import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
   CloseIcon,
   FilterIcon,
   SearchIcon,
@@ -729,7 +728,7 @@ export default function Cat13ProgrammesBrowser({
             <span>
               Showing <strong>{items.length}</strong> of{" "}
               <strong>{pagination.total}</strong> verified USDA &amp; State Agriculture
-              programmes
+              programs
             </span>
             {loading && (
               <span className="font-medium text-[#764827]">Refreshing...</span>
@@ -739,7 +738,7 @@ export default function Cat13ProgrammesBrowser({
           {items.length === 0 ? (
             <div className="rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-10 text-center">
               <p className="text-base font-semibold text-[#1f140e]">
-                No agriculture or conservation programmes match those filters
+                No agriculture or conservation programs match those filters
               </p>
               <p className="mt-1 text-xs text-[#645042]">
                 Try clearing State-only mode or instrument restrictions.
@@ -763,33 +762,13 @@ export default function Cat13ProgrammesBrowser({
             </div>
           )}
 
-          {pagination.totalPages > 1 && (
-            <div className="flex items-center justify-between pt-2">
-              <button
-                type="button"
-                disabled={!pagination.hasPrevPage}
-                onClick={() =>
-                  setFilters((p) => ({ ...p, page: Math.max(1, p.page - 1) }))
-                }
-                className="inline-flex items-center gap-1 rounded-full border border-[#d4c1aa] bg-[#ffffff] px-4 py-2 text-xs font-semibold text-[#3f2d22] disabled:opacity-40"
-              >
-                <ChevronLeftIcon size={14} />
-                <span>Previous</span>
-              </button>
-              <span className="font-mono text-xs text-[#594436]">
-                Page {pagination.page} / {pagination.totalPages}
-              </span>
-              <button
-                type="button"
-                disabled={!pagination.hasNextPage}
-                onClick={() => setFilters((p) => ({ ...p, page: p.page + 1 }))}
-                className="inline-flex items-center gap-1 rounded-full border border-[#d4c1aa] bg-[#ffffff] px-4 py-2 text-xs font-semibold text-[#3f2d22] disabled:opacity-40"
-              >
-                <span>Next</span>
-                <ChevronRightIcon size={14} />
-              </button>
-            </div>
-          )}
+          <CrawlablePaginationBar
+            pagination={pagination}
+            queryParams={filters.q ? { q: filters.q } : undefined}
+            onPageSelect={(targetPage) =>
+              setFilters((p) => ({ ...p, page: targetPage }))
+            }
+          />
         </div>
       </div>
 

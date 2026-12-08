@@ -19,7 +19,10 @@ export default function GuestPreviewBanner({
   const hiddenCount = Math.max(0, totalMatched - shownCount);
 
   return (
-    <div className="rounded-3xl border border-[#e4d2bc] bg-gradient-to-br from-[#2b1d14] to-[#422b1c] p-6 text-[#fbf7f2] shadow-sm">
+    <div
+      data-nosnippet=""
+      className="rounded-3xl border border-[#e4d2bc] bg-gradient-to-br from-[#2b1d14] to-[#422b1c] p-6 text-[#fbf7f2] shadow-sm"
+    >
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="max-w-2xl">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#6e4b33] bg-[#362418] px-3 py-1 text-[11px] font-semibold text-[#f3cfa4]">

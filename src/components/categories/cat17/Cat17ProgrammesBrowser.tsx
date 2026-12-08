@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import CrawlablePaginationBar from "@/components/categories/CrawlablePaginationBar";
 import OpportunityCard from "@/components/opportunities/OpportunityCard";
 import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
   CloseIcon,
   FilterIcon,
   SearchIcon,
@@ -135,7 +134,7 @@ export default function Cat17ProgrammesBrowser({
           error?: string;
         };
         if (!res.ok || !json.ok || !json.items || !json.pagination || !json.facets) {
-          throw new Error(json.error ?? "Failed to filter Category 17 resources.");
+          throw new Error(json.error ?? "Failed to filter community & disaster resources.");
         }
         setItems(json.items);
         setPagination(json.pagination);
@@ -143,7 +142,7 @@ export default function Cat17ProgrammesBrowser({
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
         setErrorMsg(
-          err instanceof Error ? err.message : "Could not load Category 17 programmes."
+          err instanceof Error ? err.message : "Could not load community & disaster programs."
         );
       } finally {
         if (!controller.signal.aborted) setLoading(false);
@@ -439,7 +438,7 @@ export default function Cat17ProgrammesBrowser({
               </button>
 
               <label htmlFor="c17-sort" className="sr-only">
-                Sort programmes
+                Sort programs
               </label>
               <select
                 id="c17-sort"
@@ -464,7 +463,7 @@ export default function Cat17ProgrammesBrowser({
           <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#594436]">
             <span>
               Showing <strong>{items.length}</strong> of <strong>{pagination.total}</strong>{" "}
-              verified Category 17 entries
+              verified community &amp; disaster entries
             </span>
             {activeFilterCount > 0 && (
               <button
@@ -499,7 +498,7 @@ export default function Cat17ProgrammesBrowser({
         ) : items.length === 0 ? (
           <div className="rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-8 text-center">
             <p className="text-base font-semibold text-[#1f140e]">
-              No Category 17 programmes matched those filters
+              No community or disaster programs matched those filters
             </p>
             <p className="mt-1 text-sm text-[#594436]">
               Try resetting filters or enabling &ldquo;Include Closed Historical (FCC ACP)&rdquo;.
@@ -520,35 +519,13 @@ export default function Cat17ProgrammesBrowser({
           </div>
         )}
 
-        {pagination.totalPages > 1 && (
-          <div className="flex items-center justify-between rounded-2xl border border-[#e4d8c8] bg-[#ffffff] px-4 py-3 text-sm">
-            <span className="text-xs text-[#594436]">
-              Page <strong>{pagination.page}</strong> of <strong>{pagination.totalPages}</strong>
-            </span>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                disabled={!pagination.hasPrevPage}
-                onClick={() =>
-                  setFilters((f) => ({ ...f, page: Math.max(1, f.page - 1) }))
-                }
-                className="inline-flex items-center gap-1 rounded-lg border border-[#d6c5af] bg-[#faf6f0] px-3 py-1.5 text-xs font-semibold text-[#3f2d22] disabled:opacity-40"
-              >
-                <ChevronLeftIcon size={13} />
-                Prev
-              </button>
-              <button
-                type="button"
-                disabled={!pagination.hasNextPage}
-                onClick={() => setFilters((f) => ({ ...f, page: f.page + 1 }))}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#d6c5af] bg-[#faf6f0] px-3 py-1.5 text-xs font-semibold text-[#3f2d22] disabled:opacity-40"
-              >
-                Next
-                <ChevronRightIcon size={13} />
-              </button>
-            </div>
-          </div>
-        )}
+        <CrawlablePaginationBar
+          pagination={pagination}
+          queryParams={filters.q ? { q: filters.q } : undefined}
+          onPageSelect={(targetPage) =>
+            setFilters((f) => ({ ...f, page: targetPage }))
+          }
+        />
       </div>
 
       {mobileDrawerOpen && (

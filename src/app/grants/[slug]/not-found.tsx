@@ -1,7 +1,18 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
-import { ChevronLeftIcon } from "@/components/ui/Icons";
+import { ArrowRightIcon, ChevronLeftIcon } from "@/components/ui/Icons";
+
+export const metadata: Metadata = {
+  title: "Grant Program Not Found",
+  description:
+    "This grant or assistance program URL is unavailable. Search active US federal and state programs on GrabGrant.",
+  robots: {
+    index: false,
+    follow: true,
+  },
+};
 
 export default function OpportunityNotFound() {
   return (
@@ -15,16 +26,25 @@ export default function OpportunityNotFound() {
           We couldn&apos;t find that assistance listing
         </h1>
         <p className="mt-2 max-w-md text-sm leading-relaxed text-[#594436]">
-          The programme slug may have changed or is not yet ingested into MongoDB Atlas.
-          Browse our live Financial Assistance directory to search active records.
+          The program slug may have changed or is not currently listed in our
+          directory. Browse active programs or search nationwide below.
         </p>
-        <Link
-          href="/grants/categories/financial-assistance"
-          className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#5c371d] px-5 py-2.5 text-sm font-semibold text-[#ffffff] hover:bg-[#462915]"
-        >
-          <ChevronLeftIcon size={15} />
-          <span>Back to Financial Assistance Directory</span>
-        </Link>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href="/grants/finder"
+            className="inline-flex items-center gap-2 rounded-full bg-[#5c371d] px-5 py-2.5 text-sm font-semibold text-[#ffffff] hover:bg-[#462915]"
+          >
+            <span>Search Aid &amp; Grant Finder</span>
+            <ArrowRightIcon size={14} />
+          </Link>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 rounded-full border border-[#cbb8a0] bg-[#ffffff] px-5 py-2.5 text-sm font-semibold text-[#3f2d22] hover:bg-[#f3ece2]"
+          >
+            <ChevronLeftIcon size={15} />
+            <span>Back to Home</span>
+          </Link>
+        </div>
       </main>
       <SiteFooter />
     </div>

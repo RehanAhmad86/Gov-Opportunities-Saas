@@ -9,12 +9,23 @@ import { ChevronLeftIcon, ShieldCheckIcon } from "@/components/ui/Icons";
 import { sanitizeNextPath } from "@/lib/auth/safe-redirect";
 import { getCurrentUser } from "@/lib/auth/session";
 import { isManualActivationAllowed } from "@/services/billing/billing-provider";
+import { PLAN_CATALOG } from "@/config/billing/plan-entitlements";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildPublicPageMetadata } from "@/lib/seo/metadata";
+import { buildWebOrCollectionPageJsonLd } from "@/lib/seo/schema";
 
-export const metadata: Metadata = {
-  title: "Membership Plans & Quotas — GrabGrant",
-  description:
-    "Compare Free, Basic ($19), Professional ($29), and Premium ($49) plans for tracking applications, PDF exports, deadline email alerts, and custom missing-grant sourcing.",
-};
+export async function generateMetadata(
+  props: PageProps<"/grants/pricing">
+): Promise<Metadata> {
+  const pricingSummary = `Compare ${PLAN_CATALOG.free.name}, ${PLAN_CATALOG.basic.name} ($${PLAN_CATALOG.basic.monthlyPriceUsd}/mo), ${PLAN_CATALOG.professional.name} ($${PLAN_CATALOG.professional.monthlyPriceUsd}/mo), and ${PLAN_CATALOG.premium.name} ($${PLAN_CATALOG.premium.monthlyPriceUsd}/mo) plans for US grant alerts, PDF exports, and tracking.`;
+  return buildPublicPageMetadata({
+    pathname: "/grants/pricing",
+    title: "GrabGrant Plans & Membership Pricing",
+    description: pricingSummary,
+    searchParams: await props.searchParams,
+    allowPurePagination: false,
+  });
+}
 
 async function PricingLiveBody({
   searchParams,
@@ -48,6 +59,18 @@ export default function PricingPage({
 }) {
   return (
     <div className="flex min-h-screen flex-col bg-[#f3ede2]">
+      <JsonLd
+        data={buildWebOrCollectionPageJsonLd({
+          pageType: "WebPage",
+          pathname: "/grants/pricing",
+          name: "GrabGrant Plans & Membership Pricing",
+          description: `Compare ${PLAN_CATALOG.free.name}, ${PLAN_CATALOG.basic.name} ($${PLAN_CATALOG.basic.monthlyPriceUsd}/mo), ${PLAN_CATALOG.professional.name} ($${PLAN_CATALOG.professional.monthlyPriceUsd}/mo), and ${PLAN_CATALOG.premium.name} ($${PLAN_CATALOG.premium.monthlyPriceUsd}/mo) GrabGrant plans.`,
+          breadcrumbs: [
+            { name: "Home", pathname: "/" },
+            { name: "Plans & Pricing", pathname: "/grants/pricing" },
+          ],
+        })}
+      />
       <SiteHeader />
 
       <section className="relative overflow-hidden bg-[#2b1d14] text-[#fbf7f2]">

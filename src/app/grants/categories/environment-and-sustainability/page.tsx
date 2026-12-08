@@ -22,13 +22,20 @@ import {
   queryCat14Opportunities,
   queryCat14Providers,
 } from "@/services/cat14/environment-query.service";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  buildCategoryJsonLd,
+  buildCategoryMetadata,
+} from "@/config/categories/category-seo-meta";
 
-export const metadata: Metadata = {
-  title:
-    "Environment, EPA Grants, Water Rebates & Clean Tech (Cat. 14) — GrabGrant",
-  description:
-    "Browse active EPA Brownfields/SWIFR/P2 grants, WaterSMART & WaterSense local utility rebates, USFWS/NFWF conservation grants, State Green Banks, and EPA Envirofacts water utility records.",
-};
+export async function generateMetadata(
+  props: PageProps<"/grants/categories/environment-and-sustainability">
+): Promise<Metadata> {
+  return buildCategoryMetadata(
+    "environment-and-sustainability",
+    await props.searchParams
+  );
+}
 
 function Cat14StatsSkeleton() {
   return (
@@ -90,7 +97,7 @@ async function Cat14LiveBody({
       <div className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           <div className="min-w-0 rounded-xl border border-[#442e20] bg-[#291b12] px-3.5 py-2.5">
-            <dt className="text-[11px] text-[#decbb7]">Active Programmes</dt>
+            <dt className="text-[11px] text-[#decbb7]">Active Programs</dt>
             <dd className="mt-0.5 font-mono text-lg font-bold text-emerald-300">
               {stats.opportunitiesTotal}
             </dd>
@@ -153,6 +160,7 @@ export default function EnvironmentAndSustainabilityPage(
 ) {
   return (
     <div className="flex min-h-screen flex-col bg-[#faf6f0] text-[#1f140e]">
+      <JsonLd data={buildCategoryJsonLd("environment-and-sustainability")} />
       <SiteHeader />
       <main className="flex-1">
         <div className="border-b border-[#4c3525] bg-gradient-to-br from-[#231710] via-[#2b1d14] to-[#3a2518] text-[#fbf7f2]">
@@ -168,7 +176,7 @@ export default function EnvironmentAndSustainabilityPage(
 
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-950/60 px-3 py-1 text-[11px] font-semibold text-emerald-200">
                 <ShieldCheckIcon size={13} />
-                <span>Live Verified Atlas Directory · Category 14</span>
+                <span>Verified US Agency Directory</span>
               </span>
             </div>
 
@@ -176,7 +184,7 @@ export default function EnvironmentAndSustainabilityPage(
               <div className="inline-flex items-center gap-2 rounded-full border border-[#5c3e2a] bg-[#332217] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#e7ba8c]">
                 <LayersIcon size={13} />
                 <span>
-                  14 · EPA Brownfields &amp; SWIFR · WaterSense &amp; WaterSMART · USFWS/NFWF · §45Y/§45V
+                  EPA Brownfields &amp; SWIFR · WaterSense &amp; WaterSMART · USFWS/NFWF · §45Y/§45V
                 </span>
               </div>
               <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#fbf7f2] sm:text-4xl">
