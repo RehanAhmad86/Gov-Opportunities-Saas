@@ -19,7 +19,7 @@ const GOV_TIERS = [
     summary:
       "Verified federal support for food, healthcare, education, disaster relief, veterans, and small businesses.",
     tags: ["Federal Grants", "Disaster Relief", "National Aid"],
-    href: "/categories/financial-assistance?level=federal",
+    href: "/grants/categories/financial-assistance?level=federal",
   },
   {
     level: "State (50 + DC)",
@@ -28,7 +28,7 @@ const GOV_TIERS = [
     summary:
       "Homebuyer grants, clean energy rebates, scholarships, and state assistance programs across all 50 states.",
     tags: ["All 50 States + DC", "Energy Rebates", "Tax Relief"],
-    href: "/categories/financial-assistance?level=state",
+    href: "/grants/categories/financial-assistance?level=state",
   },
   {
     level: "County & City",
@@ -37,7 +37,7 @@ const GOV_TIERS = [
     summary:
       "Utility discounts, senior services, housing waitlists, and free local legal help in your city or county.",
     tags: ["Local Offices", "Utility Help", "Waitlists"],
-    href: "/categories/housing-assistance?level=county",
+    href: "/grants/categories/housing-assistance?level=county",
   },
 ];
 
@@ -52,7 +52,7 @@ const ENTITY_MODES = [
       "Clear income and household rules",
       "Direct official websites and phone numbers",
     ],
-    href: "/categories/financial-assistance?entityType=programme",
+    href: "/grants/categories/financial-assistance?entityType=programme",
     cta: "See Ongoing Aid",
   },
   {
@@ -65,7 +65,7 @@ const ENTITY_MODES = [
       "Repayable loans marked apart from free grants",
       "Closed rounds clearly archived",
     ],
-    href: "/categories/business-grants-and-funding?entityType=opportunity",
+    href: "/grants/categories/business-grants-and-funding?entityType=opportunity",
     cta: "See Grant Windows",
   },
   {
@@ -78,7 +78,7 @@ const ENTITY_MODES = [
       "Community nonprofits labeled alongside agencies",
       "County and state office directory",
     ],
-    href: "/categories/financial-assistance?tab=providers",
+    href: "/grants/categories/financial-assistance?tab=providers",
     cta: "Find Local Help",
   },
 ] as const;

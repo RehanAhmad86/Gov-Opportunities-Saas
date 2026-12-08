@@ -42,7 +42,7 @@ function CategoryMarqueeCard({
   const firstTrack = cat.subsections[0];
   return (
     <Link
-      href={`/categories/${cat.slug}`}
+      href={`/grants/categories/${cat.slug}`}
       tabIndex={isClone ? -1 : undefined}
       onMouseEnter={() => onPreview(cat.code)}
       onFocus={() => onPreview(cat.code)}
@@ -301,7 +301,7 @@ export default function CategoryExplorerSection() {
               return (
                 <Link
                   key={cat.code}
-                  href={`/categories/${cat.slug}`}
+                  href={`/grants/categories/${cat.slug}`}
                   onMouseEnter={() => setActiveCode(cat.code)}
                   className={`group flex h-full min-w-0 flex-col rounded-2xl border bg-[#ffffff] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#b3743c] hover:shadow-md ${
                     isSelected ? "border-[#b3743c]" : "border-[#e4d8c8]"

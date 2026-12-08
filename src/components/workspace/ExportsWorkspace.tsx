@@ -141,7 +141,7 @@ export default function ExportsWorkspace({
           className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-950"
         >
           <span>{errorMsg}</span>
-          <Link href="/pricing" className="font-semibold text-[#8a572a] underline">
+          <Link href="/grants/pricing" className="font-semibold text-[#8a572a] underline">
             Upgrade Membership Tier →
           </Link>
         </div>
@@ -292,7 +292,7 @@ export default function ExportsWorkspace({
             ) : (
               <p className="mt-4 text-xs text-[#594436]">
                 Save at least 2 grants in{" "}
-                <Link href="/finder" className="font-semibold text-[#8a572a] underline">
+                <Link href="/grants/finder" className="font-semibold text-[#8a572a] underline">
                   Aid &amp; Grant Matcher
                 </Link>{" "}
                 to build a comparison sheet.

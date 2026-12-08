@@ -136,7 +136,7 @@ export default function OpportunityCard({ item }: OpportunityCardProps) {
         </p>
         <h3 className="mt-1 line-clamp-2 text-base font-semibold leading-snug text-[#1f140e]">
           <Link
-            href={`/opportunities/${item.slug}`}
+            href={`/grants/${item.slug}`}
             className="rounded hover:text-[#5c371d] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5c371d]"
           >
             {item.title}
@@ -267,7 +267,7 @@ export default function OpportunityCard({ item }: OpportunityCardProps) {
             )}
 
             <Link
-              href={`/opportunities/${item.slug}`}
+              href={`/grants/${item.slug}`}
               className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#5c371d] px-3.5 py-1.5 text-xs font-semibold text-[#ffffff] transition-colors hover:bg-[#462915] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5c371d]"
             >
               <span>Details</span>

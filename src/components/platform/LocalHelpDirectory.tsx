@@ -384,7 +384,7 @@ export default function LocalHelpDirectory({
             shownCount={items.length}
             totalMatched={pagination.total}
             resourceLabel="verified local offices"
-            currentPath="/local-help"
+            currentPath="/grants/local-help"
           />
         </>
       ) : null}

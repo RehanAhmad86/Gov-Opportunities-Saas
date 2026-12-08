@@ -362,7 +362,7 @@ export function DisabilityVeteransPanel({
           </h2>
         </div>
         <Link
-          href="/categories/disability-and-veterans-support"
+          href="/grants/categories/disability-and-veterans-support"
           className="inline-flex items-center gap-1 text-xs font-semibold text-[#5c371d] hover:underline"
         >
           <span>Full Disability &amp; Veterans Directory</span>

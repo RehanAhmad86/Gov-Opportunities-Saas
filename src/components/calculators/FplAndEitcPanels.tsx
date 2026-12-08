@@ -196,7 +196,7 @@ export function FplCalculatorPanel({
               </p>
             </div>
             <Link
-              href={`/categories/financial-assistance?state=${state}`}
+              href={`/grants/categories/financial-assistance?state=${state}`}
               className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#5c371d] hover:underline"
             >
               <span>Explore {state} Financial Programs</span>
@@ -440,7 +440,7 @@ export function EitcCalculatorPanel({
                 IRS Thresholds Applied
               </p>
               <Link
-                href="/categories/financial-assistance?q=EITC"
+                href="/grants/categories/financial-assistance?q=EITC"
                 className="inline-flex items-center gap-1 text-xs font-semibold text-[#5c371d] hover:underline"
               >
                 <span>State EITC Matches &amp; Free VITA Tax Prep</span>

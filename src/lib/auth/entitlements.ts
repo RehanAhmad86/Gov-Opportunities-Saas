@@ -131,14 +131,14 @@ export function assertQuotaAllowance(
 
   if (limit === 0) {
     throw new AuthError(
-      `Your current ${tier.toUpperCase()} plan does not include ${label}. Upgrade on /pricing to unlock this tool.`,
+      `Your current ${tier.toUpperCase()} plan does not include ${label}. Upgrade on /grants/pricing to unlock this tool.`,
       403
     );
   }
 
   if (used + increment > limit) {
     throw new AuthError(
-      `Quota reached (${used}/${limit} ${label}). Upgrade your plan on /pricing for higher limits.`,
+      `Quota reached (${used}/${limit} ${label}). Upgrade your plan on /grants/pricing for higher limits.`,
       403
     );
   }

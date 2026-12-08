@@ -163,19 +163,19 @@ export default function Cat15Workspace({
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
           <Link
-            href="/categories/healthcare-and-medical-support"
+            href="/grants/categories/healthcare-and-medical-support"
             className="rounded-full border border-amber-800 bg-[#ffffff] px-3 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-800 hover:text-[#ffffff]"
           >
             Medicare QMB / LIS / SHIP (03)
           </Link>
           <Link
-            href="/categories/housing-assistance"
+            href="/grants/categories/housing-assistance"
             className="rounded-full border border-amber-800 bg-[#ffffff] px-3 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-800 hover:text-[#ffffff]"
           >
             Sec. 202 Senior Housing (02)
           </Link>
           <Link
-            href="/categories/childcare-and-family-support"
+            href="/grants/categories/childcare-and-family-support"
             className="rounded-full border border-amber-800 bg-[#ffffff] px-3 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-800 hover:text-[#ffffff]"
           >
             SNAP ESAP (04)
@@ -226,7 +226,7 @@ export default function Cat15Workspace({
         isLocked ? (
         <GatedCategoryPreviewBrowser
           endpoint="/api/cat-15/opportunities"
-          currentPath="/categories/senior-citizens-and-retirement"
+          currentPath="/grants/categories/senior-citizens-and-retirement"
           resourceLabel="programs & official portals"
           initialItems={initialOpportunities.items}
           initialPagination={initialOpportunities.pagination}
@@ -247,7 +247,7 @@ export default function Cat15Workspace({
         isLocked ? (
         <GatedCategoryProvidersPreview
           endpoint="/api/cat-15/providers"
-          currentPath="/categories/senior-citizens-and-retirement"
+          currentPath="/grants/categories/senior-citizens-and-retirement"
           resourceLabel="local offices & agencies"
           initialItems={initialProviders.items}
           initialPagination={initialProviders.pagination}

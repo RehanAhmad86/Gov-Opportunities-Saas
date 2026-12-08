@@ -163,7 +163,7 @@ export default function Cat07Workspace({
           </span>
         </div>
         <Link
-          href="/categories/childcare-and-family-support?q=Chafee"
+          href="/grants/categories/childcare-and-family-support?q=Chafee"
           className="shrink-0 rounded-full border border-[#5c371d] bg-[#ffffff] px-3 py-1 text-xs font-semibold text-[#5c371d] hover:bg-[#5c371d] hover:text-[#ffffff]"
         >
           Chafee Foster Aid (04.5)
@@ -211,7 +211,7 @@ export default function Cat07Workspace({
         isLocked ? (
         <GatedCategoryPreviewBrowser
           endpoint="/api/cat-07/opportunities"
-          currentPath="/categories/education-and-scholarships"
+          currentPath="/grants/categories/education-and-scholarships"
           resourceLabel="programs & official portals"
           initialItems={initialOpportunities.items}
           initialPagination={initialOpportunities.pagination}
@@ -232,7 +232,7 @@ export default function Cat07Workspace({
         isLocked ? (
         <GatedCategoryProvidersPreview
           endpoint="/api/cat-07/providers"
-          currentPath="/categories/education-and-scholarships"
+          currentPath="/grants/categories/education-and-scholarships"
           resourceLabel="local offices & agencies"
           initialItems={initialProviders.items}
           initialPagination={initialProviders.pagination}

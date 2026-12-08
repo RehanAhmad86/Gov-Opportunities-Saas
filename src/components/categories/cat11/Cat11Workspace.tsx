@@ -158,13 +158,13 @@ export default function Cat11Workspace({
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
           <Link
-            href="/categories/housing-assistance?q=Continuum"
+            href="/grants/categories/housing-assistance?q=Continuum"
             className="rounded-full border border-[#5c371d] bg-[#ffffff] px-3 py-1 text-xs font-semibold text-[#5c371d] hover:bg-[#5c371d] hover:text-[#ffffff]"
           >
             HUD CoC / ESG (02)
           </Link>
           <Link
-            href="/categories/education-and-scholarships?q=fellowship"
+            href="/grants/categories/education-and-scholarships?q=fellowship"
             className="rounded-full border border-[#5c371d] bg-[#ffffff] px-3 py-1 text-xs font-semibold text-[#5c371d] hover:bg-[#5c371d] hover:text-[#ffffff]"
           >
             Fellowships (07)
@@ -213,7 +213,7 @@ export default function Cat11Workspace({
         isLocked ? (
         <GatedCategoryPreviewBrowser
           endpoint="/api/cat-11/opportunities"
-          currentPath="/categories/nonprofit-and-ngo-funding"
+          currentPath="/grants/categories/nonprofit-and-ngo-funding"
           resourceLabel="programs & official portals"
           initialItems={initialOpportunities.items}
           initialPagination={initialOpportunities.pagination}
@@ -234,7 +234,7 @@ export default function Cat11Workspace({
         isLocked ? (
         <GatedCategoryProvidersPreview
           endpoint="/api/cat-11/providers"
-          currentPath="/categories/nonprofit-and-ngo-funding"
+          currentPath="/grants/categories/nonprofit-and-ngo-funding"
           resourceLabel="local offices & agencies"
           initialItems={initialProviders.items}
           initialPagination={initialProviders.pagination}

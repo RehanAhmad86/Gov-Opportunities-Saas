@@ -160,19 +160,19 @@ export default function Cat13Workspace({
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
           <Link
-            href="/categories/business-grants-and-funding?q=REAP"
+            href="/grants/categories/business-grants-and-funding?q=REAP"
             className="rounded-full border border-[#5c371d] bg-[#ffffff] px-3 py-1 text-xs font-semibold text-[#5c371d] hover:bg-[#5c371d] hover:text-[#ffffff]"
           >
             REAP &amp; VAPG (10)
           </Link>
           <Link
-            href="/categories/housing-assistance?q=504"
+            href="/grants/categories/housing-assistance?q=504"
             className="rounded-full border border-[#5c371d] bg-[#ffffff] px-3 py-1 text-xs font-semibold text-[#5c371d] hover:bg-[#5c371d] hover:text-[#ffffff]"
           >
             Rural Housing 502/504 (02)
           </Link>
           <Link
-            href="/categories/nonprofit-and-ngo-funding?q=10.766"
+            href="/grants/categories/nonprofit-and-ngo-funding?q=10.766"
             className="rounded-full border border-[#5c371d] bg-[#ffffff] px-3 py-1 text-xs font-semibold text-[#5c371d] hover:bg-[#5c371d] hover:text-[#ffffff]"
           >
             Community Facilities (11)
@@ -221,7 +221,7 @@ export default function Cat13Workspace({
         isLocked ? (
         <GatedCategoryPreviewBrowser
           endpoint="/api/cat-13/opportunities"
-          currentPath="/categories/agriculture-and-rural-dev"
+          currentPath="/grants/categories/agriculture-and-rural-dev"
           resourceLabel="programs & official portals"
           initialItems={initialOpportunities.items}
           initialPagination={initialOpportunities.pagination}
@@ -242,7 +242,7 @@ export default function Cat13Workspace({
         isLocked ? (
         <GatedCategoryProvidersPreview
           endpoint="/api/cat-13/providers"
-          currentPath="/categories/agriculture-and-rural-dev"
+          currentPath="/grants/categories/agriculture-and-rural-dev"
           resourceLabel="local offices & agencies"
           initialItems={initialProviders.items}
           initialPagination={initialProviders.pagination}

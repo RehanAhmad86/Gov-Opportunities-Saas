@@ -59,7 +59,7 @@ export default function PricingWorkspace({
     setError(null);
     if (!initialAuthenticated) {
       const regTarget = appendReturnToQuery(
-        `/register?next=${encodeURIComponent(`/pricing?plan=${planTier}`)}`,
+        `/register?next=${encodeURIComponent(`/grants/pricing?plan=${planTier}`)}`,
         returnTo
       );
       router.push(regTarget);

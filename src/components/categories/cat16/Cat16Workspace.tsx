@@ -162,19 +162,19 @@ export default function Cat16Workspace({
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
           <Link
-            href="/categories/senior-citizens-and-retirement"
+            href="/grants/categories/senior-citizens-and-retirement"
             className="rounded-full border border-amber-800 bg-[#ffffff] px-3 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-800 hover:text-[#ffffff]"
           >
             SSI Aged 65+ &amp; Tax (15)
           </Link>
           <Link
-            href="/categories/housing-assistance"
+            href="/grants/categories/housing-assistance"
             className="rounded-full border border-amber-800 bg-[#ffffff] px-3 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-800 hover:text-[#ffffff]"
           >
             Section 8 Housing (02)
           </Link>
           <Link
-            href="/categories/business-grants-and-funding"
+            href="/grants/categories/business-grants-and-funding"
             className="rounded-full border border-amber-800 bg-[#ffffff] px-3 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-800 hover:text-[#ffffff]"
           >
             SBA Business Loans (10)
@@ -225,7 +225,7 @@ export default function Cat16Workspace({
         isLocked ? (
         <GatedCategoryPreviewBrowser
           endpoint="/api/cat-16/opportunities"
-          currentPath="/categories/disability-and-veterans-support"
+          currentPath="/grants/categories/disability-and-veterans-support"
           resourceLabel="programs & official portals"
           initialItems={initialOpportunities.items}
           initialPagination={initialOpportunities.pagination}
@@ -246,7 +246,7 @@ export default function Cat16Workspace({
         isLocked ? (
         <GatedCategoryProvidersPreview
           endpoint="/api/cat-16/providers"
-          currentPath="/categories/disability-and-veterans-support"
+          currentPath="/grants/categories/disability-and-veterans-support"
           resourceLabel="local offices & agencies"
           initialItems={initialProviders.items}
           initialPagination={initialProviders.pagination}

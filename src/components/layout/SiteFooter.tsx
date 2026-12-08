@@ -2,21 +2,21 @@ import Link from "next/link";
 import { ArrowRightIcon, CategoryIcon, CompassIcon, ShieldCheckIcon } from "@/components/ui/Icons";
 
 const TOP_CATEGORIES = [
-  { label: "Financial Assistance", href: "/categories/financial-assistance" },
-  { label: "Housing & Shelter", href: "/categories/housing-assistance" },
-  { label: "Healthcare & Medical", href: "/categories/healthcare-and-medical-support" },
-  { label: "Education & Scholarships", href: "/categories/education-and-scholarships" },
-  { label: "Disability & Veterans", href: "/categories/disability-and-veterans-support" },
-  { label: "Disaster & 211 Community", href: "/categories/other-government-community" },
+  { label: "Financial Assistance", href: "/grants/categories/financial-assistance" },
+  { label: "Housing & Shelter", href: "/grants/categories/housing-assistance" },
+  { label: "Healthcare & Medical", href: "/grants/categories/healthcare-and-medical-support" },
+  { label: "Education & Scholarships", href: "/grants/categories/education-and-scholarships" },
+  { label: "Disability & Veterans", href: "/grants/categories/disability-and-veterans-support" },
+  { label: "Disaster & 211 Community", href: "/grants/categories/other-government-community" },
 ];
 
 const TOOLS_AND_LINKS = [
-  { label: "Aid & Grant Matcher", href: "/finder" },
-  { label: "2026–27 Calculators Hub", href: "/calculators" },
-  { label: "Local Help Directory", href: "/local-help" },
-  { label: "Deadlines & Policy Alerts", href: "/alerts" },
-  { label: "Use-Case Playbooks", href: "/use-cases" },
-  { label: "Membership Plans & Pricing", href: "/pricing" },
+  { label: "Aid & Grant Matcher", href: "/grants/finder" },
+  { label: "2026–27 Calculators Hub", href: "/grants/calculators" },
+  { label: "Local Help Directory", href: "/grants/local-help" },
+  { label: "Deadlines & Policy Alerts", href: "/grants/alerts" },
+  { label: "Use-Case Playbooks", href: "/grants/use-cases" },
+  { label: "Membership Plans & Pricing", href: "/grants/pricing" },
 ];
 
 export default function SiteFooter() {

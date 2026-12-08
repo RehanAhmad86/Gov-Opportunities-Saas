@@ -306,7 +306,7 @@ export default function CalculatorsWorkspace({
         body: JSON.stringify(payload),
       });
       if (res.status === 401) {
-        router.push("/login?next=/calculators");
+        router.push("/login?next=/grants/calculators");
         return;
       }
       const json = (await res.json()) as { ok?: boolean; error?: string };

@@ -119,7 +119,7 @@ export default function PdfDownloadButton({
           <span>{inlineError} </span>
           {needsUpgrade ? (
             <Link
-              href="/pricing"
+              href="/grants/pricing"
               className="font-semibold text-[#8a572a] underline"
             >
               View Plans →

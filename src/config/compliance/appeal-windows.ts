@@ -19,7 +19,7 @@ const APPEAL_WINDOWS_BY_CATEGORY: Record<string, AppealWindowGuide> = {
       "Request a Fair Hearing in writing before the notice deadline if you believe the agency miscalculated countable income.",
     ],
     freeAdvocateLabel: "Find Free Legal Services (LSC) & CAP Offices",
-    freeAdvocateHref: "/local-help?category=09&sourceClassification=nonprofit_community",
+    freeAdvocateHref: "/grants/local-help?category=09&sourceClassification=nonprofit_community",
     scamWarning: "Never pay a middleman or private fee to appeal state SNAP or TANF decisions.",
   },
   "02": {
@@ -31,7 +31,7 @@ const APPEAL_WINDOWS_BY_CATEGORY: Record<string, AppealWindowGuide> = {
       "Verify whether denial stemmed from background records, address change mail, or outdated income figures.",
     ],
     freeAdvocateLabel: "Find Housing Legal Aid & HUD Counselors",
-    freeAdvocateHref: "/local-help?category=02",
+    freeAdvocateHref: "/grants/local-help?category=02",
     scamWarning: "Only official Public Housing Authorities control Section 8 waitlists.",
   },
   "03": {
@@ -43,7 +43,7 @@ const APPEAL_WINDOWS_BY_CATEGORY: Record<string, AppealWindowGuide> = {
       "Submit updated MAGI proof or household exemption details immediately.",
     ],
     freeAdvocateLabel: "Find Healthcare Navigators & Legal Aid",
-    freeAdvocateHref: "/local-help?category=03",
+    freeAdvocateHref: "/grants/local-help?category=03",
     scamWarning: "Avoid commercial lookalike websites that sell short-term non-ACA plans as Medicaid.",
   },
   "12": {
@@ -55,7 +55,7 @@ const APPEAL_WINDOWS_BY_CATEGORY: Record<string, AppealWindowGuide> = {
       "Prepare employer separation emails, pay records, and work-search logs for the referee phone hearing.",
     ],
     freeAdvocateLabel: "Find UI Legal Clinics & American Job Centers",
-    freeAdvocateHref: "/local-help?category=12",
+    freeAdvocateHref: "/grants/local-help?category=12",
     scamWarning: "State workforce agencies never charge to process an Unemployment appeal.",
   },
   "16": {
@@ -67,7 +67,7 @@ const APPEAL_WINDOWS_BY_CATEGORY: Record<string, AppealWindowGuide> = {
       "For SSDI/SSI, submit Form SSA-561 within 60 days and gather updated physician functional assessments.",
     ],
     freeAdvocateLabel: "Find Free Accredited County VSOs & Disability Legal Aid",
-    freeAdvocateHref: "/local-help?category=16",
+    freeAdvocateHref: "/grants/local-help?category=16",
     scamWarning: "Never pay unaccredited 'claim sharks' for initial VA disability filings—accredited County/State VSOs are 100% free.",
   },
   "17": {
@@ -79,7 +79,7 @@ const APPEAL_WINDOWS_BY_CATEGORY: Record<string, AppealWindowGuide> = {
       "Upload dated repair estimates, contractor invoices, or insurance denial letters with your signed appeal statement.",
     ],
     freeAdvocateLabel: "Find Disaster Legal Services & State OEM Hubs",
-    freeAdvocateHref: "/local-help?category=17",
+    freeAdvocateHref: "/grants/local-help?category=17",
     scamWarning: "Disaster inspections and FEMA appeals are always free.",
   },
 };
@@ -93,7 +93,7 @@ const DEFAULT_APPEAL_GUIDE: AppealWindowGuide = {
     "Resubmit missing documentation or file a written Request for Reconsideration before the agency deadline.",
   ],
   freeAdvocateLabel: "Find Free Legal Aid & Local Advocates",
-  freeAdvocateHref: "/local-help?category=09",
+  freeAdvocateHref: "/grants/local-help?category=09",
   scamWarning: "Public benefit & grant appeals never require third-party retainer fees for initial submissions.",
 };
 

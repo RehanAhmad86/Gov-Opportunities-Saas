@@ -200,7 +200,7 @@ export default function Cat03Workspace({
         isLocked ? (
         <GatedCategoryPreviewBrowser
           endpoint="/api/cat-03/opportunities"
-          currentPath="/categories/healthcare-and-medical-support"
+          currentPath="/grants/categories/healthcare-and-medical-support"
           resourceLabel="programs & official portals"
           initialItems={initialOpportunities.items}
           initialPagination={initialOpportunities.pagination}
@@ -221,7 +221,7 @@ export default function Cat03Workspace({
         isLocked ? (
         <GatedCategoryProvidersPreview
           endpoint="/api/cat-03/providers"
-          currentPath="/categories/healthcare-and-medical-support"
+          currentPath="/grants/categories/healthcare-and-medical-support"
           resourceLabel="local offices & agencies"
           initialItems={initialProviders.items}
           initialPagination={initialProviders.pagination}

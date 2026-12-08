@@ -70,7 +70,7 @@ export default function DashboardShell({
             </div>
 
             <Link
-              href="/finder"
+              href="/grants/finder"
               className="font-medium text-[#e7ba8c] hover:underline"
             >
               Aid &amp; Grant Matcher →

@@ -75,7 +75,7 @@ export default function BillingDashboardPage({
               <span>Back to Account Overview</span>
             </Link>
             <Link
-              href="/pricing"
+              href="/grants/pricing"
               className="font-medium text-[#e7ba8c] hover:underline"
             >
               Compare All Plans →

@@ -155,7 +155,7 @@ export default function Cat08Workspace({
           </span>
         </div>
         <Link
-          href="/categories/education-and-scholarships"
+          href="/grants/categories/education-and-scholarships"
           className="shrink-0 rounded-full border border-[#5c371d] bg-[#ffffff] px-3 py-1 text-xs font-semibold text-[#5c371d] hover:bg-[#5c371d] hover:text-[#ffffff]"
         >
           Pell / GED / College Aid (07)
@@ -203,7 +203,7 @@ export default function Cat08Workspace({
         isLocked ? (
         <GatedCategoryPreviewBrowser
           endpoint="/api/cat-08/opportunities"
-          currentPath="/categories/free-training-and-skill-dev"
+          currentPath="/grants/categories/free-training-and-skill-dev"
           resourceLabel="programs & official portals"
           initialItems={initialOpportunities.items}
           initialPagination={initialOpportunities.pagination}
@@ -224,7 +224,7 @@ export default function Cat08Workspace({
         isLocked ? (
         <GatedCategoryProvidersPreview
           endpoint="/api/cat-08/providers"
-          currentPath="/categories/free-training-and-skill-dev"
+          currentPath="/grants/categories/free-training-and-skill-dev"
           resourceLabel="local offices & agencies"
           initialItems={initialProviders.items}
           initialPagination={initialProviders.pagination}

@@ -154,7 +154,7 @@ export default function Cat09Workspace({
           </span>
         </div>
         <Link
-          href="/categories/housing-assistance"
+          href="/grants/categories/housing-assistance"
           className="shrink-0 rounded-full border border-[#5c371d] bg-[#ffffff] px-3 py-1 text-xs font-semibold text-[#5c371d] hover:bg-[#5c371d] hover:text-[#ffffff]"
         >
           Rental Cash Aid (Cat. 02)
@@ -202,7 +202,7 @@ export default function Cat09Workspace({
         isLocked ? (
         <GatedCategoryPreviewBrowser
           endpoint="/api/cat-09/opportunities"
-          currentPath="/categories/legal-assistance"
+          currentPath="/grants/categories/legal-assistance"
           resourceLabel="programs & official portals"
           initialItems={initialOpportunities.items}
           initialPagination={initialOpportunities.pagination}
@@ -223,7 +223,7 @@ export default function Cat09Workspace({
         isLocked ? (
         <GatedCategoryProvidersPreview
           endpoint="/api/cat-09/providers"
-          currentPath="/categories/legal-assistance"
+          currentPath="/grants/categories/legal-assistance"
           resourceLabel="local offices & agencies"
           initialItems={initialProviders.items}
           initialPagination={initialProviders.pagination}

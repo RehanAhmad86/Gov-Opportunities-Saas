@@ -41,6 +41,7 @@ const AUTO_MODAL_DELAY_MS = 5000;
 const AUTO_MODAL_EXCLUDED_PREFIXES = [
   "/login",
   "/register",
+  "/grants/pricing",
   "/pricing",
   "/forgot-password",
   "/reset-password",

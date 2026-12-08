@@ -177,7 +177,7 @@ export default function Cat02Workspace({
         isLocked ? (
         <GatedCategoryPreviewBrowser
           endpoint="/api/cat-02/opportunities"
-          currentPath="/categories/housing-assistance"
+          currentPath="/grants/categories/housing-assistance"
           resourceLabel="programs & official portals"
           initialItems={initialOpportunities.items}
           initialPagination={initialOpportunities.pagination}
@@ -198,7 +198,7 @@ export default function Cat02Workspace({
         isLocked ? (
         <GatedCategoryProvidersPreview
           endpoint="/api/cat-02/providers"
-          currentPath="/categories/housing-assistance"
+          currentPath="/grants/categories/housing-assistance"
           resourceLabel="local offices & agencies"
           initialItems={initialProviders.items}
           initialPagination={initialProviders.pagination}

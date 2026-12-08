@@ -101,7 +101,7 @@ export function EducationPellScorecardPanel({
           </h2>
         </div>
         <Link
-          href="/categories/education-and-scholarships"
+          href="/grants/categories/education-and-scholarships"
           className="inline-flex items-center gap-1 text-xs font-semibold text-[#5c371d] hover:underline"
         >
           <span>Browse Scholarships &amp; Grants</span>
@@ -360,13 +360,13 @@ export function EnergyEvLookupPanel() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
-            href="/categories/energy-and-utility-assistance"
+            href="/grants/categories/energy-and-utility-assistance"
             className="text-xs font-semibold text-[#5c371d] hover:underline"
           >
             Energy Rebates →
           </Link>
           <Link
-            href="/categories/ev-and-transportation-incentives"
+            href="/grants/categories/ev-and-transportation-incentives"
             className="text-xs font-semibold text-[#5c371d] hover:underline"
           >
             EV Incentives →
@@ -452,7 +452,7 @@ export function EnergyEvLookupPanel() {
                 {data.nearestStations.length} stations shown
               </p>
               <Link
-                href={`/categories/ev-and-transportation-incentives?state=${data.location.state}`}
+                href={`/grants/categories/ev-and-transportation-incentives?state=${data.location.state}`}
                 className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#5c371d] hover:underline"
               >
                 <span>View {data.location.state} State EV &amp; Utility Programs</span>
@@ -551,7 +551,7 @@ export function DisasterRecallUiPanel({
           </h2>
         </div>
         <Link
-          href="/categories/other-government-community"
+          href="/grants/categories/other-government-community"
           className="inline-flex items-center gap-1 text-xs font-semibold text-[#5c371d] hover:underline"
         >
           <span>Full Disaster &amp; 211 Directory</span>

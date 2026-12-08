@@ -200,7 +200,7 @@ export default function Cat04Workspace({
         isLocked ? (
         <GatedCategoryPreviewBrowser
           endpoint="/api/cat-04/opportunities"
-          currentPath="/categories/childcare-and-family-support"
+          currentPath="/grants/categories/childcare-and-family-support"
           resourceLabel="programs & official portals"
           initialItems={initialOpportunities.items}
           initialPagination={initialOpportunities.pagination}
@@ -221,7 +221,7 @@ export default function Cat04Workspace({
         isLocked ? (
         <GatedCategoryProvidersPreview
           endpoint="/api/cat-04/providers"
-          currentPath="/categories/childcare-and-family-support"
+          currentPath="/grants/categories/childcare-and-family-support"
           resourceLabel="local offices & agencies"
           initialItems={initialProviders.items}
           initialPagination={initialProviders.pagination}

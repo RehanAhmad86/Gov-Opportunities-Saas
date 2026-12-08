@@ -21,7 +21,7 @@ async function RegisterBody({
 }) {
   await connection();
   const sp = await searchParams;
-  const nextPath = sanitizeNextPath(sp.next, "/pricing?welcome=1");
+  const nextPath = sanitizeNextPath(sp.next, "/grants/pricing?welcome=1");
   const returnToRaw = Array.isArray(sp.returnTo) ? sp.returnTo[0] : sp.returnTo;
   const returnTo = returnToRaw ? sanitizeNextPath(returnToRaw, "") : "";
   const session = await getCurrentUser();

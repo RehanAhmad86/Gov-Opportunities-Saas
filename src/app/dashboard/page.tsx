@@ -118,7 +118,7 @@ async function DashboardOverviewBody() {
           {upcomingDeadlines.length === 0 ? (
             <p className="mt-3 text-xs text-[#594436]">
               No upcoming deadlines saved yet. Save grants from{" "}
-              <Link href="/finder" className="font-semibold text-[#8a572a] underline">
+              <Link href="/grants/finder" className="font-semibold text-[#8a572a] underline">
                 Aid &amp; Grant Matcher
               </Link>{" "}
               to track them here.
@@ -150,13 +150,13 @@ async function DashboardOverviewBody() {
           </h2>
           <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <Link
-              href="/finder"
+              href="/grants/finder"
               className="rounded-xl border border-[#e4d8c8] bg-[#faf6f0] px-4 py-3 text-xs font-semibold text-[#1f140e] hover:border-[#b3743c]"
             >
               Match New Aid &amp; Grants →
             </Link>
             <Link
-              href="/calculators"
+              href="/grants/calculators"
               className="rounded-xl border border-[#e4d8c8] bg-[#faf6f0] px-4 py-3 text-xs font-semibold text-[#1f140e] hover:border-[#b3743c]"
             >
               Run 2026 Eligibility Tools →

@@ -231,7 +231,7 @@ function PipelineItemEditor({
                 Unlock Appeal Windows &amp; Free Legal Aid routing for denied
                 grants.
               </span>
-              <Link href="/pricing" className="font-semibold text-[#8a572a] underline">
+              <Link href="/grants/pricing" className="font-semibold text-[#8a572a] underline">
                 View Plans →
               </Link>
             </div>

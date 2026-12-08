@@ -124,7 +124,7 @@ export default function SavedCalculatorsWorkspace({
               warnings.
             </span>
             <Link
-              href="/pricing"
+              href="/grants/pricing"
               className="rounded-full bg-[#b3743c] px-4 py-1.5 font-semibold text-[#ffffff]"
             >
               Compare Plans →
@@ -199,7 +199,7 @@ export default function SavedCalculatorsWorkspace({
             </p>
           </div>
           <Link
-            href="/calculators"
+            href="/grants/calculators"
             className="inline-flex items-center gap-1.5 rounded-full bg-[#231710] px-4 py-2 text-xs font-semibold text-[#fbf7f2]"
           >
             <span>Open Calculators Hub</span>
@@ -210,8 +210,8 @@ export default function SavedCalculatorsWorkspace({
         {calculations.length === 0 ? (
           <div className="mt-4 rounded-xl bg-[#faf6f0] p-5 text-xs text-[#594436]">
             No saved calculator checks yet. Open{" "}
-            <Link href="/calculators" className="font-semibold text-[#8a572a] underline">
-              /calculators
+            <Link href="/grants/calculators" className="font-semibold text-[#8a572a] underline">
+              /grants/calculators
             </Link>{" "}
             and click <strong>Save Check to Workspace</strong> on any tab.
           </div>
@@ -244,7 +244,7 @@ export default function SavedCalculatorsWorkspace({
 
                 <div className="mt-4 flex items-center justify-between border-t border-[#e4d8c8] pt-3 text-xs">
                   <Link
-                    href={`/calculators?tool=${calc.toolId}`}
+                    href={`/grants/calculators?tool=${calc.toolId}`}
                     className="font-semibold text-[#5c371d] hover:underline"
                   >
                     Re-run Tool
@@ -289,7 +289,7 @@ export default function SavedCalculatorsWorkspace({
             Active 6/12-month recertification &amp; SAM.gov UEI renewal tracking
             unlocks on <strong>Professional ($29)</strong> &amp;{" "}
             <strong>Premium ($49)</strong>.{" "}
-            <Link href="/pricing" className="font-semibold text-[#8a572a] underline">
+            <Link href="/grants/pricing" className="font-semibold text-[#8a572a] underline">
               View Plans →
             </Link>
           </div>

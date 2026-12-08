@@ -208,7 +208,7 @@ export default function Cat17Workspace({
         isLocked ? (
         <GatedCategoryPreviewBrowser
           endpoint="/api/cat-17/opportunities"
-          currentPath="/categories/other-government-community"
+          currentPath="/grants/categories/other-government-community"
           resourceLabel="programs & official portals"
           initialItems={initialOpportunities.items}
           initialPagination={initialOpportunities.pagination}
@@ -229,7 +229,7 @@ export default function Cat17Workspace({
         isLocked ? (
         <GatedCategoryProvidersPreview
           endpoint="/api/cat-17/providers"
-          currentPath="/categories/other-government-community"
+          currentPath="/grants/categories/other-government-community"
           resourceLabel="local offices & agencies"
           initialItems={initialProviders.items}
           initialPagination={initialProviders.pagination}

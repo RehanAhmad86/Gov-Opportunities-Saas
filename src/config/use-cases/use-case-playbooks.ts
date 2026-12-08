@@ -33,14 +33,14 @@ export const USE_CASE_PLAYBOOKS: UseCasePlaybook[] = [
     heroSummary:
       "Stack federal SNAP, WIC, EITC, TANF, CCDF childcare subsidies, and LIHEAP utility relief alongside state EITC matches and county Community Action Agencies.",
     finderFilters: { audience: "family", goal: "cash_food" },
-    calculatorHref: "/calculators?tool=fpl",
+    calculatorHref: "/grants/calculators?tool=fpl",
     calculatorLabel: "Check 2026 FPL & EITC",
     localHelpCategory: "01",
     localHelpLabel: "Find County CAA, WIC & Food Offices",
     relatedCategories: [
-      { label: "Financial Assistance", href: "/categories/financial-assistance" },
-      { label: "Childcare & Family", href: "/categories/childcare-and-family-support" },
-      { label: "Energy & Utilities", href: "/categories/energy-and-utility-assistance" },
+      { label: "Financial Assistance", href: "/grants/categories/financial-assistance" },
+      { label: "Childcare & Family", href: "/grants/categories/childcare-and-family-support" },
+      { label: "Energy & Utilities", href: "/grants/categories/energy-and-utility-assistance" },
     ],
     checklist: [
       "Government photo ID & SSNs (or immigration status docs for household members applying)",
@@ -57,14 +57,14 @@ export const USE_CASE_PLAYBOOKS: UseCasePlaybook[] = [
     heroSummary:
       "Combine the 2026–27 Federal Pell Grant ($7,395 max) with state promise scholarships, WIOA no-cost job training, registered apprenticeships, and state Unemployment Insurance.",
     finderFilters: { audience: "student", goal: "education_jobs" },
-    calculatorHref: "/calculators?tool=education",
+    calculatorHref: "/grants/calculators?tool=education",
     calculatorLabel: "Estimate 2026–27 Pell & Net Price",
     localHelpCategory: "12",
     localHelpLabel: "Find American Job Centers & Workforce Boards",
     relatedCategories: [
-      { label: "Education & Scholarships", href: "/categories/education-and-scholarships" },
-      { label: "Training & Skills", href: "/categories/free-training-and-skill-dev" },
-      { label: "Employment & UI", href: "/categories/employment-and-unemployment" },
+      { label: "Education & Scholarships", href: "/grants/categories/education-and-scholarships" },
+      { label: "Training & Skills", href: "/grants/categories/free-training-and-skill-dev" },
+      { label: "Employment & UI", href: "/grants/categories/employment-and-unemployment" },
     ],
     checklist: [
       "FSA ID (studentaid.gov) & prior-year tax transcript for FAFSA / SAI",
@@ -81,14 +81,14 @@ export const USE_CASE_PLAYBOOKS: UseCasePlaybook[] = [
     heroSummary:
       "Review 2026/2027 COLA and Medicare Part B IRMAA brackets, estimate the $6,000 OBBBA Senior Deduction, check QMB/SLMB/QI Part B relief, and locate county property tax freezes.",
     finderFilters: { audience: "senior", goal: "cash_food" },
-    calculatorHref: "/calculators?tool=senior",
+    calculatorHref: "/grants/calculators?tool=senior",
     calculatorLabel: "Run Senior COLA, IRMAA & $6k Tax Check",
     localHelpCategory: "15",
     localHelpLabel: "Find Area Agencies on Aging (AAA) & Legal Help",
     relatedCategories: [
-      { label: "Seniors & Retirement", href: "/categories/senior-citizens-and-retirement" },
-      { label: "Healthcare & Medical", href: "/categories/healthcare-and-medical-support" },
-      { label: "Legal Aid", href: "/categories/legal-assistance" },
+      { label: "Seniors & Retirement", href: "/grants/categories/senior-citizens-and-retirement" },
+      { label: "Healthcare & Medical", href: "/grants/categories/healthcare-and-medical-support" },
+      { label: "Legal Aid", href: "/grants/categories/legal-assistance" },
     ],
     checklist: [
       "Proof of age (60+/65+) and primary residence deed/tax bill for state property freezes",
@@ -105,14 +105,14 @@ export const USE_CASE_PLAYBOOKS: UseCasePlaybook[] = [
     heroSummary:
       "Check ABLE (<46 onset) savings rules, 2026/2027 Blind & Non-Blind SGA earnings caps, VA rating benefit ladders (10%–100% P&T), FY27 SAH ($133,042), and free CVSO advocacy.",
     finderFilters: { audience: "veteran", goal: "housing" },
-    calculatorHref: "/calculators?tool=disability",
+    calculatorHref: "/grants/calculators?tool=disability",
     calculatorLabel: "Run ABLE, SGA & GI Bill GIDS Screener",
     localHelpCategory: "16",
     localHelpLabel: "Find State DVAs, CILs & Accredited CVSOs",
     relatedCategories: [
-      { label: "Disability & Veterans", href: "/categories/disability-and-veterans-support" },
-      { label: "Housing & Shelter", href: "/categories/housing-assistance" },
-      { label: "Legal Aid", href: "/categories/legal-assistance" },
+      { label: "Disability & Veterans", href: "/grants/categories/disability-and-veterans-support" },
+      { label: "Housing & Shelter", href: "/grants/categories/housing-assistance" },
+      { label: "Legal Aid", href: "/grants/categories/legal-assistance" },
     ],
     checklist: [
       "DD-214 Member 4 / VA Rating Decision Letter / Certificate of Eligibility (COE)",
@@ -129,14 +129,14 @@ export const USE_CASE_PLAYBOOKS: UseCasePlaybook[] = [
     heroSummary:
       "Avoid automatic Grants.gov rejections with the official Track B federal compliance sequence, and separate non-dilutive R&D / 501(c)(3) grants from repayable SBA loans.",
     finderFilters: { audience: "business", goal: "business_ngo_ag" },
-    calculatorHref: "/finder?goal=business_ngo_ag&grantsOnly=true",
+    calculatorHref: "/grants/finder?goal=business_ngo_ag&grantsOnly=true",
     calculatorLabel: "Filter Non-Dilutive Grants Only",
     localHelpCategory: "10",
     localHelpLabel: "Find SBDCs, APEX Accelerators & Ag Offices",
     relatedCategories: [
-      { label: "Business Grants", href: "/categories/business-grants-and-funding" },
-      { label: "Nonprofit & NGOs", href: "/categories/nonprofit-and-ngo-funding" },
-      { label: "Agriculture & Rural", href: "/categories/agriculture-and-rural-dev" },
+      { label: "Business Grants", href: "/grants/categories/business-grants-and-funding" },
+      { label: "Nonprofit & NGOs", href: "/grants/categories/nonprofit-and-ngo-funding" },
+      { label: "Agriculture & Rural", href: "/grants/categories/agriculture-and-rural-dev" },
     ],
     checklist: [
       "Active 12-character SAM.gov UEI (must match legal name & renew annually)",
@@ -183,14 +183,14 @@ export const USE_CASE_PLAYBOOKS: UseCasePlaybook[] = [
     heroSummary:
       "Check whether your county holds an active FEMA Individual Assistance declaration, reach free nonprofit 211 and Feeding America pantries, verify CPSC recalls, and separate FEMA grants from SBA disaster loans.",
     finderFilters: { audience: "homeowner", goal: "legal_disaster" },
-    calculatorHref: "/calculators?tool=disaster",
+    calculatorHref: "/grants/calculators?tool=disaster",
     calculatorLabel: "Check Live OpenFEMA Counties & Recalls",
     localHelpCategory: "17",
     localHelpLabel: "Find State OEMs, 211 Hubs & Food Banks",
     relatedCategories: [
-      { label: "Disaster, 211 & Community", href: "/categories/other-government-community" },
-      { label: "Housing & Shelter", href: "/categories/housing-assistance" },
-      { label: "Legal Aid", href: "/categories/legal-assistance" },
+      { label: "Disaster, 211 & Community", href: "/grants/categories/other-government-community" },
+      { label: "Housing & Shelter", href: "/grants/categories/housing-assistance" },
+      { label: "Legal Aid", href: "/grants/categories/legal-assistance" },
     ],
     checklist: [
       "Verify county FEMA IA declaration status on OpenFEMA before applying at disasterassistance.gov",

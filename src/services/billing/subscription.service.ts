@@ -199,7 +199,7 @@ export async function startCheckoutOrActivatePlan(params: {
     planTier: params.planTier,
     billingInterval: params.billingInterval,
     successUrl: `${params.baseUrl}/dashboard/billing?checkout=success`,
-    cancelUrl: `${params.baseUrl}/pricing?checkout=canceled`,
+    cancelUrl: `${params.baseUrl}/grants/pricing?checkout=canceled`,
   });
 
   if (sessionOut.mode === "redirect") {

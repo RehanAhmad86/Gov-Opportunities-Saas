@@ -429,7 +429,7 @@ export function CategoryIcon({
   const resolvedCode =
     code ??
     (slug
-      ? SLUG_TO_CODE[slug.replace(/^\/categories\//, "").split("?")[0]]
+      ? SLUG_TO_CODE[slug.replace(/^\/(?:grants\/)?categories\//, "").split("?")[0]]
       : undefined);
   const IconComp =
     (resolvedCode &&

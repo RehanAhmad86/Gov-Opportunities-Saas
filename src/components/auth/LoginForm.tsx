@@ -56,7 +56,7 @@ export default function LoginForm({ nextPath, returnTo }: LoginFormProps) {
 
       // Paid users signing in via a /pricing prompt shouldn't be sent to /pricing;
       // route them back to their returnTo program or straight to /dashboard.
-      if (isPaid && nextPath.startsWith("/pricing")) {
+      if (isPaid && (nextPath.startsWith("/grants/pricing") || nextPath.startsWith("/pricing"))) {
         destination =
           returnTo && returnTo.startsWith("/") && !returnTo.startsWith("//")
             ? returnTo

@@ -22,7 +22,7 @@ const STEPS = [
     tag: "Check",
     title: "Run Quick Calculators",
     desc: "See if your household income or state rules qualify right away.",
-    href: "/calculators",
+    href: "/grants/calculators",
     icon: CalculatorIcon,
   },
   {
@@ -30,7 +30,7 @@ const STEPS = [
     tag: "Prepare",
     title: "Get Your Checklist",
     desc: "Know which IDs and income documents to gather before applying.",
-    href: "/categories/housing-assistance",
+    href: "/grants/categories/housing-assistance",
     icon: FileListIcon,
   },
   {
@@ -38,7 +38,7 @@ const STEPS = [
     tag: "Apply",
     title: "Use Official Portals",
     desc: "Open verified official sites directly with zero extra fees.",
-    href: "/pricing",
+    href: "/grants/pricing",
     icon: ExternalLinkIcon,
   },
 ];
@@ -64,14 +64,14 @@ export default function HowItWorksSection() {
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-3">
                 <Link
-                  href="/pricing"
+                  href="/grants/pricing"
                   className="inline-flex items-center gap-1.5 rounded-full bg-[#231710] px-4 py-2 text-xs font-semibold text-[#fbf7f2] transition-colors hover:bg-[#3c271a]"
                 >
                   <span>View Membership Plans</span>
                   <ArrowRightIcon size={12} />
                 </Link>
                 <Link
-                  href="/calculators"
+                  href="/grants/calculators"
                   className="text-xs font-semibold text-[#5c371d] hover:underline"
                 >
                   Try Free Calculators →

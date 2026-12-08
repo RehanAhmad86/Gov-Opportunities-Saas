@@ -62,7 +62,7 @@ export default function ReadinessWorkspace({
           returns.
         </p>
         <Link
-          href="/pricing"
+          href="/grants/pricing"
           className="mt-4 inline-flex rounded-full bg-[#b3743c] px-5 py-2 text-xs font-semibold text-[#ffffff] hover:bg-[#9c612e]"
         >
           Compare Membership Tiers →
@@ -197,7 +197,7 @@ export default function ReadinessWorkspace({
           </div>
           {accessLevel !== "household_and_track_b" ? (
             <Link
-              href="/pricing?plan=premium"
+              href="/grants/pricing?plan=premium"
               className="rounded-full bg-[#b3743c] px-4 py-1.5 text-xs font-semibold text-[#ffffff]"
             >
               Unlock on Premium ($49) →

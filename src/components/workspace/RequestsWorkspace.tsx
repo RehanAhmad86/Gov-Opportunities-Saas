@@ -218,7 +218,7 @@ export default function RequestsWorkspace({
 
         {isLocked || quotaReached ? (
           <Link
-            href="/pricing"
+            href="/grants/pricing"
             className="inline-flex items-center gap-1.5 rounded-full bg-[#b3743c] px-5 py-2.5 text-xs font-semibold text-[#ffffff] hover:bg-[#9c612e]"
           >
             <span>

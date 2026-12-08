@@ -53,7 +53,7 @@ export default function UpgradeUnlockModal({
 
   if (!open) return null;
 
-  const pricingNext = "/pricing?welcome=1";
+  const pricingNext = "/grants/pricing?welcome=1";
   const primaryHref = isGuest
     ? appendReturnToQuery(
         `/register?next=${encodeURIComponent(pricingNext)}`,

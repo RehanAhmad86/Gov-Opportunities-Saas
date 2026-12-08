@@ -36,66 +36,66 @@ type DesktopMenuKey =
   | null;
 
 const ALL_CATEGORY_LINKS = [
-  { label: "Financial Assistance", href: "/categories/financial-assistance" },
-  { label: "Housing & Shelter", href: "/categories/housing-assistance" },
-  { label: "Healthcare & Medical", href: "/categories/healthcare-and-medical-support" },
-  { label: "Childcare & Family", href: "/categories/childcare-and-family-support" },
-  { label: "Energy & Utilities", href: "/categories/energy-and-utility-assistance" },
-  { label: "EV & Transportation", href: "/categories/ev-and-transportation-incentives" },
-  { label: "Education & Scholarships", href: "/categories/education-and-scholarships" },
-  { label: "Training & Skills", href: "/categories/free-training-and-skill-dev" },
-  { label: "Legal Aid", href: "/categories/legal-assistance" },
-  { label: "Business Grants", href: "/categories/business-grants-and-funding" },
-  { label: "Nonprofit & NGOs", href: "/categories/nonprofit-and-ngo-funding" },
-  { label: "Employment & UI", href: "/categories/employment-and-unemployment" },
-  { label: "Agriculture & Rural", href: "/categories/agriculture-and-rural-dev" },
-  { label: "Environment & Climate", href: "/categories/environment-and-sustainability" },
-  { label: "Seniors & Retirement", href: "/categories/senior-citizens-and-retirement" },
-  { label: "Disability & Veterans", href: "/categories/disability-and-veterans-support" },
-  { label: "Disaster, 211 & Community", href: "/categories/other-government-community" },
+  { label: "Financial Assistance", href: "/grants/categories/financial-assistance" },
+  { label: "Housing & Shelter", href: "/grants/categories/housing-assistance" },
+  { label: "Healthcare & Medical", href: "/grants/categories/healthcare-and-medical-support" },
+  { label: "Childcare & Family", href: "/grants/categories/childcare-and-family-support" },
+  { label: "Energy & Utilities", href: "/grants/categories/energy-and-utility-assistance" },
+  { label: "EV & Transportation", href: "/grants/categories/ev-and-transportation-incentives" },
+  { label: "Education & Scholarships", href: "/grants/categories/education-and-scholarships" },
+  { label: "Training & Skills", href: "/grants/categories/free-training-and-skill-dev" },
+  { label: "Legal Aid", href: "/grants/categories/legal-assistance" },
+  { label: "Business Grants", href: "/grants/categories/business-grants-and-funding" },
+  { label: "Nonprofit & NGOs", href: "/grants/categories/nonprofit-and-ngo-funding" },
+  { label: "Employment & UI", href: "/grants/categories/employment-and-unemployment" },
+  { label: "Agriculture & Rural", href: "/grants/categories/agriculture-and-rural-dev" },
+  { label: "Environment & Climate", href: "/grants/categories/environment-and-sustainability" },
+  { label: "Seniors & Retirement", href: "/grants/categories/senior-citizens-and-retirement" },
+  { label: "Disability & Veterans", href: "/grants/categories/disability-and-veterans-support" },
+  { label: "Disaster, 211 & Community", href: "/grants/categories/other-government-community" },
 ];
 
 const CALCULATOR_TOOLS = [
   {
     title: "2026 FPL & Safety-Net Calculator",
     subtitle: "Check 2026 poverty thresholds for SNAP, Medicaid, WIC & Lifeline",
-    href: "/calculators?tool=fpl",
+    href: "/grants/calculators?tool=fpl",
     icon: CalculatorIcon,
   },
   {
     title: "2026 IRS EITC Credit Estimator",
     subtitle: "Rev. Proc. 2025-32 family tax credit up to $8,231 ($12,200 inv. cap)",
-    href: "/calculators?tool=eitc",
+    href: "/grants/calculators?tool=eitc",
     icon: CalculatorIcon,
   },
   {
     title: "Senior COLA, IRMAA & $6,000 OBBBA",
     subtitle: "Estimate 2026/2027 Part B IRMAA, SSI & Schedule 1-A bonus deduction",
-    href: "/calculators?tool=senior",
+    href: "/grants/calculators?tool=senior",
     icon: SeniorClockIcon,
   },
   {
     title: "Disability ABLE (<46), SGA & GI Bill",
     subtitle: "Check 2026/2027 Blind & Non-Blind SGA, VA rating & live GIDS schools",
-    href: "/calculators?tool=disability",
+    href: "/grants/calculators?tool=disability",
     icon: MedalStarIcon,
   },
   {
     title: "2026–27 Pell & College Scorecard",
     subtitle: "Estimate $7,395 Max Pell & compare live college net prices",
-    href: "/calculators?tool=education",
+    href: "/grants/calculators?tool=education",
     icon: GraduationCapIcon,
   },
   {
     title: "ZIP Utility Rates & EV Chargers",
     subtitle: "NREL utility rates, nearby EV chargers & active state rebate rules",
-    href: "/calculators?tool=energy",
+    href: "/grants/calculators?tool=energy",
     icon: CarPlugIcon,
   },
   {
     title: "Disaster IHP, Recalls & State UI",
     subtitle: "Live OpenFEMA counties, CPSC safety recalls, BLS UI & NAUPA money",
-    href: "/calculators?tool=disaster",
+    href: "/grants/calculators?tool=disaster",
     icon: LifeBuoyIcon,
   },
 ];
@@ -104,43 +104,43 @@ const USE_CASES = [
   {
     title: "Families & Everyday Households",
     subtitle: "Food aid, cash support, childcare subsidies & utility bills",
-    href: "/use-cases/families-and-households",
+    href: "/grants/use-cases/families-and-households",
     icon: UsersFamilyIcon,
   },
   {
     title: "Students & Career Switchers",
     subtitle: "2026–27 Pell grants, free job training & UI benefits",
-    href: "/use-cases/students-and-job-seekers",
+    href: "/grants/use-cases/students-and-job-seekers",
     icon: BriefcaseIcon,
   },
   {
     title: "Retirees & Aging Parents",
     subtitle: "Social Security COLA, Medicare relief, $6k tax rule & AAA",
-    href: "/use-cases/seniors-and-retirees",
+    href: "/grants/use-cases/seniors-and-retirees",
     icon: SeniorClockIcon,
   },
   {
     title: "Veterans & People with Disabilities",
     subtitle: "SSDI/SSI, ABLE (<46), VA comp, SAH housing & free VSOs",
-    href: "/use-cases/veterans-and-disability",
+    href: "/grants/use-cases/veterans-and-disability",
     icon: MedalStarIcon,
   },
   {
     title: "Small Businesses & Nonprofits",
     subtitle: "SAM.gov UEI & AOR track, SBIR/STTR, 501(c)(3) & USDA grants",
-    href: "/use-cases/business-and-nonprofits",
+    href: "/grants/use-cases/business-and-nonprofits",
     icon: StorefrontIcon,
   },
   {
     title: "Disaster Relief & Emergency 211",
     subtitle: "OpenFEMA county IA, emergency 211 food banks & recalls",
-    href: "/use-cases/disaster-recovery",
+    href: "/grants/use-cases/disaster-recovery",
     icon: LifeBuoyIcon,
   },
   {
     title: "Renters & First-Time Buyers",
     subtitle: "Match Section 8 PHAs, rental relief & homebuyer grants",
-    href: "/finder?goal=housing",
+    href: "/grants/finder?goal=housing",
     icon: HomeIcon,
   },
 ];
@@ -402,7 +402,7 @@ export default function SiteHeader() {
                     Find Aid by Who You Are
                   </p>
                   <Link
-                    href="/use-cases"
+                    href="/grants/use-cases"
                     onClick={() => setOpenMenu(null)}
                     className="inline-flex items-center gap-1 text-xs font-semibold text-[#e7ba8c] hover:underline"
                   >
@@ -439,21 +439,21 @@ export default function SiteHeader() {
           </div>
 
           <Link
-            href="/finder"
+            href="/grants/finder"
             className="whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-medium text-[#decbb7] transition-colors hover:bg-[#3c291d] hover:text-[#fbf7f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d1975e] xl:px-3.5 xl:text-sm"
           >
             Aid Finder
           </Link>
 
           <Link
-            href="/local-help"
+            href="/grants/local-help"
             className="whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-medium text-[#decbb7] transition-colors hover:bg-[#3c291d] hover:text-[#fbf7f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d1975e] xl:px-3.5 xl:text-sm"
           >
             Local Help
           </Link>
 
           <Link
-            href="/alerts"
+            href="/grants/alerts"
             className="whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-medium text-[#decbb7] transition-colors hover:bg-[#3c291d] hover:text-[#fbf7f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d1975e] xl:px-3.5 xl:text-sm"
           >
             Alerts
@@ -566,7 +566,7 @@ export default function SiteHeader() {
                       <ArrowRightIcon size={12} />
                     </Link>
                     <Link
-                      href="/pricing"
+                      href="/grants/pricing"
                       role="menuitem"
                       onClick={() => setOpenMenu(null)}
                       className="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium text-[#decbb7] hover:bg-[#3c291d] hover:text-[#fbf7f2]"
@@ -575,7 +575,7 @@ export default function SiteHeader() {
                       <ArrowRightIcon size={12} />
                     </Link>
                     <Link
-                      href="/finder"
+                      href="/grants/finder"
                       role="menuitem"
                       onClick={() => setOpenMenu(null)}
                       className="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium text-[#decbb7] hover:bg-[#3c291d] hover:text-[#fbf7f2]"
@@ -584,7 +584,7 @@ export default function SiteHeader() {
                       <ArrowRightIcon size={12} />
                     </Link>
                     <Link
-                      href="/calculators"
+                      href="/grants/calculators"
                       role="menuitem"
                       onClick={() => setOpenMenu(null)}
                       className="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium text-[#decbb7] hover:bg-[#3c291d] hover:text-[#fbf7f2]"
@@ -649,7 +649,7 @@ export default function SiteHeader() {
               </p>
               <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
                 <Link
-                  href="/finder"
+                  href="/grants/finder"
                   onClick={() => setMobileOpen(false)}
                   className="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-medium text-[#fbf7f2] transition-colors hover:bg-[#3c291d]"
                 >
@@ -660,7 +660,7 @@ export default function SiteHeader() {
                   <ArrowRightIcon size={14} className="shrink-0 text-[#d1975e]" />
                 </Link>
                 <Link
-                  href="/local-help"
+                  href="/grants/local-help"
                   onClick={() => setMobileOpen(false)}
                   className="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-medium text-[#fbf7f2] transition-colors hover:bg-[#3c291d]"
                 >
@@ -671,7 +671,7 @@ export default function SiteHeader() {
                   <ArrowRightIcon size={14} className="shrink-0 text-[#d1975e]" />
                 </Link>
                 <Link
-                  href="/alerts"
+                  href="/grants/alerts"
                   onClick={() => setMobileOpen(false)}
                   className="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-medium text-[#fbf7f2] transition-colors hover:bg-[#3c291d]"
                 >
@@ -682,7 +682,7 @@ export default function SiteHeader() {
                   <ArrowRightIcon size={14} className="shrink-0 text-[#d1975e]" />
                 </Link>
                 <Link
-                  href="/use-cases"
+                  href="/grants/use-cases"
                   onClick={() => setMobileOpen(false)}
                   className="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-medium text-[#fbf7f2] transition-colors hover:bg-[#3c291d]"
                 >

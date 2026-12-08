@@ -124,7 +124,7 @@ export async function updateUserPreference(
   const uniqueCategories = Array.from(new Set(input.categoryCodes));
   if (uniqueCategories.length > entitlements.preferenceCategoriesMax) {
     throw new AuthError(
-      `Your ${tier.toUpperCase()} tier supports up to ${entitlements.preferenceCategoriesMax} alert categories (selected ${uniqueCategories.length}). Upgrade on /pricing to follow more categories.`,
+      `Your ${tier.toUpperCase()} tier supports up to ${entitlements.preferenceCategoriesMax} alert categories (selected ${uniqueCategories.length}). Upgrade on /grants/pricing to follow more categories.`,
       403
     );
   }
@@ -196,7 +196,7 @@ export async function saveFinderPreset(
     current.savedFinderPresets.length >= entitlements.savedPresetsMax
   ) {
     throw new AuthError(
-      `Preset limit reached (${current.savedFinderPresets.length}/${entitlements.savedPresetsMax}) on ${tier.toUpperCase()} plan. Remove an old preset or upgrade on /pricing.`,
+      `Preset limit reached (${current.savedFinderPresets.length}/${entitlements.savedPresetsMax}) on ${tier.toUpperCase()} plan. Remove an old preset or upgrade on /grants/pricing.`,
       403
     );
   }

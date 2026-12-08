@@ -419,7 +419,7 @@ export default function FinderWorkspace({
                 });
                 const json = (await res.json()) as { ok?: boolean; error?: string };
                 if (res.status === 401) {
-                  router.push("/login?next=/finder");
+                  router.push("/login?next=/grants/finder");
                   return;
                 }
                 setPresetMsg(
@@ -458,7 +458,7 @@ export default function FinderWorkspace({
             return (
               <Link
                 key={cc.category}
-                href={`/categories/${meta.slug}${filters.state ? `?state=${filters.state}` : ""}`}
+                href={`/grants/categories/${meta.slug}${filters.state ? `?state=${filters.state}` : ""}`}
                 className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#d6c5af] bg-[#ffffff] px-3 py-1 text-xs font-medium text-[#3f2d22] transition-colors hover:border-[#b3743c] hover:bg-[#f3ece2]"
               >
                 <span>{meta.title}</span>
@@ -488,7 +488,7 @@ export default function FinderWorkspace({
           </p>
           <p className="mt-1 text-sm text-[#594436]">
             Try widening your state or goal selection, or check{" "}
-            <Link href="/local-help" className="font-semibold text-[#5c371d] underline">
+            <Link href="/grants/local-help" className="font-semibold text-[#5c371d] underline">
               Local Offices &amp; 211 Help
             </Link>
             .
@@ -512,7 +512,7 @@ export default function FinderWorkspace({
             shownCount={items.length}
             totalMatched={pagination.total}
             resourceLabel="matching programs"
-            currentPath="/finder"
+            currentPath="/grants/finder"
           />
         </>
       ) : null}

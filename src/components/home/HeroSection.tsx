@@ -14,25 +14,25 @@ const QUICK_TOOL_LINKS = [
   {
     title: "FPL Calculator",
     sub: "Income & SNAP check",
-    href: "/calculators?tool=fpl",
+    href: "/grants/calculators?tool=fpl",
     icon: CalculatorIcon,
   },
   {
     title: "2026 EITC Credit",
     sub: "Up to $8,231 IRS est.",
-    href: "/calculators?tool=eitc",
+    href: "/grants/calculators?tool=eitc",
     icon: SeniorClockIcon,
   },
   {
     title: "VA & ABLE Screener",
     sub: "GI Bill & <46 rules",
-    href: "/calculators?tool=disability",
+    href: "/grants/calculators?tool=disability",
     icon: MedalStarIcon,
   },
   {
     title: "Disaster & 211 Lookup",
     sub: "OpenFEMA & recalls",
-    href: "/calculators?tool=disaster",
+    href: "/grants/calculators?tool=disaster",
     icon: LifeBuoyIcon,
   },
 ];
@@ -70,7 +70,7 @@ export default function HeroSection() {
             {/* Clickable Pill CTAs */}
             <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5">
               <Link
-                href="/finder"
+                href="/grants/finder"
                 className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full bg-[#b3743c] px-5 py-2 text-xs font-semibold text-[#ffffff] transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#9c612e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e7ba8c] sm:min-h-[42px] sm:px-6 sm:text-sm"
               >
                 <span>Run Aid Matcher</span>
@@ -78,7 +78,7 @@ export default function HeroSection() {
               </Link>
 
               <Link
-                href="/calculators"
+                href="/grants/calculators"
                 className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full border border-[#6e4b31] bg-[#2f2016] px-5 py-2 text-xs font-semibold text-[#fbf7f2] transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#3c291d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e7ba8c] sm:min-h-[42px] sm:px-6 sm:text-sm"
               >
                 <CalculatorIcon size={14} />

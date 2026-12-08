@@ -193,7 +193,7 @@ export default function BillingPortalPanel({
 
           <div className="mt-6 space-y-2.5 border-t border-[#f0e7da] pt-4">
             <Link
-              href="/pricing"
+              href="/grants/pricing"
               className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full bg-[#b3743c] px-4 py-2 text-xs font-semibold text-[#ffffff] hover:bg-[#9c612e]"
             >
               <span>{isPaid ? "Change / Upgrade Plan" : "Upgrade Plan"}</span>

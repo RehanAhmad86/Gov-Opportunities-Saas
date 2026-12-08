@@ -443,7 +443,7 @@ export default function AccountOverviewPanel({
           <div className="mt-4 flex flex-col gap-2">
             {!isPaid ? (
               <Link
-                href="/pricing?welcome=1"
+                href="/grants/pricing?welcome=1"
                 className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#241811] px-4 py-2 text-xs font-semibold text-[#fbf7f2] transition-colors hover:bg-[#3c291d]"
               >
                 <span>Upgrade Membership</span>

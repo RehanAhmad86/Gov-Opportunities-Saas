@@ -15,7 +15,7 @@ export const CATEGORY_REGISTRY: RegisteredCategory[] = HOME_CATEGORIES.map(
   (cat) => ({
     ...cat,
     isLive: LIVE_CATEGORY_CODES.has(cat.code),
-    href: `/categories/${cat.slug}`,
+    href: `/grants/categories/${cat.slug}`,
     moduleId: `cat-${cat.code}`,
   })
 );

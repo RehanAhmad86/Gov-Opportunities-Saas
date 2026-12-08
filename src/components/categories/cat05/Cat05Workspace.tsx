@@ -163,7 +163,7 @@ export default function Cat05Workspace({
           </span>
         </div>
         <Link
-          href="/categories/financial-assistance?q=LIHEAP"
+          href="/grants/categories/financial-assistance?q=LIHEAP"
           className="shrink-0 rounded-full border border-amber-800 bg-[#ffffff] px-3 py-1 text-xs font-semibold text-amber-950 hover:bg-amber-900 hover:text-[#ffffff]"
         >
           Shutoff Crisis Aid (01.5)
@@ -211,7 +211,7 @@ export default function Cat05Workspace({
         isLocked ? (
         <GatedCategoryPreviewBrowser
           endpoint="/api/cat-05/opportunities"
-          currentPath="/categories/energy-and-utility-assistance"
+          currentPath="/grants/categories/energy-and-utility-assistance"
           resourceLabel="programs & official portals"
           initialItems={initialOpportunities.items}
           initialPagination={initialOpportunities.pagination}
@@ -232,7 +232,7 @@ export default function Cat05Workspace({
         isLocked ? (
         <GatedCategoryProvidersPreview
           endpoint="/api/cat-05/providers"
-          currentPath="/categories/energy-and-utility-assistance"
+          currentPath="/grants/categories/energy-and-utility-assistance"
           resourceLabel="local offices & agencies"
           initialItems={initialProviders.items}
           initialPagination={initialProviders.pagination}

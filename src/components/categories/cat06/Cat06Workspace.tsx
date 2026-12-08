@@ -162,7 +162,7 @@ export default function Cat06Workspace({
           </span>
         </div>
         <Link
-          href="/categories/energy-and-utility-assistance"
+          href="/grants/categories/energy-and-utility-assistance"
           className="shrink-0 rounded-full border border-amber-800 bg-[#ffffff] px-3 py-1 text-xs font-semibold text-amber-950 hover:bg-amber-900 hover:text-[#ffffff]"
         >
           Panel Upgrades (05)
@@ -210,7 +210,7 @@ export default function Cat06Workspace({
         isLocked ? (
         <GatedCategoryPreviewBrowser
           endpoint="/api/cat-06/opportunities"
-          currentPath="/categories/ev-and-transportation-incentives"
+          currentPath="/grants/categories/ev-and-transportation-incentives"
           resourceLabel="programs & official portals"
           initialItems={initialOpportunities.items}
           initialPagination={initialOpportunities.pagination}
@@ -231,7 +231,7 @@ export default function Cat06Workspace({
         isLocked ? (
         <GatedCategoryProvidersPreview
           endpoint="/api/cat-06/providers"
-          currentPath="/categories/ev-and-transportation-incentives"
+          currentPath="/grants/categories/ev-and-transportation-incentives"
           resourceLabel="local offices & agencies"
           initialItems={initialProviders.items}
           initialPagination={initialProviders.pagination}

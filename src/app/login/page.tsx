@@ -26,7 +26,7 @@ async function LoginBody({
   const returnTo = returnToRaw ? sanitizeNextPath(returnToRaw, "") : "";
   const session = await getCurrentUser();
   if (session) {
-    if (isAuthUserPaid(session.user) && nextPath.startsWith("/pricing")) {
+    if (isAuthUserPaid(session.user) && (nextPath.startsWith("/grants/pricing") || nextPath.startsWith("/pricing"))) {
       redirect(returnTo || "/dashboard");
     }
     redirect(appendReturnToQuery(nextPath, returnTo));

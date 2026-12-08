@@ -470,7 +470,7 @@ export default function PreferencesWorkspace({
               </h2>
               {maxCats < 17 ? (
                 <Link
-                  href="/pricing"
+                  href="/grants/pricing"
                   className="text-xs font-semibold text-[#8a572a] hover:underline"
                 >
                   Unlock all categories →
@@ -667,7 +667,7 @@ export default function PreferencesWorkspace({
                 {preview.sampleOpportunities.slice(0, 4).map((o) => (
                   <li key={o.id} className="rounded-lg bg-[#2f2016] p-2.5">
                     <Link
-                      href={`/opportunities/${o.slug}`}
+                      href={`/grants/${o.slug}`}
                       className="font-semibold text-[#fbf7f2] hover:text-[#e7ba8c] hover:underline"
                     >
                       {o.title}
@@ -684,7 +684,7 @@ export default function PreferencesWorkspace({
             ) : null}
 
             <Link
-              href={`/finder?${new URLSearchParams({
+              href={`/grants/finder?${new URLSearchParams({
                 ...(pref.primaryState ? { state: pref.primaryState } : {}),
                 ...(pref.grantsOnly ? { grantsOnly: "true" } : {}),
                 ...(pref.govOnly ? { govOnly: "true" } : {}),
@@ -711,7 +711,7 @@ export default function PreferencesWorkspace({
               <div className="mt-4 rounded-xl bg-[#faf6f0] p-3 text-xs text-[#594436]">
                 Available on <strong>Professional</strong> &amp;{" "}
                 <strong>Premium</strong> plans.{" "}
-                <Link href="/pricing" className="font-semibold text-[#8a572a] underline">
+                <Link href="/grants/pricing" className="font-semibold text-[#8a572a] underline">
                   Compare plans →
                 </Link>
               </div>
@@ -774,7 +774,7 @@ export default function PreferencesWorkspace({
             {pref.savedFinderPresets.length === 0 ? (
               <p className="mt-2.5 text-xs text-[#594436]">
                 No saved presets yet. Click &ldquo;Save Search Preset&rdquo; inside{" "}
-                <Link href="/finder" className="font-semibold text-[#8a572a] underline">
+                <Link href="/grants/finder" className="font-semibold text-[#8a572a] underline">
                   Aid Matcher
                 </Link>{" "}
                 to bookmark filter sets.
@@ -797,7 +797,7 @@ export default function PreferencesWorkspace({
                       className="flex items-center justify-between gap-2 rounded-xl border border-[#e4d8c8] bg-[#faf6f0] px-3 py-2 text-xs"
                     >
                       <Link
-                        href={`/finder?${qs.toString()}`}
+                        href={`/grants/finder?${qs.toString()}`}
                         className="truncate font-semibold text-[#1f140e] hover:text-[#8a572a] hover:underline"
                       >
                         {pr.name}

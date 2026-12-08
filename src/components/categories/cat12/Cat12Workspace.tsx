@@ -245,13 +245,13 @@ export default function Cat12Workspace({
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
           <Link
-            href="/categories/free-training-and-skill-dev"
+            href="/grants/categories/free-training-and-skill-dev"
             className="rounded-full border border-[#5c371d] bg-[#ffffff] px-3 py-1 text-xs font-semibold text-[#5c371d] hover:bg-[#5c371d] hover:text-[#ffffff]"
           >
             WIOA Training &amp; TAA (08)
           </Link>
           <Link
-            href="/categories/business-grants-and-funding?q=WOTC"
+            href="/grants/categories/business-grants-and-funding?q=WOTC"
             className="rounded-full border border-[#5c371d] bg-[#ffffff] px-3 py-1 text-xs font-semibold text-[#5c371d] hover:bg-[#5c371d] hover:text-[#ffffff]"
           >
             Employer WOTC (10)
@@ -301,7 +301,7 @@ export default function Cat12Workspace({
         isLocked ? (
         <GatedCategoryPreviewBrowser
           endpoint="/api/cat-12/opportunities"
-          currentPath="/categories/employment-and-unemployment"
+          currentPath="/grants/categories/employment-and-unemployment"
           resourceLabel="programs & official portals"
           initialItems={initialOpportunities.items}
           initialPagination={initialOpportunities.pagination}
@@ -322,7 +322,7 @@ export default function Cat12Workspace({
         isLocked ? (
         <GatedCategoryProvidersPreview
           endpoint="/api/cat-12/providers"
-          currentPath="/categories/employment-and-unemployment"
+          currentPath="/grants/categories/employment-and-unemployment"
           resourceLabel="local offices & agencies"
           initialItems={initialProviders.items}
           initialPagination={initialProviders.pagination}

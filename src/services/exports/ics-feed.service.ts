@@ -164,7 +164,7 @@ export async function generateUserCalendarIcsFeed(
     const officialUrl =
       item.officialApplicationUrl ||
       item.officialSourceUrl ||
-      `${cleanBase}/opportunities/${item.slug}`;
+      `${cleanBase}/grants/${item.slug}`;
 
     events.push(
       [

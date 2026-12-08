@@ -189,7 +189,7 @@ export default function Cat01Workspace({
         isLocked ? (
         <GatedCategoryPreviewBrowser
           endpoint="/api/cat-01/opportunities"
-          currentPath="/categories/financial-assistance"
+          currentPath="/grants/categories/financial-assistance"
           resourceLabel="programs & official portals"
           initialItems={initialOpportunities.items}
           initialPagination={initialOpportunities.pagination}
@@ -214,7 +214,7 @@ export default function Cat01Workspace({
         isLocked ? (
         <GatedCategoryProvidersPreview
           endpoint="/api/cat-01/providers"
-          currentPath="/categories/financial-assistance"
+          currentPath="/grants/categories/financial-assistance"
           resourceLabel="local offices & agencies"
           initialItems={initialProviders.items}
           initialPagination={initialProviders.pagination}

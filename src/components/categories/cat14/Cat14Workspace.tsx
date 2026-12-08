@@ -154,19 +154,19 @@ export default function Cat14Workspace({
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
           <Link
-            href="/categories/energy-and-utility-assistance"
+            href="/grants/categories/energy-and-utility-assistance"
             className="rounded-full border border-amber-800 bg-[#ffffff] px-3 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-800 hover:text-[#ffffff]"
           >
             Home Energy &amp; WAP (05)
           </Link>
           <Link
-            href="/categories/ev-and-transportation-incentives"
+            href="/grants/categories/ev-and-transportation-incentives"
             className="rounded-full border border-amber-800 bg-[#ffffff] px-3 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-800 hover:text-[#ffffff]"
           >
             EV &amp; Clean School Bus (06)
           </Link>
           <Link
-            href="/categories/agriculture-and-rural-dev"
+            href="/grants/categories/agriculture-and-rural-dev"
             className="rounded-full border border-amber-800 bg-[#ffffff] px-3 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-800 hover:text-[#ffffff]"
           >
             Farm Conservation EQIP (13)
@@ -215,7 +215,7 @@ export default function Cat14Workspace({
         isLocked ? (
         <GatedCategoryPreviewBrowser
           endpoint="/api/cat-14/opportunities"
-          currentPath="/categories/environment-and-sustainability"
+          currentPath="/grants/categories/environment-and-sustainability"
           resourceLabel="programs & official portals"
           initialItems={initialOpportunities.items}
           initialPagination={initialOpportunities.pagination}
@@ -236,7 +236,7 @@ export default function Cat14Workspace({
         isLocked ? (
         <GatedCategoryProvidersPreview
           endpoint="/api/cat-14/providers"
-          currentPath="/categories/environment-and-sustainability"
+          currentPath="/grants/categories/environment-and-sustainability"
           resourceLabel="local offices & agencies"
           initialItems={initialProviders.items}
           initialPagination={initialProviders.pagination}
