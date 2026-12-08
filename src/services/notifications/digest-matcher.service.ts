@@ -11,6 +11,7 @@ import {
   type DigestFrequency,
 } from "@/models/UserPreference";
 import {
+  buildBrandedEmailHtml,
   resolveEmailProviderName,
   sendTransactionalEmail,
 } from "@/services/notifications/email-provider";
@@ -355,24 +356,30 @@ export async function runScheduledAlertDigestBatch(params?: {
         `One-click unsubscribe: ${unsubUrl}`,
       ].join("\n");
 
-      const htmlBody = `<p>Hi ${userDoc.fullName || "there"},</p>
-<p>Here is your GrabGrant digest (<strong>${preview.matchingOpportunitiesCount}</strong> matching programs, <strong>${preview.upcomingDeadlinesCount}</strong> closing soon):</p>
-<ul>${preview.sampleOpportunities
-        .map(
-          (o) =>
-            `<li><a href="${o.officialUrl}">${o.title}</a> (${o.isLoanNotGrant ? "Repayable Loan" : "Aid/Grant"})</li>`
-        )
-        .join("")}</ul>
+      const htmlBody = buildBrandedEmailHtml({
+        eyebrow: "Scheduled Program & Deadline Digest",
+        heading: `${preview.matchingOpportunitiesCount} Matching Aid Programs`,
+        bodyHtml: `<p style="margin:0 0 14px;">Hi ${userDoc.fullName || "there"},</p>
+<p style="margin:0 0 14px;">Here is your GrabGrant digest (<strong>${preview.matchingOpportunitiesCount}</strong> matching programs, <strong>${preview.upcomingDeadlinesCount}</strong> closing soon):</p>
+<ul style="margin:0 0 18px;padding-left:20px;">${preview.sampleOpportunities
+          .map(
+            (o) =>
+              `<li style="margin:6px 0;"><a href="${o.officialUrl}" style="color:#5c371d;font-weight:600;">${o.title}</a> (${o.isLoanNotGrant ? "Repayable Loan" : "Aid/Grant"})</li>`
+          )
+          .join("")}</ul>
 ${
   preview.samplePolicyAlerts.length > 0
-    ? `<p><strong>Recent Policy Alerts:</strong></p><ul>${preview.samplePolicyAlerts
+    ? `<p style="margin:0 0 8px;"><strong>Recent Policy Alerts:</strong></p><ul style="margin:0 0 18px;padding-left:20px;">${preview.samplePolicyAlerts
         .map(
-          (a) => `<li><a href="${a.htmlUrl}">${a.title}</a> (${a.agencySlug})</li>`
+          (a) =>
+            `<li style="margin:6px 0;"><a href="${a.htmlUrl}" style="color:#5c371d;">${a.title}</a> (${a.agencySlug})</li>`
         )
         .join("")}</ul>`
     : ""
 }
-<p style="font-size:12px;color:#555;">Official links only — GrabGrant never charges filing fees. <a href="${baseUrl}/dashboard/preferences">Manage preferences</a> · <a href="${unsubUrl}">Unsubscribe</a></p>`;
+<p style="margin:0;"><a href="${baseUrl}/dashboard/preferences" style="display:inline-block;background-color:#5c371d;color:#ffffff;text-decoration:none;font-weight:600;font-size:13px;padding:10px 20px;border-radius:9999px;">Manage Alert Preferences</a></p>`,
+        footerHtml: `Official portals prioritized — GrabGrant never charges filing fees. <a href="${baseUrl}/dashboard/preferences" style="color:#5c371d;">Manage preferences</a> &middot; <a href="${unsubUrl}" style="color:#5c371d;">Unsubscribe</a>`,
+      });
 
       const res = await sendTransactionalEmail({
         to: userDoc.email,

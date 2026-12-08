@@ -38,7 +38,12 @@ export function buildHomeJsonLd(): Record<string, unknown> {
         "@id": ORG_ID,
         name: "GrabGrant",
         url: SITE_ORIGIN,
-        logo: `${SITE_ORIGIN}/icon`,
+        logo: {
+          "@type": "ImageObject",
+          url: `${SITE_ORIGIN}/brand/grabgrant-logo-512.png`,
+          width: 512,
+          height: 512,
+        },
         email: "support@grabgrant.com",
         areaServed: "US",
         contactPoint: {

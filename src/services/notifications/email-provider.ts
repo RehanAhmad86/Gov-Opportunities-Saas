@@ -1,4 +1,5 @@
 import nodemailer, { type Transporter } from "nodemailer";
+import { SITE_ORIGIN } from "@/lib/seo/indexability";
 
 export interface TransactionalEmailPayload {
   to: string;
@@ -50,6 +51,62 @@ export function getSupportInboxEmail(): string {
     process.env.SMTP_USER?.trim() ||
     "support@grabgrant.com"
   );
+}
+
+function escapeBannerText(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/**
+ * Wraps email body HTML in GrabGrant's branded responsive email shell with
+ * hosted HTTPS Retina PNG logo lockup (compatible with Gmail, Outlook & Apple Mail).
+ */
+export function buildBrandedEmailHtml(options: {
+  eyebrow: string;
+  heading: string;
+  bodyHtml: string;
+  footerHtml?: string;
+}): string {
+  const configuredPublicOrigin = process.env.NEXT_PUBLIC_APP_URL?.trim() || "";
+  const assetOrigin = /^https:\/\//i.test(configuredPublicOrigin)
+    ? configuredPublicOrigin.replace(/\/$/, "")
+    : SITE_ORIGIN;
+  const logoSrc = `${assetOrigin}/brand/grabgrant-email-lockup-light-on-dark.png`;
+  const supportEmail = getSupportInboxEmail();
+  const safeEyebrow = escapeBannerText(options.eyebrow);
+  const safeHeading = escapeBannerText(options.heading);
+  const footerBlock =
+    options.footerHtml ||
+    `Direct official portals prioritized — GrabGrant never charges filing fees. Questions? <a href="mailto:${escapeBannerText(supportEmail)}" style="color:#5c371d;">${escapeBannerText(supportEmail)}</a>`;
+
+  return `<div style="margin:0;padding:24px 12px;background-color:#faf6f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#1f140e;">
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:580px;margin:0 auto;background:#ffffff;border:1px solid #e4d8c8;border-radius:16px;overflow:hidden;border-collapse:separate;">
+    <tr>
+      <td style="background:#231710;padding:20px 24px;color:#fbf7f2;">
+        <a href="${assetOrigin}" style="display:inline-block;text-decoration:none;margin-bottom:14px;">
+          <img src="${logoSrc}" alt="GrabGrant" width="153" height="40" style="display:block;border:0;outline:none;text-decoration:none;height:auto;" />
+        </a>
+        <p style="margin:0;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#e7ba8c;font-weight:600;">${safeEyebrow}</p>
+        <h1 style="margin:6px 0 0;font-size:20px;line-height:1.3;font-weight:600;color:#fbf7f2;">${safeHeading}</h1>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:24px;font-size:14px;line-height:1.6;color:#3f2d22;">
+        ${options.bodyHtml}
+      </td>
+    </tr>
+    <tr>
+      <td style="background:#faf6f0;border-top:1px solid #efe5d7;padding:14px 24px;font-size:12px;line-height:1.5;color:#594436;">
+        ${footerBlock}
+      </td>
+    </tr>
+  </table>
+</div>`;
 }
 
 function getOrCreateSmtpTransporter(): Transporter {

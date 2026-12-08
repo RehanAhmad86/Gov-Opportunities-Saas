@@ -94,12 +94,40 @@ html {
   }
 }
 
+@keyframes drawerSlideIn {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes popoverIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .anim-modal-backdrop {
   animation: modalBackdropIn 0.2s ease-out both;
 }
 
 .anim-modal-panel {
   animation: modalPanelIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-drawer-in {
+  animation: drawerSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-popover-in {
+  animation: popoverIn 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-hero-float {
@@ -156,6 +184,8 @@ html {
   .anim-fade-up,
   .anim-modal-backdrop,
   .anim-modal-panel,
+  .anim-drawer-in,
+  .anim-popover-in,
   .marquee-track-left,
   .marquee-track-right {
     animation: none;

@@ -29,7 +29,10 @@ import { SecurityAuditLogModel } from "@/models/SecurityAuditLog";
 import { UserModel } from "@/models/User";
 import { UserSessionModel } from "@/models/UserSession";
 import { VerificationTokenModel } from "@/models/VerificationToken";
-import { sendTransactionalEmail } from "@/services/notifications/email-provider";
+import {
+  buildBrandedEmailHtml,
+  sendTransactionalEmail,
+} from "@/services/notifications/email-provider";
 import type { AuthUserDTO } from "@/types/auth";
 
 export interface AuthRequestContext {
@@ -102,11 +105,21 @@ async function issueEmailVerification(params: {
 
   const greetingName = params.fullName.trim() || "there";
   const verifyUrl = `${getAppBaseUrl(params.ctx.originUrl)}/verify-email?token=${encodeURIComponent(rawToken)}`;
+  const safeGreeting = escapeEmailHtml(greetingName);
+  const safeVerifyUrl = escapeEmailHtml(verifyUrl);
   await sendTransactionalEmail({
     to: params.email,
     subject: "Verify your GrabGrant email address",
     text: `Hi ${greetingName},\n\nVerify your email for GrabGrant grant alerts and account security:\n${verifyUrl}\n\nThis link expires in 24 hours.`,
-    html: `<p>Hi ${greetingName},</p><p>Verify your email for GrabGrant grant alerts and account recovery:</p><p><a href="${verifyUrl}">Verify Email Address</a></p><p>This link expires in 24 hours.</p>`,
+    html: buildBrandedEmailHtml({
+      eyebrow: "GrabGrant Account Verification",
+      heading: "Verify Your Email Address",
+      bodyHtml: `<p style="margin:0 0 14px;">Hi ${safeGreeting},</p>
+      <p style="margin:0 0 18px;">Verify your email address to activate GrabGrant grant alerts and account recovery. This link expires in <strong>24 hours</strong>.</p>
+      <p style="margin:0 0 22px;"><a href="${safeVerifyUrl}" style="display:inline-block;background-color:#5c371d;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:12px 24px;border-radius:9999px;">Verify Email Address</a></p>
+      <p style="margin:0 0 6px;font-size:12px;color:#594436;">Or paste this link into your browser:</p>
+      <p style="margin:0;font-size:12px;word-break:break-all;color:#5c371d;">${safeVerifyUrl}</p>`,
+    }),
   });
 
   await SecurityAuditLogModel.create({
@@ -435,27 +448,19 @@ export async function requestPasswordReset(
       "",
       "— GrabGrant Support (support@grabgrant.com)",
     ].join("\n"),
-    html: `<div style="margin:0;padding:24px;background-color:#faf6f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#1f140e;">
-  <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e4d8c8;border-radius:16px;overflow:hidden;">
-    <div style="background:#231710;padding:20px 24px;color:#fbf7f2;">
-      <p style="margin:0;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#e7ba8c;font-weight:600;">GrabGrant Account Security</p>
-      <h1 style="margin:6px 0 0;font-size:20px;line-height:1.3;font-weight:600;">Reset Your Password</h1>
-    </div>
-    <div style="padding:24px;font-size:14px;line-height:1.6;color:#3f2d22;">
-      <p style="margin:0 0 14px;">Hi ${safeGreeting},</p>
+    html: buildBrandedEmailHtml({
+      eyebrow: "GrabGrant Account Security",
+      heading: "Reset Your Password",
+      bodyHtml: `<p style="margin:0 0 14px;">Hi ${safeGreeting},</p>
       <p style="margin:0 0 18px;">We received a request to reset the password for your GrabGrant account. Click the button below to choose a new password. This one-time link expires in <strong>15 minutes</strong>.</p>
       <p style="margin:0 0 22px;">
         <a href="${safeResetUrl}" style="display:inline-block;background-color:#5c371d;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:12px 24px;border-radius:9999px;">Reset Password</a>
       </p>
       <p style="margin:0 0 8px;font-size:12px;color:#594436;">If the button above doesn&apos;t work, copy and paste this link into your browser:</p>
-      <p style="margin:0 0 18px;font-size:12px;word-break:break-all;color:#5c371d;">${safeResetUrl}</p>
-      <div style="border-top:1px solid #efe5d7;padding-top:14px;font-size:12px;color:#594436;">
-        <p style="margin:0 0 6px;">For your protection, updating your password immediately signs out all other active sessions.</p>
-        <p style="margin:0;">Didn&apos;t request this? You can safely ignore this email or reach us at <a href="mailto:support@grabgrant.com" style="color:#5c371d;">support@grabgrant.com</a>.</p>
-      </div>
-    </div>
-  </div>
-</div>`,
+      <p style="margin:0;font-size:12px;word-break:break-all;color:#5c371d;">${safeResetUrl}</p>`,
+      footerHtml: `<p style="margin:0 0 4px;">For your protection, updating your password immediately signs out all other active sessions.</p>
+      <p style="margin:0;">Didn&apos;t request this? Safely ignore this email or reach us at <a href="mailto:support@grabgrant.com" style="color:#5c371d;">support@grabgrant.com</a>.</p>`,
+    }),
   });
 
   await SecurityAuditLogModel.create({

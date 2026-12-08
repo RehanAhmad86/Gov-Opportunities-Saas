@@ -26,7 +26,10 @@ import {
 } from "@/models/PipelineItem";
 import { SecurityAuditLogModel } from "@/models/SecurityAuditLog";
 import { UserModel } from "@/models/User";
-import { sendTransactionalEmail } from "@/services/notifications/email-provider";
+import {
+  buildBrandedEmailHtml,
+  sendTransactionalEmail,
+} from "@/services/notifications/email-provider";
 import { serializePipelineItem } from "@/services/workspace/pipeline.service";
 import type { AuthUserDTO } from "@/types/auth";
 import type {
@@ -519,19 +522,21 @@ export async function adminFulfillMissingGrantRequest(params: {
         text: `Hi ${owner.fullName || "there"},\n\nYour custom aid research request (${reqDoc.title}) status is now: ${finalStatus}.\n\n${
           params.input.staffResponseNote ? `Researcher Note: ${params.input.staffResponseNote}\n\n` : ""
         }${optionLines ? `Matched Programs:\n${optionLines}\n\n` : ""}View & import directly into your pipeline: ${appUrl}/dashboard/requests\n\nOfficial links only - GrabGrant never charges filing fees.`,
-        html: `<p>Hi ${escapeHtml(owner.fullName || "there")},</p><p>Your custom aid research request (<strong>${escapeHtml(
-          reqDoc.title
-        )}</strong>) status is now <strong>${escapeHtml(
-          finalStatus
-        )}</strong>.</p>${
-          params.input.staffResponseNote
-            ? `<p><strong>Researcher Note:</strong> ${escapeHtml(
-                params.input.staffResponseNote
-              )}</p>`
-            : ""
-        }${
-          optionHtml ? `<ul>${optionHtml}</ul>` : ""
-        }<p><a href="${escapeHtml(appUrl)}/dashboard/requests">Open Dashboard Requests &amp; Import to Pipeline</a></p><p style="font-size:12px;color:#594436">Official links only — GrabGrant never charges filing fees.</p>`,
+        html: buildBrandedEmailHtml({
+          eyebrow: "Grant Research Update",
+          heading: reqDoc.title,
+          bodyHtml: `<p style="margin:0 0 14px;">Hi ${escapeHtml(owner.fullName || "there")},</p>
+            <p style="margin:0 0 14px;">Your custom aid research request (<strong>${escapeHtml(reqDoc.title)}</strong>) status is now <strong>${escapeHtml(finalStatus)}</strong>.</p>
+            ${
+              params.input.staffResponseNote
+                ? `<p style="margin:0 0 14px;"><strong>Researcher Note:</strong> ${escapeHtml(
+                    params.input.staffResponseNote
+                  )}</p>`
+                : ""
+            }
+            ${optionHtml ? `<ul style="margin:0 0 18px;padding-left:20px;">${optionHtml}</ul>` : ""}
+            <p style="margin:0;"><a href="${escapeHtml(appUrl)}/dashboard/requests" style="display:inline-block;background-color:#5c371d;color:#ffffff;text-decoration:none;font-weight:600;font-size:13px;padding:10px 20px;border-radius:9999px;">Open Dashboard Requests</a></p>`,
+        }),
       }).catch((err) => console.error("[concierge] email notify failed:", err));
     }
   }
