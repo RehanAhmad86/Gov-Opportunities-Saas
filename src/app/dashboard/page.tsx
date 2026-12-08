@@ -12,9 +12,9 @@ import { listPipelineItems } from "@/services/workspace/pipeline.service";
 import { listRenewalTrackers } from "@/services/workspace/renewals.service";
 
 export const metadata: Metadata = {
-  title: "Member Workspace Overview — FindGovAid",
+  title: "Member Workspace Overview — GrabGrant",
   description:
-    "Your personalized FindGovAid hub: saved grants pipeline, eligibility history, stacking advisories, document readiness, and alert preferences.",
+    "Your personalized GrabGrant hub: saved grants pipeline, eligibility history, stacking advisories, document readiness, and alert preferences.",
 };
 
 async function DashboardOverviewBody() {

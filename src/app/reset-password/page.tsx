@@ -5,8 +5,8 @@ import AuthShell from "@/components/auth/AuthShell";
 import ResetPasswordForm from "@/components/auth/ResetPasswordForm";
 
 export const metadata: Metadata = {
-  title: "Reset Password — FindGovAid",
-  description: "Choose a new password for your FindGovAid account.",
+  title: "Reset Password — GrabGrant",
+  description: "Choose a new password for your GrabGrant account.",
 };
 
 async function ResetBody({

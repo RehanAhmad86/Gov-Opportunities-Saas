@@ -10,9 +10,9 @@ import { ChevronLeftIcon, ShieldCheckIcon } from "@/components/ui/Icons";
 import { getCurrentUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
-  title: "Account & Security — FindGovAid",
+  title: "Account & Profile — GrabGrant",
   description:
-    "Manage your FindGovAid profile, verification status, plan tier, and active security sessions.",
+    "Manage your GrabGrant profile, home state, verification status, plan tier, and active security sessions.",
 };
 
 async function AccountLiveBody() {
@@ -29,31 +29,32 @@ export default function AccountPage() {
     <div className="flex min-h-screen flex-col bg-[#f3ede2]">
       <SiteHeader />
 
-      <section className="relative overflow-hidden bg-[#2b1d14] text-[#fbf7f2]">
-        <div className="mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-6 sm:pb-10 sm:pt-8 lg:px-8">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#decbb7] hover:text-[#fbf7f2]"
-          >
-            <ChevronLeftIcon size={14} />
-            <span>Back to FindGovAid Home</span>
-          </Link>
-          <div className="mt-4">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#563d2b] bg-[#241811] px-3 py-1 text-xs font-medium text-[#e7ba8c]">
-              <ShieldCheckIcon size={13} />
-              <span>Authenticated Account</span>
-            </div>
-            <h1 className="mt-2.5 text-3xl font-semibold tracking-tight text-[#fbf7f2]">
-              Account &amp; Security Overview
+      <section className="border-b border-[#4c3525] bg-[#2b1d14] text-[#fbf7f2]">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#563d2b] bg-[#241811] px-2.5 py-0.5 text-[11px] font-medium text-[#e7ba8c]">
+              <ShieldCheckIcon size={12} />
+              <span>Account</span>
+            </span>
+            <h1 className="text-lg font-semibold tracking-tight text-[#fbf7f2] sm:text-xl">
+              Profile &amp; Security Settings
             </h1>
           </div>
+
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#decbb7] transition-colors hover:text-[#fbf7f2]"
+          >
+            <ChevronLeftIcon size={13} />
+            <span>Back to Home</span>
+          </Link>
         </div>
       </section>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6">
         <Suspense
           fallback={
-            <div className="h-72 animate-pulse rounded-2xl bg-[#ffffff]" />
+            <div className="h-64 animate-pulse rounded-2xl bg-[#ffffff]" />
           }
         >
           <AccountLiveBody />

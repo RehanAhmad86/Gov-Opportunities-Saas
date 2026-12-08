@@ -27,11 +27,13 @@ const ChecklistPatchItemSchema = z
   })
   .strict();
 
+const MAX_AWARD_USD = 1_000_000_000_000; // $1 Trillion ceiling for multi-billion institutional grants
+
 export const CreatePipelineItemSchema = z
   .object({
     opportunityId: z.string().trim().optional(),
     title: z.string().trim().min(2).max(200).optional(),
-    department: z.string().trim().max(150).optional().default(""),
+    department: z.string().trim().max(160).optional().default(""),
     primaryCategory: z
       .string()
       .trim()
@@ -40,8 +42,14 @@ export const CreatePipelineItemSchema = z
       .default("01"),
     officialUrl: SafeUrlSchema.optional(),
     isLoanNotGrant: z.boolean().optional().default(false),
-    estimatedAwardUsd: z.number().min(0).max(50000000).nullable().optional(),
+    estimatedAwardUsd: z
+      .number()
+      .min(0)
+      .max(MAX_AWARD_USD)
+      .nullable()
+      .optional(),
     customDeadlineAt: z.string().trim().nullable().optional(),
+    remindMeAt: z.string().trim().nullable().optional(),
     priority: z.enum(PIPELINE_PRIORITIES).optional().default("medium"),
     notes: z.string().trim().max(2000).optional().default(""),
   })
@@ -59,11 +67,34 @@ export const CreatePipelineItemSchema = z
 
 export const UpdatePipelineItemSchema = z
   .object({
+    title: z.string().trim().min(2).max(200).optional(),
+    department: z.string().trim().max(160).optional(),
+    primaryCategory: z
+      .string()
+      .trim()
+      .refine((c) => LIVE_CATEGORY_CODES.has(c), "Invalid category code.")
+      .optional(),
+    officialUrl: SafeUrlSchema.optional(),
+    isLoanNotGrant: z.boolean().optional(),
     stage: z.enum(PIPELINE_STAGES).optional(),
     priority: z.enum(PIPELINE_PRIORITIES).optional(),
-    estimatedAwardUsd: z.number().min(0).max(50000000).nullable().optional(),
-    actualAwardUsd: z.number().min(0).max(50000000).nullable().optional(),
+    estimatedAwardUsd: z
+      .number()
+      .min(0)
+      .max(MAX_AWARD_USD)
+      .nullable()
+      .optional(),
+    actualAwardUsd: z
+      .number()
+      .min(0)
+      .max(MAX_AWARD_USD)
+      .nullable()
+      .optional(),
     customDeadlineAt: z.string().trim().nullable().optional(),
+    remindMeAt: z.string().trim().nullable().optional(),
+    submittedAt: z.string().trim().nullable().optional(),
+    decisionAt: z.string().trim().nullable().optional(),
+    awardedAt: z.string().trim().nullable().optional(),
     denialReasonCode: z.enum(DENIAL_REASON_CODES).optional(),
     appealDeadlineAt: z.string().trim().nullable().optional(),
     portalSubmissionRef: z.string().trim().max(80).optional(),

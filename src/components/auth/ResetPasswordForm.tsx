@@ -98,8 +98,7 @@ export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
           Choose a New Password
         </h2>
         <p className="mt-1 text-xs text-[#594436]">
-          Minimum 10 characters with uppercase, lowercase, and at least one
-          number.
+          Enter any new password for your account below.
         </p>
       </div>
 
@@ -123,7 +122,6 @@ export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
           id="reset-pwd"
           type="password"
           required
-          minLength={10}
           maxLength={128}
           value={newPassword}
           onChange={(e) => setNewPassword(e.target.value)}
@@ -143,7 +141,6 @@ export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
           id="reset-pwd-confirm"
           type="password"
           required
-          minLength={10}
           maxLength={128}
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}

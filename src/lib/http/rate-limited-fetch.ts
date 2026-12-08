@@ -8,7 +8,7 @@ export interface FetchOptions {
 }
 
 const DEFAULT_USER_AGENT =
-  "FindGovAid-Ingestion/1.0 (+https://findgovaid.com; public-data-sync)";
+  "GrabGrant-Ingestion/1.0 (+https://grabgrant.com; public-data-sync)";
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));

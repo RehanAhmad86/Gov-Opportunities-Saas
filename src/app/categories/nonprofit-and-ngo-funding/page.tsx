@@ -6,6 +6,11 @@ import Cat11Workspace from "@/components/categories/cat11/Cat11Workspace";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
 import { ChevronLeftIcon, LayersIcon, ShieldCheckIcon } from "@/components/ui/Icons";
+import { prepareGatedCategorySsrContext } from "@/lib/auth/category-gate";
+import {
+  redactCategoryListingData,
+  redactProviderListingData,
+} from "@/lib/auth/content-access";
 import { formatCompactUsd } from "@/lib/formatting/display";
 import {
   parseCat11OpportunitiesQuery,
@@ -19,7 +24,7 @@ import {
 } from "@/services/cat11/nonprofit-query.service";
 
 export const metadata: Metadata = {
-  title: "Nonprofit & NGO Funding, 501(c)(3) Grants & Foundations (Cat. 11) — FindGovAid",
+  title: "Nonprofit & NGO Funding, 501(c)(3) Grants & Foundations (Cat. 11) — GrabGrant",
   description:
     "Browse live federal & state nonprofit grants (FEMA NSGP, AmeriCorps, CDBG, NEA, NEH, IMLS, CA Grants Portal), separately labeled direct private foundations, and free ProPublica IRS Form 990 funder records.",
 };
@@ -65,13 +70,17 @@ async function Cat11LiveBody({
   await connection();
   const sp = await searchParams;
   const initialTab = parseCat11TabParam(sp.tab);
-  const initialFilters = parseCat11OpportunitiesQuery(sp);
+  const gateCtx = await prepareGatedCategorySsrContext({
+      searchParams: sp,
+      parseFilters: parseCat11OpportunitiesQuery,
+    });
+    const initialFilters = gateCtx.filters;
 
   const [stats, initialOpportunities, initialProviders, initialAlerts] =
     await Promise.all([
       getCat11OverviewStats(),
       queryCat11Opportunities(initialFilters),
-      queryCat11Providers({ page: 1, limit: 18 }),
+      queryCat11Providers({ page: 1, limit: gateCtx.providerLimit }),
       queryCat11AlertsAndFunding({ page: 1, limit: 12 }),
     ]);
 
@@ -122,9 +131,16 @@ async function Cat11LiveBody({
         <Cat11Workspace
           initialTab={initialTab}
           stats={stats}
-          initialOpportunities={{ ...initialOpportunities, filters: initialFilters }}
-          initialProviders={initialProviders}
+          initialOpportunities={{
+            ...redactCategoryListingData(initialOpportunities, gateCtx.user),
+            filters: initialFilters,
+          }}
+          initialProviders={redactProviderListingData(initialProviders, gateCtx.user)}
           initialAlerts={initialAlerts}
+          initialLockedPreview={!gateCtx.isPaid}
+          initialIsGuest={gateCtx.isGuest}
+          initialSearchTrial={gateCtx.searchTrial}
+          initialSearchBlocked={gateCtx.searchBlocked}
         />
       </div>
     </>
@@ -146,7 +162,7 @@ export default function NonprofitAndNgoFundingPage(
                 className="inline-flex items-center gap-1.5 rounded-full border border-[#5c3e2a] bg-[#2f2016] px-3 py-1 text-xs font-medium text-[#decbb7] transition-colors hover:bg-[#3c291d] hover:text-[#fbf7f2]"
               >
                 <ChevronLeftIcon size={14} />
-                <span>All 17 Categories</span>
+                <span>All Categories</span>
               </Link>
 
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-950/60 px-3 py-1 text-[11px] font-semibold text-emerald-200">

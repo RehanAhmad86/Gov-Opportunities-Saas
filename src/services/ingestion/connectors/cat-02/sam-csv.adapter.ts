@@ -96,7 +96,7 @@ export async function syncSamCsvCat02(
 
   const csvUrl = await resolveSamCsvUrl();
   const response = await fetch(csvUrl, {
-    headers: { "User-Agent": "FindGovAid-Ingestion/1.0" },
+    headers: { "User-Agent": "GrabGrant-Ingestion/1.0" },
   });
   if (!response.ok) {
     throw new Error(`HTTP ${response.status} fetching SAM CSV extract`);

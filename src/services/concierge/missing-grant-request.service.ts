@@ -406,7 +406,7 @@ export async function adminFulfillMissingGrantRequest(params: {
         title: rawOpt.title,
         summary:
           rawOpt.eligibilityHighlight ||
-          `Curated ${reqDoc.state} assistance option verified by FindGovAid team.`,
+          `Curated ${reqDoc.state} assistance option verified by GrabGrant team.`,
         department: rawOpt.administeringAgency,
         geography: {
           country: "US",
@@ -515,11 +515,11 @@ export async function adminFulfillMissingGrantRequest(params: {
 
       void sendTransactionalEmail({
         to: owner.email,
-        subject: `FindGovAid Update on Your Grant Research Request: ${reqDoc.title}`,
-        text: `Hi ${owner.fullName},\n\nYour custom aid research request (${reqDoc.title}) status is now: ${finalStatus}.\n\n${
+        subject: `GrabGrant Update on Your Grant Research Request: ${reqDoc.title}`,
+        text: `Hi ${owner.fullName || "there"},\n\nYour custom aid research request (${reqDoc.title}) status is now: ${finalStatus}.\n\n${
           params.input.staffResponseNote ? `Researcher Note: ${params.input.staffResponseNote}\n\n` : ""
-        }${optionLines ? `Matched Programs:\n${optionLines}\n\n` : ""}View & import directly into your pipeline: ${appUrl}/dashboard/requests\n\nOfficial links only - FindGovAid never charges filing fees.`,
-        html: `<p>Hi ${escapeHtml(owner.fullName)},</p><p>Your custom aid research request (<strong>${escapeHtml(
+        }${optionLines ? `Matched Programs:\n${optionLines}\n\n` : ""}View & import directly into your pipeline: ${appUrl}/dashboard/requests\n\nOfficial links only - GrabGrant never charges filing fees.`,
+        html: `<p>Hi ${escapeHtml(owner.fullName || "there")},</p><p>Your custom aid research request (<strong>${escapeHtml(
           reqDoc.title
         )}</strong>) status is now <strong>${escapeHtml(
           finalStatus
@@ -531,7 +531,7 @@ export async function adminFulfillMissingGrantRequest(params: {
             : ""
         }${
           optionHtml ? `<ul>${optionHtml}</ul>` : ""
-        }<p><a href="${escapeHtml(appUrl)}/dashboard/requests">Open Dashboard Requests &amp; Import to Pipeline</a></p><p style="font-size:12px;color:#594436">Official links only — FindGovAid never charges filing fees.</p>`,
+        }<p><a href="${escapeHtml(appUrl)}/dashboard/requests">Open Dashboard Requests &amp; Import to Pipeline</a></p><p style="font-size:12px;color:#594436">Official links only — GrabGrant never charges filing fees.</p>`,
       }).catch((err) => console.error("[concierge] email notify failed:", err));
     }
   }

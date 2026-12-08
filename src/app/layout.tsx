@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { AccessGateProvider } from "@/components/auth/AccessGateContext";
 import "./globals.css";
 
 const geistSans = localFont({
@@ -21,9 +22,9 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "FindGovAid — US Government Benefits, Grants & Community Programmes",
+  title: "GrabGrant — US Government Benefits, Grants & Community Programmes",
   description:
-    "Structured discovery across 17 public assistance, grant, housing, healthcare, energy, education, business, senior, and veteran categories across Federal, State, and County/City levels.",
+    "Structured discovery across public assistance, grant, housing, healthcare, energy, education, business, senior, and veteran categories across Federal, State, and County/City levels.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -33,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#faf6f0] text-[#1f140e]">
-        {children}
+        <AccessGateProvider>{children}</AccessGateProvider>
       </body>
     </html>
   );

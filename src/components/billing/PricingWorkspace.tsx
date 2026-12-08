@@ -4,10 +4,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
-  ALL_PLAN_ENTRIES,
+  ORDERED_PAID_PLANS,
   type BillingInterval,
 } from "@/config/billing/plan-entitlements";
-import { ArrowRightIcon, CheckCircleIcon, ShieldCheckIcon } from "@/components/ui/Icons";
+import {
+  ArrowRightIcon,
+  CheckCircleIcon,
+  ShieldCheckIcon,
+} from "@/components/ui/Icons";
+import { appendReturnToQuery } from "@/lib/auth/plan-status";
 import type { PlanTier } from "@/models/User";
 import type { AuthUserDTO } from "@/types/auth";
 
@@ -15,19 +20,32 @@ interface PricingWorkspaceProps {
   initialAuthenticated: boolean;
   initialUser: AuthUserDTO | null;
   initialSelectedPlan?: string;
+  initialWelcome?: boolean;
+  returnTo?: string;
   manualActivationAllowed: boolean;
 }
 
-function formatCap(val: number, unit: string): string {
-  if (val === -1) return `Unlimited ${unit}`;
-  if (val === 0) return `Not included`;
-  return `${val} ${unit}`;
-}
+const PRICING_FAQS = [
+  {
+    q: "Can I switch plans or cancel later?",
+    a: "Yes. Upgrade, downgrade, or cancel anytime from your Billing dashboard with no lock-in.",
+  },
+  {
+    q: "Do you charge fees when I apply?",
+    a: "Never. We organize public programs and link you straight to official portals at zero extra cost.",
+  },
+  {
+    q: "What if I can't find a specific grant?",
+    a: "Paid plans let you request missing grants—our team finds verified portals so you can import them straight into your pipeline.",
+  },
+];
 
 export default function PricingWorkspace({
   initialAuthenticated,
   initialUser,
   initialSelectedPlan = "",
+  initialWelcome = false,
+  returnTo,
   manualActivationAllowed,
 }: PricingWorkspaceProps) {
   const router = useRouter();
@@ -40,9 +58,11 @@ export default function PricingWorkspace({
   async function handleSelectPaidPlan(planTier: Exclude<PlanTier, "free">) {
     setError(null);
     if (!initialAuthenticated) {
-      router.push(
-        `/register?next=${encodeURIComponent(`/pricing?plan=${planTier}`)}`
+      const regTarget = appendReturnToQuery(
+        `/register?next=${encodeURIComponent(`/pricing?plan=${planTier}`)}`,
+        returnTo
       );
+      router.push(regTarget);
       return;
     }
 
@@ -69,7 +89,9 @@ export default function PricingWorkspace({
         return;
       }
       window.dispatchEvent(new Event("fga-auth-changed"));
-      router.push("/dashboard/billing?checkout=success");
+      router.push(
+        appendReturnToQuery("/dashboard/billing?checkout=success", returnTo)
+      );
       router.refresh();
     } catch {
       setError("Network error while updating your plan.");
@@ -78,15 +100,51 @@ export default function PricingWorkspace({
   }
 
   return (
-    <div className="space-y-10">
-      {/* Top Controls & Status */}
-      <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-5 sm:flex-row">
+    <div className="space-y-8">
+      {/* Welcome / Unlock Banner */}
+      {(initialWelcome || currentTier === "free") && (
+        <div className="rounded-2xl border border-[#e2ceb5] bg-gradient-to-br from-[#2b1d14] to-[#432c1d] p-5 text-[#fbf7f2] shadow-sm sm:p-6">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#724e35] bg-[#362418] px-3 py-0.5 text-[11px] font-semibold text-[#f3cfa4]">
+                <ShieldCheckIcon size={12} />
+                {initialWelcome
+                  ? "Welcome! Your Account Is Ready"
+                  : "Unlock Full Member Access"}
+              </span>
+              <h2 className="mt-2.5 text-lg font-semibold text-[#fbf7f2] sm:text-xl">
+                Go beyond the 5-program limit and unlock all grants, rules, calculators &amp; portals.
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-[#e6d6c3] sm:text-sm">
+                Pick a plan below to reveal all 50-state listings, local office contacts, pipeline tools, alerts, and clean PDFs right away.
+              </p>
+            </div>
+            <div className="grid shrink-0 grid-cols-3 gap-2.5 text-center">
+              <div className="rounded-xl border border-[#65452e] bg-[#241811]/70 px-3 py-2">
+                <p className="text-base font-bold text-[#f3cfa4] sm:text-lg">All</p>
+                <p className="text-[11px] text-[#decbb7]">Categories</p>
+              </div>
+              <div className="rounded-xl border border-[#65452e] bg-[#241811]/70 px-3 py-2">
+                <p className="text-base font-bold text-[#f3cfa4] sm:text-lg">50+</p>
+                <p className="text-[11px] text-[#decbb7]">States &amp; DC</p>
+              </div>
+              <div className="rounded-xl border border-[#65452e] bg-[#241811]/70 px-3 py-2">
+                <p className="text-base font-bold text-[#f3cfa4] sm:text-lg">$0</p>
+                <p className="text-[11px] text-[#decbb7]">Broker Fees</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Billing Interval Bar */}
+      <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-[#e4d8c8] bg-[#ffffff] px-5 py-3.5 sm:flex-row">
         <div className="inline-flex items-center gap-2 text-xs text-[#594436]">
           <ShieldCheckIcon size={15} className="shrink-0 text-[#8a572a]" />
           <span>
             {manualActivationAllowed
-              ? "Preview Billing Mode active — plans activate immediately on your account without a card."
-              : "Live payment gateway required to change paid tiers."}
+              ? "Preview Billing Mode active — plans activate right away without a card."
+              : "Cancel or switch plans anytime from your billing dashboard."}
           </span>
         </div>
 
@@ -129,9 +187,9 @@ export default function PricingWorkspace({
         </div>
       ) : null}
 
-      {/* Plan Cards */}
-      <div className="grid auto-rows-fr grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {ALL_PLAN_ENTRIES.map((plan) => {
+      {/* 3 Spacious Paid Membership Cards (No Free Card) */}
+      <div className="grid auto-rows-fr grid-cols-1 gap-5 lg:grid-cols-3">
+        {ORDERED_PAID_PLANS.map((plan) => {
           const price =
             interval === "annual" ? plan.annualPriceUsd : plan.monthlyPriceUsd;
           const isCurrent = initialAuthenticated && currentTier === plan.tier;
@@ -141,86 +199,67 @@ export default function PricingWorkspace({
           return (
             <div
               key={plan.tier}
-              className={`flex h-full flex-col justify-between rounded-2xl border p-5 ${
+              className={`flex h-full flex-col justify-between rounded-2xl border p-6 transition-shadow ${
                 isHighlighted
-                  ? "border-[#5c371d] bg-[#2b1d14] text-[#fbf7f2] shadow-md"
-                  : "border-[#e4d8c8] bg-[#ffffff] text-[#1f140e]"
+                  ? "border-[#5c371d] bg-[#2b1d14] text-[#fbf7f2] shadow-lg"
+                  : "border-[#e4d8c8] bg-[#ffffff] text-[#1f140e] shadow-xs"
               }`}
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-lg font-semibold">{plan.name}</h2>
+                  <h2 className="text-xl font-semibold">{plan.name}</h2>
                   {plan.recommended ? (
                     <span className="rounded-full bg-[#b3743c] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#ffffff]">
-                      Recommended
+                      Most Popular
                     </span>
                   ) : isCurrent ? (
                     <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-semibold uppercase text-[#ffffff]">
-                      Current
+                      Current Plan
                     </span>
                   ) : null}
                 </div>
 
                 <div className="mt-3 flex items-baseline gap-1">
-                  <span className="text-3xl font-bold">${price}</span>
+                  <span className="text-3xl font-bold tracking-tight">
+                    ${price}
+                  </span>
                   <span
                     className={`text-xs ${
                       isHighlighted ? "text-[#decbb7]" : "text-[#594436]"
                     }`}
                   >
-                    {price === 0
-                      ? "/ forever"
-                      : interval === "annual"
-                        ? "/ year"
-                        : "/ month"}
+                    {interval === "annual" ? "/ year" : "/ month"}
                   </span>
                 </div>
 
                 <p
-                  className={`mt-2 text-xs leading-relaxed ${
+                  className={`mt-1.5 text-xs ${
                     isHighlighted ? "text-[#decbb7]" : "text-[#594436]"
                   }`}
                 >
                   {plan.tagline}
                 </p>
 
-                <ul className="mt-4 space-y-2 border-t border-current/15 pt-4 text-xs">
+                <ul className="mt-5 space-y-2 border-t border-current/15 pt-5 text-[13px]">
                   {plan.highlights.map((feat) => (
-                    <li key={feat} className="flex items-start gap-2">
+                    <li key={feat} className="flex items-start gap-2.5">
                       <CheckCircleIcon
-                        size={14}
+                        size={15}
                         className={`mt-0.5 shrink-0 ${
-                          isHighlighted ? "text-[#e7ba8c]" : "text-[#764827]"
+                          isHighlighted ? "text-[#e7ba8c]" : "text-[#8a572a]"
                         }`}
                       />
-                      <span>{feat}</span>
+                      <span className="leading-snug">{feat}</span>
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div className="mt-6 pt-3">
-                {plan.tier === "free" ? (
-                  initialAuthenticated ? (
-                    <Link
-                      href="/dashboard/billing"
-                      className="inline-flex min-h-[40px] w-full items-center justify-center rounded-full border border-[#cbb8a0] px-4 py-2 text-xs font-semibold text-[#3f2d22] hover:bg-[#faf6f0]"
-                    >
-                      {isCurrent ? "Current Baseline Plan" : "Manage in Billing"}
-                    </Link>
-                  ) : (
-                    <Link
-                      href="/register"
-                      className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full border border-[#cbb8a0] px-4 py-2 text-xs font-semibold text-[#3f2d22] hover:bg-[#faf6f0]"
-                    >
-                      <span>Sign Up Free</span>
-                      <ArrowRightIcon size={13} />
-                    </Link>
-                  )
-                ) : isCurrent ? (
+              <div className="mt-6 pt-2">
+                {isCurrent ? (
                   <Link
                     href="/dashboard/billing"
-                    className="inline-flex min-h-[40px] w-full items-center justify-center rounded-full bg-emerald-600 px-4 py-2 text-xs font-semibold text-[#ffffff] hover:bg-emerald-700"
+                    className="inline-flex h-11 w-full items-center justify-center rounded-full bg-emerald-600 px-4 text-xs font-semibold text-[#ffffff] hover:bg-emerald-700"
                   >
                     Manage Current Plan
                   </Link>
@@ -228,8 +267,10 @@ export default function PricingWorkspace({
                   <button
                     type="button"
                     disabled={busyTier !== null}
-                    onClick={() => void handleSelectPaidPlan(plan.tier as Exclude<PlanTier, "free">)}
-                    className={`inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-colors disabled:opacity-60 ${
+                    onClick={() =>
+                      void handleSelectPaidPlan(plan.tier as Exclude<PlanTier, "free">)
+                    }
+                    className={`inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors disabled:opacity-60 ${
                       isHighlighted
                         ? "bg-[#b3743c] text-[#ffffff] hover:bg-[#9c612e]"
                         : "bg-[#231710] text-[#fbf7f2] hover:bg-[#3c291d]"
@@ -239,7 +280,7 @@ export default function PricingWorkspace({
                       {busyTier === plan.tier
                         ? "Activating..."
                         : initialAuthenticated
-                          ? `Switch to ${plan.name}`
+                          ? `Choose ${plan.name}`
                           : `Get Started with ${plan.name}`}
                     </span>
                     <ArrowRightIcon size={13} />
@@ -251,96 +292,19 @@ export default function PricingWorkspace({
         })}
       </div>
 
-      {/* Detailed Feature & Quota Matrix */}
-      <div className="overflow-x-auto rounded-2xl border border-[#e4d8c8] bg-[#ffffff]">
-        <table className="w-full min-w-[680px] text-left text-xs">
-          <thead className="border-b border-[#e4d8c8] bg-[#faf6f0] text-[#3f2d22]">
-            <tr>
-              <th className="px-4 py-3 font-semibold">Included Capability</th>
-              {ALL_PLAN_ENTRIES.map((p) => (
-                <th key={p.tier} className="px-4 py-3 font-semibold">
-                  {p.name}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[#f0e7da] text-[#594436]">
-            <tr>
-              <td className="px-4 py-3 font-medium text-[#1f140e]">
-                Application Pipeline Slots
-              </td>
-              {ALL_PLAN_ENTRIES.map((p) => (
-                <td key={p.tier} className="px-4 py-3">
-                  {formatCap(p.entitlements.savedPipelineMax, "items")}
-                </td>
-              ))}
-            </tr>
-            <tr>
-              <td className="px-4 py-3 font-medium text-[#1f140e]">
-                Saved Calculator Snapshots
-              </td>
-              {ALL_PLAN_ENTRIES.map((p) => (
-                <td key={p.tier} className="px-4 py-3">
-                  {formatCap(p.entitlements.savedCalculationsMax, "checks")}
-                </td>
-              ))}
-            </tr>
-            <tr>
-              <td className="px-4 py-3 font-medium text-[#1f140e]">
-                Single-Grant Brief PDFs / mo
-              </td>
-              {ALL_PLAN_ENTRIES.map((p) => (
-                <td key={p.tier} className="px-4 py-3">
-                  {formatCap(p.entitlements.pdfBriefsPerMonth, "PDFs")}
-                </td>
-              ))}
-            </tr>
-            <tr>
-              <td className="px-4 py-3 font-medium text-[#1f140e]">
-                Pipeline &amp; Compare PDFs / mo
-              </td>
-              {ALL_PLAN_ENTRIES.map((p) => (
-                <td key={p.tier} className="px-4 py-3">
-                  {formatCap(p.entitlements.pdfReportsPerMonth, "PDFs")}
-                </td>
-              ))}
-            </tr>
-            <tr>
-              <td className="px-4 py-3 font-medium text-[#1f140e]">
-                Missing-Grant Sourcing Requests / mo
-              </td>
-              {ALL_PLAN_ENTRIES.map((p) => (
-                <td key={p.tier} className="px-4 py-3">
-                  {formatCap(p.entitlements.conciergeRequestsPerMonth, "requests")}
-                </td>
-              ))}
-            </tr>
-            <tr>
-              <td className="px-4 py-3 font-medium text-[#1f140e]">
-                Email Alert Cadence
-              </td>
-              {ALL_PLAN_ENTRIES.map((p) => (
-                <td key={p.tier} className="px-4 py-3 capitalize">
-                  {p.entitlements.emailDigestCadence} ({p.entitlements.preferenceCategoriesMax} cats)
-                </td>
-              ))}
-            </tr>
-            <tr>
-              <td className="px-4 py-3 font-medium text-[#1f140e]">
-                Document Readiness &amp; Appeals
-              </td>
-              {ALL_PLAN_ENTRIES.map((p) => (
-                <td key={p.tier} className="px-4 py-3">
-                  {p.entitlements.readinessTrackerLevel === "none"
-                    ? "Not included"
-                    : p.entitlements.readinessTrackerLevel === "household_and_track_b"
-                      ? "Household + Track B UEI & Appeals"
-                      : "Household Freshness + Appeals"}
-                </td>
-              ))}
-            </tr>
-          </tbody>
-        </table>
+      {/* Simple FAQs */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        {PRICING_FAQS.map((faq) => (
+          <div
+            key={faq.q}
+            className="rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-4"
+          >
+            <p className="text-xs font-semibold text-[#1f140e]">{faq.q}</p>
+            <p className="mt-1.5 text-xs leading-relaxed text-[#594436]">
+              {faq.a}
+            </p>
+          </div>
+        ))}
       </div>
     </div>
   );

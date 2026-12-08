@@ -1,7 +1,7 @@
 import PDFDocument from "pdfkit";
 import { getRegisteredCategoryByCode } from "@/config/categories/category-registry";
 import { getAppealGuideForCategory } from "@/config/compliance/appeal-windows";
-import { isSafeHttpUrl } from "@/lib/formatting/display";
+import { formatCompactUsd, isSafeHttpUrl } from "@/lib/formatting/display";
 import type { PipelineItemDoc, PipelineStage } from "@/models/PipelineItem";
 import type { OpportunityDoc } from "@/models/Opportunity";
 import type { PlanTier } from "@/models/User";
@@ -23,31 +23,24 @@ const PRIORITY_LABEL_MAP: Record<string, string> = {
   low: "Low",
 };
 
+// Pure monochrome print palette — zero decorative coloring
 const PALETTE = {
-  ink: "#1F140E",
-  muted: "#594436",
-  faint: "#7A6557",
-  accent: "#8A572A",
-  accentSoft: "#FAF6F0",
-  tableHeaderBg: "#EFE6D8",
-  border: "#D8CFC4",
-  borderLight: "#E8E0D5",
-  warnBg: "#FFFBEB",
-  warnAccent: "#B45309",
-  warnText: "#78350F",
-  successBg: "#F0FDF4",
-  successAccent: "#15803D",
-  successText: "#14532D",
+  ink: "#111111",
+  muted: "#444444",
+  faint: "#666666",
+  headerBg: "#F3F3F3",
+  boxTint: "#FAFAFA",
+  border: "#CCCCCC",
+  borderLight: "#E2E2E2",
   white: "#FFFFFF",
 };
 
 const FONT_REGULAR = "Helvetica";
 const FONT_BOLD = "Helvetica-Bold";
-const FONT_ITALIC = "Helvetica-Oblique";
 
 /**
  * Normalizes strings for PDFKit's built-in WinAnsi Helvetica fonts so there
- * are zero missing-glyph boxes, broken Unicode arrows, or control-char glitches.
+ * are zero missing-glyph boxes, broken Unicode symbols, or control-char glitches.
  */
 export function sanitizePdfText(raw: string | null | undefined): string {
   if (!raw) return "";
@@ -69,7 +62,6 @@ export function sanitizePdfText(raw: string | null | undefined): string {
     .replace(/[\u2713\u2714\u2611]/g, "[x]")
     .replace(/\u2610/g, "[ ]")
     .replace(/\u00A0/g, " ")
-    // Keep standard printable ASCII + newlines only so WinAnsi never renders junk
     .replace(/[^\x20-\x7E\n]/g, " ")
     .replace(/[ \f\v]+/g, " ")
     .replace(/\n{3,}/g, "\n\n")
@@ -78,9 +70,9 @@ export function sanitizePdfText(raw: string | null | undefined): string {
 
 /**
  * Ensures long unbroken strings (such as deep .gov URLs with no spaces) wrap cleanly
- * inside narrow table cells instead of overflowing column boundaries.
+ * inside bounded boxes instead of overflowing column edges.
  */
-function wrapBreakableText(raw: string, maxTokenLen = 34): string {
+function wrapBreakableText(raw: string, maxTokenLen = 80): string {
   const clean = sanitizePdfText(raw);
   if (!clean) return "";
 
@@ -90,10 +82,9 @@ function wrapBreakableText(raw: string, maxTokenLen = 34): string {
       if (/^\s+$/.test(part) || part.length <= maxTokenLen) {
         return part;
       }
-      // Insert gentle break spaces after URL slashes/query separators or fixed chunks
-      const withPunctBreaks = part.replace(/([/?&=_-])(?=\S)/g, "$1 ");
-      const subParts = withPunctBreaks.split(" ");
-      return subParts
+      const withPunctBreaks = part.replace(/([/?&=])(?=\S)/g, "$1 ");
+      return withPunctBreaks
+        .split(" ")
         .map((sub) => {
           if (sub.length <= maxTokenLen) return sub;
           const chunks: string[] = [];
@@ -108,30 +99,28 @@ function wrapBreakableText(raw: string, maxTokenLen = 34): string {
 }
 
 function formatUtcDate(value: Date | string | null | undefined): string {
-  if (!value) return "Not specified";
+  if (!value) return "Not set";
   const d = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(d.getTime())) return "Not specified";
+  if (Number.isNaN(d.getTime())) return "Not set";
   return d.toISOString().slice(0, 10);
 }
 
-function formatCurrency(value: number | null | undefined): string {
+function formatAmountDisplay(value: number | null | undefined): string {
   if (value === null || value === undefined || Number.isNaN(Number(value))) {
     return "Varies / Not specified";
   }
-  return `$${Math.round(Number(value)).toLocaleString("en-US")}`;
+  const num = Number(value);
+  return num >= 1_000_000 ? formatCompactUsd(num) : `$${Math.round(num).toLocaleString("en-US")}`;
 }
 
-function formatPlanLabel(tier: PlanTier): string {
-  switch (tier) {
-    case "free":
-      return "Free";
-    case "basic":
-      return "Basic";
-    case "professional":
-      return "Professional";
-    case "premium":
-      return "Premium";
-  }
+function formatHumanEnum(
+  raw: string | null | undefined,
+  fallback = "Not specified"
+): string {
+  if (!raw) return fallback;
+  const cleaned = String(raw).replace(/_/g, " ").trim();
+  if (!cleaned) return fallback;
+  return cleaned.replace(/\b[a-z]/g, (ch) => ch.toUpperCase());
 }
 
 export function sanitizeDownloadFilename(raw: string): string {
@@ -140,11 +129,11 @@ export function sanitizeDownloadFilename(raw: string): string {
     .replace(/[^a-z0-9._-]+/g, "-")
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "");
-  const trimmed = base.slice(0, 96) || "findgovaid-export";
+  const trimmed = base.slice(0, 96) || "grabgrant-export";
   return trimmed.endsWith(".pdf") ? trimmed : `${trimmed}.pdf`;
 }
 
-function splitLongParagraphs(text: string, maxChunkChars = 650): string[] {
+function splitLongParagraphs(text: string, maxChunkChars = 580): string[] {
   const clean = sanitizePdfText(text);
   if (!clean) return [];
   const rawParas = clean
@@ -158,7 +147,6 @@ function splitLongParagraphs(text: string, maxChunkChars = 650): string[] {
       chunks.push(para);
       continue;
     }
-    // Break long wall-of-text paragraphs along sentence boundaries cleanly
     const sentences = para.match(/[^.!?]+[.!?]+(\s|$)|[^.!?]+$/g) ?? [para];
     let current = "";
     for (const s of sentences) {
@@ -192,21 +180,13 @@ interface TableColumnSpec {
   align?: "left" | "right" | "center";
 }
 
-interface TableRowSubLine {
-  label: string;
-  text: string;
-  link?: string | null;
-}
-
 interface TableRowSpec {
   cells: Record<string, string>;
-  subLines?: TableRowSubLine[];
-  highlightTone?: "warn" | "success" | null;
 }
 
 /**
- * Deterministic PDFKit layout coordinator. Every section, grid, row, checklist item,
- * and paragraph is measured BEFORE drawing so page breaks are crisp and nothing overlaps.
+ * Simple, compact monochrome PDF layout coordinator.
+ * All rows/cards/paragraphs are measured before drawing so text never overlaps or clips.
  */
 class PdfLayoutEngine {
   readonly doc: PDFKit.PDFDocument;
@@ -220,8 +200,8 @@ class PdfLayoutEngine {
   constructor(options: { landscape?: boolean; title: string }) {
     const landscape = Boolean(options.landscape);
     const margins = landscape
-      ? { top: 44, bottom: 54, left: 42, right: 42 }
-      : { top: 48, bottom: 56, left: 44, right: 44 };
+      ? { top: 34, bottom: 42, left: 36, right: 36 }
+      : { top: 36, bottom: 42, left: 36, right: 36 };
 
     this.doc = new PDFDocument({
       size: "LETTER",
@@ -230,8 +210,8 @@ class PdfLayoutEngine {
       bufferPages: true,
       info: {
         Title: sanitizePdfText(options.title),
-        Author: "FindGovAid",
-        Creator: "FindGovAid Workspace Export",
+        Author: "GrabGrant",
+        Creator: "GrabGrant Export",
       },
     });
 
@@ -245,8 +225,8 @@ class PdfLayoutEngine {
 
   measure(text: string, opts: TextMeasureOpts): number {
     const font = opts.font ?? FONT_REGULAR;
-    const fontSize = opts.fontSize ?? 9.5;
-    const lineGap = opts.lineGap ?? 2;
+    const fontSize = opts.fontSize ?? 9;
+    const lineGap = opts.lineGap ?? 1.5;
     this.doc.font(font).fontSize(fontSize);
     const cleaned = sanitizePdfText(text);
     if (!cleaned) return 0;
@@ -271,155 +251,96 @@ class PdfLayoutEngine {
     return true;
   }
 
-  drawDocumentHeader(params: {
-    kicker: string;
-    title: string;
-    subtitle: string;
-    meta: Array<{ label: string; value: string }>;
-  }): void {
+  /**
+   * Compact black-and-white header: document title + single meta line + thin hairline rule.
+   */
+  drawHeader(params: { title: string; metaLine: string }): void {
     const doc = this.doc;
     doc.x = this.left;
     doc.y = this.top;
 
     doc
       .font(FONT_BOLD)
-      .fontSize(8.5)
-      .fillColor(PALETTE.accent)
-      .text(sanitizePdfText(params.kicker).toUpperCase(), this.left, doc.y, {
-        width: this.contentWidth,
-      });
-
-    doc.y += 3;
-    doc
-      .font(FONT_BOLD)
-      .fontSize(17)
+      .fontSize(14)
       .fillColor(PALETTE.ink)
       .text(sanitizePdfText(params.title), this.left, doc.y, {
         width: this.contentWidth,
-        lineGap: 2,
+        lineGap: 1.5,
       });
 
-    if (params.subtitle) {
-      doc.y += 3;
-      doc
-        .font(FONT_REGULAR)
-        .fontSize(9.5)
-        .fillColor(PALETTE.muted)
-        .text(sanitizePdfText(params.subtitle), this.left, doc.y, {
-          width: this.contentWidth,
-          lineGap: 2,
-        });
-    }
-
-    doc.y += 8;
-
-    // Metadata strip (2 or 4 cells across cleanly)
-    if (params.meta.length > 0) {
-      this.drawKeyValueGrid(params.meta, Math.min(4, params.meta.length));
-    }
-
-    // Warm crisp divider rule
-    doc.y += 4;
+    doc.y += 2;
     doc
-      .moveTo(this.left, doc.y)
-      .lineTo(this.right, doc.y)
-      .lineWidth(1.5)
-      .strokeColor(PALETTE.accent)
+      .font(FONT_REGULAR)
+      .fontSize(8.5)
+      .fillColor(PALETTE.muted)
+      .text(sanitizePdfText(params.metaLine), this.left, doc.y, {
+        width: this.contentWidth,
+        lineGap: 1.5,
+      });
+
+    const ruleY = doc.y + 5;
+    doc
+      .moveTo(this.left, ruleY)
+      .lineTo(this.right, ruleY)
+      .lineWidth(1)
+      .strokeColor(PALETTE.ink)
       .stroke();
-    doc.y += 12;
+    doc.y = ruleY + 8;
   }
 
-  drawSectionHeading(title: string, minFollowingSpace = 44): void {
-    this.ensureSpace(26 + minFollowingSpace);
+  drawSectionHeading(title: string, minFollowingSpace = 34): void {
+    this.ensureSpace(20 + minFollowingSpace);
     const startY = this.doc.y;
-    const text = sanitizePdfText(title);
     this.doc
       .font(FONT_BOLD)
-      .fontSize(11)
+      .fontSize(10)
       .fillColor(PALETTE.ink)
-      .text(text, this.left, startY, { width: this.contentWidth });
+      .text(sanitizePdfText(title), this.left, startY, {
+        width: this.contentWidth,
+      });
 
-    const ruleY = this.doc.y + 3;
+    const ruleY = this.doc.y + 2;
     this.doc
       .moveTo(this.left, ruleY)
       .lineTo(this.right, ruleY)
-      .lineWidth(0.75)
+      .lineWidth(0.5)
       .strokeColor(PALETTE.border)
       .stroke();
-    this.doc.y = ruleY + 8;
+    this.doc.y = ruleY + 6;
   }
 
-  drawKpiRow(
-    cards: Array<{ label: string; value: string; hint?: string }>
-  ): void {
-    if (cards.length === 0) return;
-    const gap = 8;
-    const cardW =
-      (this.contentWidth - gap * (cards.length - 1)) / cards.length;
-    const padX = 10;
-    const padY = 8;
-    const innerW = cardW - padX * 2;
-
-    let maxH = 0;
-    for (const c of cards) {
-      const hLabel = this.measure(c.label, {
-        width: innerW,
-        font: FONT_BOLD,
-        fontSize: 7.5,
-      });
-      const hVal = this.measure(c.value, {
-        width: innerW,
-        font: FONT_BOLD,
-        fontSize: 13.5,
-      });
-      const hHint = c.hint
-        ? this.measure(c.hint, {
-            width: innerW,
-            font: FONT_REGULAR,
-            fontSize: 7.5,
-          }) + 2
-        : 0;
-      const total = padY * 2 + hLabel + 4 + hVal + hHint;
-      if (total > maxH) maxH = total;
-    }
-
-    this.ensureSpace(maxH + 8);
+  /**
+   * Single compact bordered monochrome summary bar (zero multi-card colored clutter).
+   */
+  drawSummaryBar(summaryText: string): void {
+    const text = sanitizePdfText(summaryText);
+    const h = this.measure(text, {
+      width: this.contentWidth - 14,
+      font: FONT_BOLD,
+      fontSize: 8.5,
+      lineGap: 1.5,
+    });
+    const boxH = h + 10;
+    this.ensureSpace(boxH + 6);
     const startY = this.doc.y;
 
-    cards.forEach((c, idx) => {
-      const x = this.left + idx * (cardW + gap);
-      this.doc
-        .save()
-        .roundedRect(x, startY, cardW, maxH, 4)
-        .fillAndStroke(PALETTE.accentSoft, PALETTE.border)
-        .restore();
+    this.doc
+      .save()
+      .rect(this.left, startY, this.contentWidth, boxH)
+      .fillAndStroke(PALETTE.boxTint, PALETTE.border)
+      .restore();
 
-      let cy = startY + padY;
-      this.doc
-        .font(FONT_BOLD)
-        .fontSize(7.5)
-        .fillColor(PALETTE.muted)
-        .text(sanitizePdfText(c.label), x + padX, cy, { width: innerW });
-      cy = this.doc.y + 3;
-
-      this.doc
-        .font(FONT_BOLD)
-        .fontSize(13.5)
-        .fillColor(PALETTE.ink)
-        .text(sanitizePdfText(c.value), x + padX, cy, { width: innerW });
-
-      if (c.hint) {
-        cy = this.doc.y + 2;
-        this.doc
-          .font(FONT_REGULAR)
-          .fontSize(7.5)
-          .fillColor(PALETTE.faint)
-          .text(sanitizePdfText(c.hint), x + padX, cy, { width: innerW });
-      }
-    });
+    this.doc
+      .font(FONT_BOLD)
+      .fontSize(8.5)
+      .fillColor(PALETTE.ink)
+      .text(text, this.left + 7, startY + 5, {
+        width: this.contentWidth - 14,
+        lineGap: 1.5,
+      });
 
     this.doc.x = this.left;
-    this.doc.y = startY + maxH + 12;
+    this.doc.y = startY + boxH + 8;
   }
 
   drawKeyValueGrid(
@@ -428,10 +349,10 @@ class PdfLayoutEngine {
   ): void {
     if (pairs.length === 0) return;
     const colCount = Math.max(1, cols);
-    const gap = 8;
+    const gap = 6;
     const colW = (this.contentWidth - gap * (colCount - 1)) / colCount;
-    const padX = 8;
-    const padY = 6;
+    const padX = 7;
+    const padY = 5;
     const innerW = colW - padX * 2;
 
     for (let i = 0; i < pairs.length; i += colCount) {
@@ -442,39 +363,39 @@ class PdfLayoutEngine {
         const labelText = sanitizePdfText(p.label).toUpperCase();
         const valueText = wrapBreakableText(
           p.value || "Not specified",
-          Math.max(22, Math.floor(innerW / 5.2))
+          Math.max(24, Math.floor(innerW / 5))
         );
         const hLabel = this.measure(labelText, {
           width: innerW,
           font: FONT_BOLD,
-          fontSize: 7,
+          fontSize: 6.8,
           lineGap: 1,
         });
         const hVal = this.measure(valueText, {
           width: innerW,
           font: FONT_REGULAR,
-          fontSize: 8.8,
-          lineGap: 1.5,
+          fontSize: 8.5,
+          lineGap: 1.3,
         });
-        const cellH = padY * 2 + hLabel + 3 + hVal;
+        const cellH = padY * 2 + hLabel + 2 + hVal;
         if (cellH > rowH) rowH = cellH;
         return { labelText, valueText, link: p.link };
       });
 
-      this.ensureSpace(rowH + 4);
+      this.ensureSpace(rowH + 3);
       const startY = this.doc.y;
 
       prepared.forEach((cell, idx) => {
         const x = this.left + idx * (colW + gap);
         this.doc
           .save()
-          .roundedRect(x, startY, colW, rowH, 3)
+          .rect(x, startY, colW, rowH)
           .fillAndStroke(PALETTE.white, PALETTE.borderLight)
           .restore();
 
         this.doc
           .font(FONT_BOLD)
-          .fontSize(7)
+          .fontSize(6.8)
           .fillColor(PALETTE.faint)
           .text(cell.labelText, x + padX, startY + padY, {
             width: innerW,
@@ -485,112 +406,89 @@ class PdfLayoutEngine {
         const safeLink = isSafeHttpUrl(cell.link) ? cell.link : null;
         this.doc
           .font(FONT_REGULAR)
-          .fontSize(8.8)
-          .fillColor(safeLink ? PALETTE.accent : PALETTE.ink)
+          .fontSize(8.5)
+          .fillColor(PALETTE.ink)
           .text(cell.valueText, x + padX, valY, {
             width: innerW,
-            lineGap: 1.5,
+            lineGap: 1.3,
             link: safeLink ?? undefined,
             underline: Boolean(safeLink),
           });
       });
 
       this.doc.x = this.left;
-      this.doc.y = startY + rowH + 6;
+      this.doc.y = startY + rowH + 4;
     }
+    this.doc.y += 4;
   }
 
-  drawCallout(params: {
-    title: string;
-    lines: string[];
-    tone: "info" | "warn" | "success";
-  }): void {
-    const cleanLines = params.lines
-      .map((l) => sanitizePdfText(l))
-      .filter(Boolean);
+  /**
+   * Neutral monochrome bordered note block (no colored banners).
+   */
+  drawNoteBox(title: string, lines: string[]): void {
+    const cleanLines = lines.map((l) => sanitizePdfText(l)).filter(Boolean);
     if (cleanLines.length === 0) return;
 
-    const bg =
-      params.tone === "warn"
-        ? PALETTE.warnBg
-        : params.tone === "success"
-          ? PALETTE.successBg
-          : PALETTE.accentSoft;
-    const stripe =
-      params.tone === "warn"
-        ? PALETTE.warnAccent
-        : params.tone === "success"
-          ? PALETTE.successAccent
-          : PALETTE.accent;
-    const titleColor =
-      params.tone === "warn"
-        ? PALETTE.warnText
-        : params.tone === "success"
-          ? PALETTE.successText
-          : PALETTE.ink;
+    const padX = 9;
+    const padY = 6;
+    const innerW = this.contentWidth - padX * 2;
 
-    const padLeft = 14;
-    const padRight = 10;
-    const padY = 9;
-    const innerW = this.contentWidth - padLeft - padRight;
-
-    const titleText = sanitizePdfText(params.title);
+    const titleText = sanitizePdfText(title);
     const titleH = this.measure(titleText, {
       width: innerW,
       font: FONT_BOLD,
-      fontSize: 9.5,
-      lineGap: 1.5,
+      fontSize: 8.8,
+      lineGap: 1.3,
     });
 
     const lineHeights = cleanLines.map((l) =>
       this.measure(l, {
         width: innerW,
         font: FONT_REGULAR,
-        fontSize: 8.8,
-        lineGap: 2,
+        fontSize: 8.4,
+        lineGap: 1.5,
       })
     );
-    const totalBodyH =
-      lineHeights.reduce((acc, h) => acc + h, 0) +
-      Math.max(0, cleanLines.length - 1) * 4;
-    const boxH = padY * 2 + titleH + 4 + totalBodyH;
+    const bodyH =
+      lineHeights.reduce((a, b) => a + b, 0) +
+      Math.max(0, cleanLines.length - 1) * 3;
+    const boxH = padY * 2 + titleH + 3 + bodyH;
 
-    // If a callout fits cleanly on one page, keep it atomic; otherwise render chunks
     if (boxH <= this.bottomLimit - this.top - 10) {
-      this.ensureSpace(boxH + 6);
+      this.ensureSpace(boxH + 4);
       const startY = this.doc.y;
       this.doc
         .save()
-        .roundedRect(this.left, startY, this.contentWidth, boxH, 4)
-        .fillAndStroke(bg, PALETTE.borderLight)
-        .rect(this.left, startY, 3.5, boxH)
-        .fill(stripe)
+        .rect(this.left, startY, this.contentWidth, boxH)
+        .fillAndStroke(PALETTE.boxTint, PALETTE.border)
+        .rect(this.left, startY, 2.5, boxH)
+        .fill(PALETTE.ink)
         .restore();
 
       this.doc
         .font(FONT_BOLD)
-        .fontSize(9.5)
-        .fillColor(titleColor)
-        .text(titleText, this.left + padLeft, startY + padY, {
+        .fontSize(8.8)
+        .fillColor(PALETTE.ink)
+        .text(titleText, this.left + padX, startY + padY, {
           width: innerW,
-          lineGap: 1.5,
+          lineGap: 1.3,
         });
 
-      let cy = this.doc.y + 4;
-      for (let i = 0; i < cleanLines.length; i++) {
+      let cy = this.doc.y + 3;
+      for (const line of cleanLines) {
         this.doc
           .font(FONT_REGULAR)
-          .fontSize(8.8)
+          .fontSize(8.4)
           .fillColor(PALETTE.ink)
-          .text(cleanLines[i], this.left + padLeft, cy, {
+          .text(line, this.left + padX, cy, {
             width: innerW,
-            lineGap: 2,
+            lineGap: 1.5,
           });
-        cy = this.doc.y + 4;
+        cy = this.doc.y + 3;
       }
 
       this.doc.x = this.left;
-      this.doc.y = startY + boxH + 10;
+      this.doc.y = startY + boxH + 7;
     } else {
       this.drawFlowingParagraphs([titleText, ...cleanLines]);
     }
@@ -598,36 +496,35 @@ class PdfLayoutEngine {
 
   drawFlowingParagraphs(
     paragraphs: string[],
-    opts?: { fontSize?: number; color?: string; bullet?: boolean }
+    opts?: { fontSize?: number; bullet?: boolean }
   ): void {
-    const fontSize = opts?.fontSize ?? 9.2;
-    const color = opts?.color ?? PALETTE.ink;
+    const fontSize = opts?.fontSize ?? 8.8;
     const isBullet = Boolean(opts?.bullet);
-    const indent = isBullet ? 12 : 0;
+    const indent = isBullet ? 10 : 0;
     const textWidth = this.contentWidth - indent;
 
     for (const raw of paragraphs) {
-      const chunks = splitLongParagraphs(raw, 550);
+      const chunks = splitLongParagraphs(raw, 560);
       for (const chunk of chunks) {
         const display = isBullet ? `-  ${chunk}` : chunk;
         const h = this.measure(display, {
           width: textWidth,
           font: FONT_REGULAR,
           fontSize,
-          lineGap: 2.5,
+          lineGap: 1.8,
         });
-        this.ensureSpace(h + 4);
+        this.ensureSpace(h + 3);
         const startY = this.doc.y;
         this.doc
           .font(FONT_REGULAR)
           .fontSize(fontSize)
-          .fillColor(color)
+          .fillColor(PALETTE.ink)
           .text(display, this.left + indent, startY, {
             width: textWidth,
-            lineGap: 2.5,
+            lineGap: 1.8,
           });
         this.doc.x = this.left;
-        this.doc.y = this.doc.y + 5;
+        this.doc.y = this.doc.y + 4;
       }
     }
   }
@@ -637,75 +534,264 @@ class PdfLayoutEngine {
   ): void {
     if (items.length === 0) {
       this.drawFlowingParagraphs([
-        "No pre-built document items recorded yet. Confirm required proofs directly on the agency portal.",
+        "No checklist items recorded yet. Confirm required documents on the official portal.",
       ]);
       return;
     }
 
-    const boxSize = 9.5;
-    const padY = 5;
-    const labelX = this.left + 20;
-    const labelW = this.contentWidth - 24;
+    const boxSize = 8.5;
+    const padY = 4;
+    const labelX = this.left + 17;
+    const labelW = this.contentWidth - 20;
 
     for (const item of items) {
-      const suffix = item.required ? " (Required)" : " (Optional / If Applicable)";
+      const suffix = item.required ? " (Required)" : "";
       const labelText = sanitizePdfText(item.label) + suffix;
       const h = this.measure(labelText, {
         width: labelW,
         font: FONT_REGULAR,
-        fontSize: 9,
-        lineGap: 2,
+        fontSize: 8.6,
+        lineGap: 1.5,
       });
-      const rowH = Math.max(16, h + padY * 2);
+      const rowH = Math.max(15, h + padY * 2);
 
-      this.ensureSpace(rowH + 2);
+      this.ensureSpace(rowH + 1);
       const startY = this.doc.y;
 
-      // Subtle bottom hairline separator
       this.doc
         .moveTo(this.left, startY + rowH)
         .lineTo(this.right, startY + rowH)
-        .lineWidth(0.4)
+        .lineWidth(0.35)
         .strokeColor(PALETTE.borderLight)
         .stroke();
 
-      // Vector checkbox (never depends on font glyphs!)
       const boxY = startY + padY + 1;
       this.doc.save();
+      this.doc
+        .rect(this.left + 2, boxY, boxSize, boxSize)
+        .lineWidth(0.8)
+        .strokeColor(PALETTE.ink)
+        .stroke();
       if (item.completed) {
         this.doc
-          .roundedRect(this.left + 3, boxY, boxSize, boxSize, 1.5)
-          .fillAndStroke(PALETTE.successAccent, PALETTE.successAccent);
-        this.doc
-          .moveTo(this.left + 5, boxY + 4.8)
-          .lineTo(this.left + 7.2, boxY + 7.2)
-          .lineTo(this.left + 10.6, boxY + 2.6)
-          .lineWidth(1.3)
-          .strokeColor(PALETTE.white)
-          .stroke();
-      } else {
-        this.doc
-          .roundedRect(this.left + 3, boxY, boxSize, boxSize, 1.5)
-          .lineWidth(0.9)
-          .strokeColor(PALETTE.muted)
+          .moveTo(this.left + 3.8, boxY + 4.4)
+          .lineTo(this.left + 5.7, boxY + 6.7)
+          .lineTo(this.left + 8.8, boxY + 2.2)
+          .lineWidth(1.2)
+          .strokeColor(PALETTE.ink)
           .stroke();
       }
       this.doc.restore();
 
       this.doc
         .font(FONT_REGULAR)
-        .fontSize(9)
+        .fontSize(8.6)
         .fillColor(item.completed ? PALETTE.faint : PALETTE.ink)
         .text(labelText, labelX, startY + padY, {
           width: labelW,
-          lineGap: 2,
+          lineGap: 1.5,
         });
 
       this.doc.x = this.left;
-      this.doc.y = startY + rowH + 2;
+      this.doc.y = startY + rowH + 1;
+    }
+    this.doc.y += 5;
+  }
+
+  /**
+   * Renders full-width horizontal pipeline line-item row so long grant titles, agencies,
+   * URLs, and notes flow cleanly across 540pt width without cramming vertical skinny columns.
+   */
+  drawHorizontalPipelineRow(params: {
+    indexLabel: string;
+    title: string;
+    rightBadgeText: string;
+    metaLine: string;
+    portalUrl?: string | null;
+    portalRef?: string;
+    notes?: string;
+  }): void {
+    const padX = 7;
+    const padY = 5.5;
+    const innerW = this.contentWidth - padX * 2;
+    const rightColW = 148;
+    const leftTitleW = innerW - rightColW - 8;
+
+    const titleText = sanitizePdfText(`${params.indexLabel}. ${params.title}`);
+    const rightText = sanitizePdfText(params.rightBadgeText);
+    const metaText = sanitizePdfText(params.metaLine);
+
+    const safeUrl = isSafeHttpUrl(params.portalUrl) ? params.portalUrl : null;
+    const urlLineText = safeUrl
+      ? wrapBreakableText(
+          `Portal: ${safeUrl}${params.portalRef ? `  |  Ref #: ${params.portalRef}` : ""}`,
+          105
+        )
+      : params.portalRef
+        ? sanitizePdfText(`Ref #: ${params.portalRef}`)
+        : "";
+
+    const notesChunks = params.notes
+      ? splitLongParagraphs(`Notes: ${params.notes}`, 680)
+      : [];
+
+    const hTitle = this.measure(titleText, {
+      width: leftTitleW,
+      font: FONT_BOLD,
+      fontSize: 9.2,
+      lineGap: 1.4,
+    });
+    const hRight = this.measure(rightText, {
+      width: rightColW,
+      font: FONT_BOLD,
+      fontSize: 8.6,
+      lineGap: 1.4,
+    });
+    const headerRowH = Math.max(hTitle, hRight);
+
+    const hMeta = this.measure(metaText, {
+      width: innerW,
+      font: FONT_REGULAR,
+      fontSize: 8,
+      lineGap: 1.4,
+    });
+    const hUrl = urlLineText
+      ? this.measure(urlLineText, {
+          width: innerW,
+          font: FONT_REGULAR,
+          fontSize: 7.7,
+          lineGap: 1.3,
+        })
+      : 0;
+    const hNotes = notesChunks.reduce(
+      (sum, c) =>
+        sum +
+        this.measure(c, {
+          width: innerW,
+          font: FONT_REGULAR,
+          fontSize: 7.9,
+          lineGap: 1.4,
+        }) +
+        2,
+      0
+    );
+
+    const totalH =
+      padY * 2 +
+      headerRowH +
+      3 +
+      hMeta +
+      (hUrl > 0 ? 3 + hUrl : 0) +
+      (hNotes > 0 ? 3 + hNotes : 0);
+
+    // If fits on a page cleanly, keep atomic; otherwise split cleanly across page
+    if (totalH <= this.bottomLimit - this.top - 8) {
+      this.ensureSpace(totalH + 4);
+      const startY = this.doc.y;
+
+      this.doc
+        .save()
+        .rect(this.left, startY, this.contentWidth, totalH)
+        .fillAndStroke(PALETTE.white, PALETTE.border)
+        .restore();
+
+      // Header row: left title + right stage/amount
+      this.doc
+        .font(FONT_BOLD)
+        .fontSize(9.2)
+        .fillColor(PALETTE.ink)
+        .text(titleText, this.left + padX, startY + padY, {
+          width: leftTitleW,
+          lineGap: 1.4,
+        });
+
+      this.doc
+        .font(FONT_BOLD)
+        .fontSize(8.6)
+        .fillColor(PALETTE.ink)
+        .text(rightText, this.left + padX + leftTitleW + 8, startY + padY, {
+          width: rightColW,
+          align: "right",
+          lineGap: 1.4,
+        });
+
+      let cy = startY + padY + headerRowH + 3;
+
+      this.doc
+        .font(FONT_REGULAR)
+        .fontSize(8)
+        .fillColor(PALETTE.muted)
+        .text(metaText, this.left + padX, cy, {
+          width: innerW,
+          lineGap: 1.4,
+        });
+      cy = this.doc.y + 3;
+
+      if (urlLineText) {
+        this.doc
+          .font(FONT_REGULAR)
+          .fontSize(7.7)
+          .fillColor(PALETTE.ink)
+          .text(urlLineText, this.left + padX, cy, {
+            width: innerW,
+            lineGap: 1.3,
+            link: safeUrl ?? undefined,
+            underline: Boolean(safeUrl),
+          });
+        cy = this.doc.y + 3;
+      }
+
+      if (notesChunks.length > 0) {
+        for (const chunk of notesChunks) {
+          this.doc
+            .font(FONT_REGULAR)
+            .fontSize(7.9)
+            .fillColor(PALETTE.ink)
+            .text(chunk, this.left + padX, cy, {
+              width: innerW,
+              lineGap: 1.4,
+            });
+          cy = this.doc.y + 2;
+        }
+      }
+
+      this.doc.x = this.left;
+      this.doc.y = startY + totalH + 5;
+      return;
     }
 
-    this.doc.y += 6;
+    // Ultra-long item fallback (> full page height): draw heading + meta + flowing notes safely
+    this.ensureSpace(50);
+    this.doc
+      .font(FONT_BOLD)
+      .fontSize(9.5)
+      .fillColor(PALETTE.ink)
+      .text(`${titleText} (${rightText})`, this.left, this.doc.y, {
+        width: this.contentWidth,
+      });
+    this.doc.y += 2;
+    this.doc
+      .font(FONT_REGULAR)
+      .fontSize(8)
+      .fillColor(PALETTE.muted)
+      .text(metaText, this.left, this.doc.y, { width: this.contentWidth });
+    if (urlLineText) {
+      this.doc.y += 2;
+      this.doc
+        .font(FONT_REGULAR)
+        .fontSize(7.8)
+        .fillColor(PALETTE.ink)
+        .text(urlLineText, this.left, this.doc.y, {
+          width: this.contentWidth,
+          link: safeUrl ?? undefined,
+          underline: Boolean(safeUrl),
+        });
+    }
+    if (notesChunks.length > 0) {
+      this.doc.y += 3;
+      this.drawFlowingParagraphs(notesChunks, { fontSize: 8 });
+    }
+    this.doc.y += 4;
   }
 
   drawTable(
@@ -724,40 +810,40 @@ class PdfLayoutEngine {
     const scale = totalAssignedW > 0 ? this.contentWidth / totalAssignedW : 1;
     const cols = columns.map((c) => ({ ...c, width: c.width * scale }));
 
-    const fontSize = opts?.fontSize ?? 8.3;
-    const padX = 6;
-    const padY = 6;
+    const fontSize = opts?.fontSize ?? 8;
+    const padX = 5;
+    const padY = 4.5;
 
     const drawHeaderRow = (): number => {
-      let headerH = 22;
+      let headerH = 19;
       for (const col of cols) {
         const h = this.measure(col.header, {
           width: col.width - padX * 2,
           font: FONT_BOLD,
-          fontSize: 8,
-          lineGap: 1.5,
+          fontSize: 7.8,
+          lineGap: 1.2,
         });
         if (h + padY * 2 > headerH) headerH = h + padY * 2;
       }
 
-      this.ensureSpace(headerH + 24);
+      this.ensureSpace(headerH + 18);
       const y0 = this.doc.y;
       this.doc
         .save()
         .rect(this.left, y0, this.contentWidth, headerH)
-        .fillAndStroke(PALETTE.tableHeaderBg, PALETTE.border)
+        .fillAndStroke(PALETTE.headerBg, PALETTE.border)
         .restore();
 
       let x = this.left;
       for (const col of cols) {
         this.doc
           .font(FONT_BOLD)
-          .fontSize(8)
+          .fontSize(7.8)
           .fillColor(PALETTE.ink)
           .text(sanitizePdfText(col.header), x + padX, y0 + padY, {
             width: col.width - padX * 2,
             align: col.align ?? "left",
-            lineGap: 1.5,
+            lineGap: 1.2,
           });
         x += col.width;
       }
@@ -769,14 +855,13 @@ class PdfLayoutEngine {
 
     drawHeaderRow();
 
-    rows.forEach((row, idx) => {
-      // Prepare each cell with safe token wrapping strictly calibrated to its column width
+    rows.forEach((row) => {
       const cellTexts: Record<string, string> = {};
       let cellsMaxH = 0;
 
       for (const col of cols) {
         const innerW = Math.max(24, col.width - padX * 2);
-        const maxCharsPerLine = Math.max(14, Math.floor(innerW / 4.8));
+        const maxCharsPerLine = Math.max(14, Math.floor(innerW / 4.6));
         const wrapped = wrapBreakableText(row.cells[col.key] ?? "-", maxCharsPerLine);
         cellTexts[col.key] = wrapped || "-";
 
@@ -784,62 +869,25 @@ class PdfLayoutEngine {
           width: innerW,
           font: FONT_REGULAR,
           fontSize,
-          lineGap: 1.8,
+          lineGap: 1.4,
         });
         if (h > cellsMaxH) cellsMaxH = h;
       }
 
-      // Optional full-width sub-lines (clickable URL / notes) below columns in the same row box
-      const subWidth = this.contentWidth - padX * 2;
-      const preparedSubs = (row.subLines ?? [])
-        .map((s) => {
-          const text = wrapBreakableText(
-            `${sanitizePdfText(s.label)}: ${sanitizePdfText(s.text)}`,
-            Math.max(40, Math.floor(subWidth / 4.6))
-          );
-          const h = this.measure(text, {
-            width: subWidth,
-            font: FONT_REGULAR,
-            fontSize: 7.7,
-            lineGap: 1.5,
-          });
-          return { text, link: s.link, h };
-        })
-        .filter((s) => s.h > 0);
-
-      const subsTotalH =
-        preparedSubs.length > 0
-          ? 4 +
-            preparedSubs.reduce((sum, s) => sum + s.h, 0) +
-            Math.max(0, preparedSubs.length - 1) * 3
-          : 0;
-
-      const totalRowH = padY * 2 + cellsMaxH + subsTotalH;
-
-      // Keep each row completely intact on a single page (unless taller than a full page)
-      if (totalRowH <= this.bottomLimit - this.top - 26) {
+      const totalRowH = padY * 2 + cellsMaxH;
+      if (totalRowH <= this.bottomLimit - this.top - 22) {
         this.ensureSpace(totalRowH, () => {
           drawHeaderRow();
         });
       }
 
       const startY = this.doc.y;
-      const bg =
-        row.highlightTone === "warn"
-          ? PALETTE.warnBg
-          : row.highlightTone === "success"
-            ? PALETTE.successBg
-            : idx % 2 === 1
-              ? PALETTE.accentSoft
-              : PALETTE.white;
-
       this.doc
         .save()
         .rect(this.left, startY, this.contentWidth, totalRowH)
-        .fillAndStroke(bg, PALETTE.borderLight)
+        .fillAndStroke(PALETTE.white, PALETTE.borderLight)
         .restore();
 
-      // Subtle vertical column dividers
       let vx = this.left;
       for (let c = 0; c < cols.length - 1; c++) {
         vx += cols[c].width;
@@ -851,7 +899,6 @@ class PdfLayoutEngine {
           .stroke();
       }
 
-      // Draw columns
       let x = this.left;
       for (const col of cols) {
         this.doc
@@ -861,39 +908,20 @@ class PdfLayoutEngine {
           .text(cellTexts[col.key], x + padX, startY + padY, {
             width: Math.max(24, col.width - padX * 2),
             align: col.align ?? "left",
-            lineGap: 1.8,
+            lineGap: 1.4,
           });
         x += col.width;
-      }
-
-      // Draw full-width sub-lines safely underneath columns
-      if (preparedSubs.length > 0) {
-        let subY = startY + padY + cellsMaxH + 4;
-        for (const sub of preparedSubs) {
-          const safeLink = isSafeHttpUrl(sub.link) ? sub.link : null;
-          this.doc
-            .font(FONT_REGULAR)
-            .fontSize(7.7)
-            .fillColor(safeLink ? PALETTE.accent : PALETTE.muted)
-            .text(sub.text, this.left + padX, subY, {
-              width: subWidth,
-              lineGap: 1.5,
-              link: safeLink ?? undefined,
-              underline: Boolean(safeLink),
-            });
-          subY += sub.h + 3;
-        }
       }
 
       this.doc.x = this.left;
       this.doc.y = startY + totalRowH;
     });
 
-    this.doc.y += 10;
+    this.doc.y += 8;
   }
 
   async finalizeToBuffer(): Promise<Buffer> {
-    const disclaimer = `Generated by FindGovAid on ${this.generatedDateIso} for personal planning. Verify final deadlines and submit directly on the official .gov portal.`;
+    const footerText = `GrabGrant Personal Export  |  ${this.generatedDateIso}  |  Verify details on official agency portals.`;
 
     const range = this.doc.bufferedPageRange();
     for (let i = range.start; i < range.start + range.count; i++) {
@@ -901,31 +929,31 @@ class PdfLayoutEngine {
       const prevBottom = this.doc.page.margins.bottom;
       this.doc.page.margins.bottom = 0;
 
-      const lineY = this.doc.page.height - 38;
-      const textY = this.doc.page.height - 30;
+      const lineY = this.doc.page.height - 30;
+      const textY = this.doc.page.height - 23;
 
       this.doc
         .moveTo(this.left, lineY)
         .lineTo(this.right, lineY)
-        .lineWidth(0.5)
+        .lineWidth(0.4)
         .strokeColor(PALETTE.border)
         .stroke();
 
       this.doc
-        .font(FONT_ITALIC)
-        .fontSize(7.3)
+        .font(FONT_REGULAR)
+        .fontSize(7.2)
         .fillColor(PALETTE.faint)
-        .text(disclaimer, this.left, textY, {
-          width: this.contentWidth - 78,
+        .text(footerText, this.left, textY, {
+          width: this.contentWidth - 70,
           lineBreak: false,
         });
 
       this.doc
         .font(FONT_REGULAR)
-        .fontSize(7.5)
+        .fontSize(7.2)
         .fillColor(PALETTE.faint)
-        .text(`Page ${i + 1} of ${range.count}`, this.right - 72, textY, {
-          width: 72,
+        .text(`Page ${i + 1} of ${range.count}`, this.right - 66, textY, {
+          width: 66,
           align: "right",
           lineBreak: false,
         });
@@ -952,7 +980,7 @@ export interface GeneratedPdfResult {
 }
 
 /**
- * Template 1: Application Pipeline Status Report (Portrait).
+ * Template 1: Clean Compact Monochrome Application Pipeline Report (Portrait).
  */
 export async function buildPipelineStatusPdf(params: {
   userName: string;
@@ -961,9 +989,10 @@ export async function buildPipelineStatusPdf(params: {
   filtersSummary: string;
   includeNotes: boolean;
 }): Promise<GeneratedPdfResult> {
+  void params.planTier;
   const engine = new PdfLayoutEngine({
     landscape: false,
-    title: "FindGovAid Application Pipeline Report",
+    title: "Application Pipeline Report",
   });
 
   const activeCount = params.items.filter(
@@ -979,43 +1008,18 @@ export async function buildPipelineStatusPdf(params: {
       0
     );
 
-  engine.drawDocumentHeader({
-    kicker: "FindGovAid Member Workspace Export",
-    title: "Application Pipeline Status Report",
-    subtitle:
-      "Structured personal planning report summarizing tracked programs, checklists, deadlines, and official portal links.",
-    meta: [
-      { label: "Prepared For", value: params.userName },
-      { label: "Membership Plan", value: formatPlanLabel(params.planTier) },
-      { label: "Export Date (UTC)", value: engine.generatedDateIso },
-      { label: "Filters Applied", value: params.filtersSummary },
-    ],
+  engine.drawHeader({
+    title: "Application Pipeline Report",
+    metaLine: `Member: ${params.userName}  |  Date: ${engine.generatedDateIso}  |  Filter: ${params.filtersSummary}`,
   });
 
-  engine.drawKpiRow([
-    {
-      label: "Tracked Programs",
-      value: String(params.items.length),
-      hint: "In this filtered report",
-    },
-    {
-      label: "Active In-Progress",
-      value: String(activeCount),
-      hint: "Shortlist through drafting",
-    },
-    {
-      label: "Submitted / Waitlist",
-      value: String(submittedCount),
-      hint: "Awaiting agency review",
-    },
-    {
-      label: "Awarded Total Recorded",
-      value: `$${Math.round(awardedTotal).toLocaleString("en-US")}`,
-      hint: "From saved award entries",
-    },
-  ]);
+  engine.drawSummaryBar(
+    `Total Tracked: ${params.items.length}   |   Active: ${activeCount}   |   Submitted / Waitlisted: ${submittedCount}   |   Total Awarded: ${
+      awardedTotal > 0 ? formatAmountDisplay(awardedTotal) : "$0"
+    }`
+  );
 
-  // Nearest Deadlines Section
+  // Upcoming Deadlines (compact 4-column table)
   const now = new Date();
   const upcoming = params.items
     .filter((i) => {
@@ -1031,16 +1035,16 @@ export async function buildPipelineStatusPdf(params: {
       const db = new Date((b.customDeadlineAt ?? b.agencyCloseDate)!).getTime();
       return da - db;
     })
-    .slice(0, 5);
+    .slice(0, 6);
 
   if (upcoming.length > 0) {
-    engine.drawSectionHeading("Upcoming Deadlines (Next 5)");
+    engine.drawSectionHeading("Upcoming Deadlines");
     engine.drawTable(
       [
-        { key: "program", header: "Program", width: 230 },
+        { key: "program", header: "Program", width: 265 },
         { key: "stage", header: "Stage", width: 100 },
-        { key: "deadline", header: "Deadline (UTC)", width: 98 },
-        { key: "days", header: "Days Left", width: 96, align: "right" },
+        { key: "deadline", header: "Deadline", width: 95 },
+        { key: "days", header: "Remaining", width: 80, align: "right" },
       ],
       upcoming.map((item) => {
         const d = new Date((item.customDeadlineAt ?? item.agencyCloseDate)!);
@@ -1053,101 +1057,65 @@ export async function buildPipelineStatusPdf(params: {
             program: item.title,
             stage: STAGE_LABEL_MAP[item.stage],
             deadline: formatUtcDate(d),
-            days: `${daysLeft} day${daysLeft === 1 ? "" : "s"}`,
+            days: `${daysLeft}d`,
           },
-          highlightTone: daysLeft <= 7 ? "warn" : null,
         };
       })
     );
   }
 
-  engine.drawSectionHeading("Program Pipeline Breakdown");
+  engine.drawSectionHeading(`Tracked Programs (${params.items.length})`);
 
-  const tableRows: TableRowSpec[] = params.items.map((item) => {
-    const cat = getRegisteredCategoryByCode(item.primaryCategory);
-    const doneDocs = (item.checklistItems ?? []).filter((c) => c.completed).length;
-    const totalDocs = (item.checklistItems ?? []).length;
-    const deadlineDate = item.customDeadlineAt ?? item.agencyCloseDate;
-    const awardDisplay =
-      item.stage === "awarded" && item.actualAwardUsd !== null
-        ? `Awarded: ${formatCurrency(item.actualAwardUsd)}`
-        : item.estimatedAwardUsd !== null
-          ? `Est: ${formatCurrency(item.estimatedAwardUsd)}`
-          : "Amount varies";
+  if (params.items.length === 0) {
+    engine.drawFlowingParagraphs([
+      "No programs matched your current filter selection.",
+    ]);
+  } else {
+    params.items.forEach((item, idx) => {
+      const cat = getRegisteredCategoryByCode(item.primaryCategory);
+      const catLabel = cat
+        ? `${item.primaryCategory} ${cat.title}`
+        : `Category ${item.primaryCategory}`;
+      const doneDocs = (item.checklistItems ?? []).filter((c) => c.completed).length;
+      const totalDocs = (item.checklistItems ?? []).length;
+      const deadlineDate = item.customDeadlineAt ?? item.agencyCloseDate;
 
-    const subLines: TableRowSubLine[] = [];
-    if (isSafeHttpUrl(item.officialUrl)) {
-      subLines.push({
-        label: "Official Portal",
-        text: item.officialUrl,
-        link: item.officialUrl,
+      const amountDisplay =
+        item.stage === "awarded" && item.actualAwardUsd !== null
+          ? `Awarded ${formatAmountDisplay(item.actualAwardUsd)}`
+          : item.estimatedAwardUsd !== null
+            ? `Est. ${formatAmountDisplay(item.estimatedAwardUsd)}`
+            : "Amount varies";
+
+      const metaParts = [
+        `Category: ${catLabel}`,
+        `Agency: ${item.department || "Not listed"}`,
+        item.isLoanNotGrant ? "Repayable Loan" : "Grant / Aid",
+        `Priority: ${PRIORITY_LABEL_MAP[item.priority] ?? item.priority}`,
+        `Docs: ${doneDocs}/${totalDocs}`,
+        `Deadline: ${formatUtcDate(deadlineDate)}`,
+      ];
+      if (item.remindMeAt) {
+        metaParts.push(`Reminder: ${formatUtcDate(item.remindMeAt)}`);
+      }
+
+      engine.drawHorizontalPipelineRow({
+        indexLabel: String(idx + 1),
+        title: item.title,
+        rightBadgeText: `${STAGE_LABEL_MAP[item.stage]}  |  ${amountDisplay}`,
+        metaLine: metaParts.join("  |  "),
+        portalUrl: item.officialUrl,
+        portalRef: item.portalSubmissionRef || undefined,
+        notes: params.includeNotes ? item.notes : undefined,
       });
-    }
-    if (item.portalSubmissionRef) {
-      subLines.push({
-        label: "Tracking Ref",
-        text: item.portalSubmissionRef,
-      });
-    }
-    if (params.includeNotes && item.notes) {
-      subLines.push({
-        label: "Notes",
-        text: item.notes,
-      });
-    }
-
-    return {
-      cells: {
-        program: `${item.title}\nAgency: ${item.department || "See official portal"}`,
-        categoryType: `${cat ? cat.title : `Category ${item.primaryCategory}`}\n${
-          item.isLoanNotGrant ? "REPAYABLE LOAN" : "Grant / Non-Repayable Aid"
-        }`,
-        stagePriority: `${STAGE_LABEL_MAP[item.stage]}\nPriority: ${
-          PRIORITY_LABEL_MAP[item.priority] ?? item.priority
-        }`,
-        docsDeadline: `Docs: ${doneDocs}/${totalDocs} ready\nDue: ${formatUtcDate(
-          deadlineDate
-        )}`,
-        value: awardDisplay,
-      },
-      subLines,
-      highlightTone:
-        item.stage === "awarded"
-          ? "success"
-          : item.isLoanNotGrant
-            ? "warn"
-            : null,
-    };
-  });
-
-  engine.drawTable(
-    [
-      { key: "program", header: "Program & Agency", width: 162 },
-      { key: "categoryType", header: "Category & Type", width: 108 },
-      { key: "stagePriority", header: "Stage & Priority", width: 88 },
-      { key: "docsDeadline", header: "Docs & Deadline", width: 92 },
-      { key: "value", header: "Est. / Awarded", width: 74, align: "right" },
-    ],
-    tableRows,
-    {
-      emptyMessage:
-        "No pipeline items matched your filter selection. Save opportunities from Aid & Grant Matcher or add a custom grant in /dashboard/pipeline.",
-    }
-  );
-
-  engine.drawCallout({
-    title: "Privacy & Submission Reminder",
-    tone: "info",
-    lines: [
-      "FindGovAid never stores SSNs, tax return PDFs, bank routing numbers, or agency portal passwords. Verify eligibility rules on each official .gov portal before submitting.",
-    ],
-  });
+    });
+  }
 
   const buffer = await engine.finalizeToBuffer();
   return {
     buffer,
     filename: sanitizeDownloadFilename(
-      `findgovaid-pipeline-report-${engine.generatedDateIso}.pdf`
+      `grabgrant-pipeline-${engine.generatedDateIso}.pdf`
     ),
     itemCount: params.items.length,
     targetIds: params.items.map((i) => String(i._id)),
@@ -1197,101 +1165,67 @@ export interface BriefExportTarget {
 }
 
 /**
- * Template 2: Single-Grant Readiness & Checklist Packet (Portrait).
+ * Template 2: Clean Monochrome Single-Grant Readiness & Checklist Packet (Portrait).
  */
 export async function buildOpportunityPacketPdf(params: {
   userName: string;
   planTier: PlanTier;
   target: BriefExportTarget;
 }): Promise<GeneratedPdfResult> {
+  void params.planTier;
   const { target } = params;
   const cat = getRegisteredCategoryByCode(target.primaryCategory);
   const engine = new PdfLayoutEngine({
     landscape: false,
-    title: `${target.title} - Readiness & Checklist Packet`,
+    title: `${target.title} - Program Readiness Packet`,
   });
 
-  engine.drawDocumentHeader({
-    kicker: `Readiness & Checklist Packet | ${target.sourceLabel}`,
+  engine.drawHeader({
     title: target.title,
-    subtitle: `${target.department || "Official Administering Agency"} | ${
-      cat ? cat.title : `Category ${target.primaryCategory}`
-    }`,
-    meta: [
-      { label: "Prepared For", value: params.userName },
-      { label: "Membership Plan", value: formatPlanLabel(params.planTier) },
-      { label: "Status / Scope", value: `${target.status.toUpperCase()} (${target.governmentLevel})` },
-      { label: "Generated (UTC)", value: engine.generatedDateIso },
-    ],
+    metaLine: `${target.department}  |  ${
+      cat ? `${target.primaryCategory} ${cat.title}` : `Category ${target.primaryCategory}`
+    }  |  Prepared for ${params.userName} (${engine.generatedDateIso})`,
   });
 
   if (target.isLoanNotGrant) {
-    engine.drawCallout({
-      title: "Important Classification Notice: Repayable Loan Program",
-      tone: "warn",
-      lines: [
-        "This program is classified as a repayable loan or credit obligation rather than a non-repayable grant. Confirm interest rates, deferment rules, and repayment terms on the official portal before accepting funds.",
-      ],
-    });
+    engine.drawNoteBox("Notice: Repayable Loan Program", [
+      "Classified as a repayable loan rather than a non-repayable grant. Verify interest rate and repayment terms on the official portal before accepting.",
+    ]);
   }
 
-  engine.drawSectionHeading("Official Portal Links & Key Facts");
+  engine.drawSectionHeading("Official Portal & Key Facts");
   engine.drawKeyValueGrid(
     [
       {
-        label: "Primary Application Portal",
-        value: target.officialApplicationUrl || "See official source URL",
+        label: "Official Application Portal",
+        value: target.officialApplicationUrl || "See reference URL",
         link: target.officialApplicationUrl,
       },
       {
-        label: "Official Reference URL",
-        value: target.officialSourceUrl || target.officialApplicationUrl || "Not specified",
+        label: "Official Source URL",
+        value: target.officialSourceUrl || target.officialApplicationUrl || "Not listed",
         link: target.officialSourceUrl || target.officialApplicationUrl,
       },
       {
-        label: "Benefit Range / Format",
-        value: `${target.benefitDisplayText || "Varies by household / award"} (${target.assistanceType})`,
+        label: "Benefit / Aid Type",
+        value: `${target.benefitDisplayText} (${target.assistanceType})`,
       },
       {
-        label: "Dates & Renewal Cycle",
-        value: `Close: ${formatUtcDate(target.customDeadline ?? target.closeDate)} | Open: ${formatUtcDate(target.openDate)}${target.renewalPeriod ? ` | Renewal: ${target.renewalPeriod}` : ""}`,
+        label: "Dates & Renewal",
+        value: `Deadline: ${formatUtcDate(target.customDeadline ?? target.closeDate)} | Open: ${formatUtcDate(target.openDate)}${target.renewalPeriod ? ` | Cycle: ${target.renewalPeriod}` : ""}`,
       },
       {
-        label: "Geographic Coverage",
-        value: `${target.geographyScope}${target.states.length > 0 ? ` (${target.states.slice(0, 8).join(", ")}${target.states.length > 8 ? ` +${target.states.length - 8} more` : ""})` : ""}`,
+        label: "Coverage & Audience",
+        value: `${target.governmentLevel} (${target.geographyScope})${
+          target.states.length > 0 ? ` [${target.states.slice(0, 6).join(", ")}${target.states.length > 6 ? ` +${target.states.length - 6}` : ""}]` : ""
+        }`,
       },
       {
-        label: "Target Audience",
-        value:
-          target.audienceTypes.length > 0
-            ? target.audienceTypes.join(", ")
-            : "See agency eligibility section",
+        label: target.pipelineStage ? "Stage & Confirmation Ref #" : "Confirmation Ref #",
+        value: target.pipelineStage
+          ? `${STAGE_LABEL_MAP[target.pipelineStage]} (${PRIORITY_LABEL_MAP[target.pipelinePriority ?? "medium"] ?? "Medium"}) | Ref: ${target.portalSubmissionRef || "____________"}`
+          : "________________________ (Record agency tracking ID)",
       },
-      ...(target.pipelineStage
-        ? [
-            {
-              label: "Saved Pipeline Stage",
-              value: `${STAGE_LABEL_MAP[target.pipelineStage]} (Priority: ${
-                PRIORITY_LABEL_MAP[target.pipelinePriority ?? "medium"] ?? "Medium"
-              })`,
-            },
-            {
-              label: "Confirmation / Portal Ref #",
-              value:
-                target.portalSubmissionRef ||
-                "________________________ (Fill when submitted)",
-            },
-          ]
-        : [
-            {
-              label: "Agency Confirmation Ref #",
-              value: "________________________ (Record tracking ID here after filing)",
-            },
-            {
-              label: "Submitted Date / Reviewer",
-              value: "____ / ____ / ______ | Caseworker: ________________",
-            },
-          ]),
     ],
     2
   );
@@ -1306,11 +1240,11 @@ export async function buildOpportunityPacketPdf(params: {
     engine.drawFlowingParagraphs(paras);
   }
 
-  engine.drawSectionHeading("Eligibility & Income Rules");
+  engine.drawSectionHeading("Eligibility Rules");
   const eligParas: string[] = [];
   if (target.eligibilitySummary) eligParas.push(target.eligibilitySummary);
   if (target.incomeRequirements) {
-    eligParas.push(`Income / Financial Threshold: ${target.incomeRequirements}`);
+    eligParas.push(`Income Threshold: ${target.incomeRequirements}`);
   }
   if (eligParas.length > 0) {
     engine.drawFlowingParagraphs(eligParas);
@@ -1319,35 +1253,27 @@ export async function buildOpportunityPacketPdf(params: {
     engine.drawFlowingParagraphs(target.eligibilityCriteria, { bullet: true });
   } else if (eligParas.length === 0) {
     engine.drawFlowingParagraphs([
-      "Verify detailed household, residency, or entity criteria directly on the official portal above.",
+      "Verify full household or organization eligibility rules on the official portal.",
     ]);
   }
 
   for (const notice of target.notices) {
-    engine.drawCallout({
-      title: `Agency Notice: ${notice.title}`,
-      tone: notice.severity === "info" ? "info" : "warn",
-      lines: [notice.body],
-    });
+    engine.drawNoteBox(`Agency Notice: ${notice.title}`, [notice.body]);
   }
 
   if (target.pipelineStage === "archived" && target.appealGuide) {
-    engine.drawCallout({
-      title: `Appeal & Reconsideration Guide: ${target.appealGuide.programArea}`,
-      tone: "warn",
-      lines: [
-        `Typical Window: ${target.appealGuide.typicalWindow}`,
-        ...target.appealGuide.actionSteps.map((s, idx) => `${idx + 1}. ${s}`),
-        `Free Help: ${target.appealGuide.freeAdvocateLabel} | ${target.appealGuide.scamWarning}`,
-      ],
-    });
+    engine.drawNoteBox(`Appeal Guide: ${target.appealGuide.programArea}`, [
+      `Reconsideration Window: ${target.appealGuide.typicalWindow}`,
+      ...target.appealGuide.actionSteps.map((s, idx) => `${idx + 1}. ${s}`),
+      `Free Assistance: ${target.appealGuide.freeAdvocateLabel}`,
+    ]);
   }
 
-  engine.drawSectionHeading("Printable Document Readiness Checklist");
+  engine.drawSectionHeading("Document Readiness Checklist");
   engine.drawChecklist(target.checklistItems);
 
   if (target.applicationProcedure.length > 0) {
-    engine.drawSectionHeading("Step-by-Step Application Procedure");
+    engine.drawSectionHeading("Application Steps");
     engine.drawFlowingParagraphs(
       target.applicationProcedure.map((step, i) => `${i + 1}. ${step}`)
     );
@@ -1378,23 +1304,19 @@ export async function buildOpportunityPacketPdf(params: {
       });
       return { cells };
     });
-    engine.drawTable(cols, rows, { fontSize: 8 });
+    engine.drawTable(cols, rows, { fontSize: 7.8 });
   }
 
   if (target.notes) {
-    engine.drawSectionHeading("Personal Planning Notes");
-    engine.drawCallout({
-      title: "Saved Workspace Notes",
-      tone: "info",
-      lines: [target.notes],
-    });
+    engine.drawSectionHeading("Saved Planning Notes");
+    engine.drawFlowingParagraphs([target.notes]);
   }
 
   const buffer = await engine.finalizeToBuffer();
   return {
     buffer,
     filename: sanitizeDownloadFilename(
-      `findgovaid-packet-${target.title.slice(0, 48)}-${engine.generatedDateIso}.pdf`
+      `grabgrant-packet-${target.title.slice(0, 48)}-${engine.generatedDateIso}.pdf`
     ),
     itemCount: 1,
     targetIds: [target.id],
@@ -1421,34 +1343,24 @@ export interface CompareProgramRow {
 }
 
 /**
- * Template 3: Side-by-Side Comparison Matrix (Landscape, 2-4 columns per sheet).
- * Automatically chunks 5-6 Premium items into clean multi-page groups so columns
- * never squeeze or overlap.
+ * Template 3: Clean Monochrome Side-by-Side Comparison Matrix (Landscape).
  */
 export async function buildComparisonMatrixPdf(params: {
   userName: string;
   planTier: PlanTier;
   programs: CompareProgramRow[];
 }): Promise<GeneratedPdfResult> {
+  void params.planTier;
   const engine = new PdfLayoutEngine({
     landscape: true,
-    title: "FindGovAid Side-by-Side Program Comparison",
+    title: "Side-by-Side Program Comparison",
   });
 
-  engine.drawDocumentHeader({
-    kicker: "FindGovAid Decision Matrix",
-    title: "Side-by-Side Aid & Grant Comparison",
-    subtitle:
-      "Clean attribute matrix across selected programs to compare award ranges, deadlines, loan-vs-grant rules, and document load.",
-    meta: [
-      { label: "Prepared For", value: params.userName },
-      { label: "Membership Plan", value: formatPlanLabel(params.planTier) },
-      { label: "Programs Compared", value: String(params.programs.length) },
-      { label: "Export Date (UTC)", value: engine.generatedDateIso },
-    ],
+  engine.drawHeader({
+    title: "Side-by-Side Program Comparison",
+    metaLine: `Member: ${params.userName}  |  Programs: ${params.programs.length}  |  Date: ${engine.generatedDateIso}`,
   });
 
-  // Render at most 4 programs side-by-side per matrix so every column stays spacious (~145pt+)
   const chunkSize = 4;
   for (let start = 0; start < params.programs.length; start += chunkSize) {
     const group = params.programs.slice(start, start + chunkSize);
@@ -1457,11 +1369,11 @@ export async function buildComparisonMatrixPdf(params: {
     }
     if (params.programs.length > chunkSize) {
       engine.drawSectionHeading(
-        `Comparison Matrix (${start + 1} - ${start + group.length} of ${params.programs.length})`
+        `Matrix (${start + 1} - ${start + group.length} of ${params.programs.length})`
       );
     }
 
-    const attrColW = 128;
+    const attrColW = 122;
     const progColW = (engine.contentWidth - attrColW) / group.length;
     const columns: TableColumnSpec[] = [
       { key: "attribute", header: "Criteria", width: attrColW },
@@ -1475,24 +1387,16 @@ export async function buildComparisonMatrixPdf(params: {
     const attributes: Array<{
       label: string;
       getter: (p: CompareProgramRow) => string;
-      warnIf?: (group: CompareProgramRow[]) => boolean;
     }> = [
-      { label: "Administering Agency", getter: (p) => p.department || "See portal" },
+      { label: "Agency", getter: (p) => p.department || "See portal" },
       { label: "Category", getter: (p) => p.categoryTitle },
-      {
-        label: "Level & Coverage",
-        getter: (p) => `${p.governmentLevel} | ${p.statesSummary}`,
-      },
-      {
-        label: "Aid Classification",
-        getter: (p) => p.aidTypeLabel,
-        warnIf: (grp) => grp.some((g) => g.isLoanNotGrant),
-      },
+      { label: "Level & Scope", getter: (p) => `${p.governmentLevel} | ${p.statesSummary}` },
+      { label: "Aid Type", getter: (p) => p.aidTypeLabel },
       { label: "Benefit / Award", getter: (p) => p.benefitRange },
       { label: "Status & Deadline", getter: (p) => `${p.status} | ${p.closeDateText}` },
       { label: "Eligibility Rules", getter: (p) => p.eligibilitySummary },
       { label: "Required Docs", getter: (p) => p.docsSummary },
-      { label: "Workspace Stage", getter: (p) => p.pipelineStageText },
+      { label: "Pipeline Stage", getter: (p) => p.pipelineStageText },
     ];
 
     const matrixRows: TableRowSpec[] = attributes.map((attr) => {
@@ -1500,21 +1404,16 @@ export async function buildComparisonMatrixPdf(params: {
       group.forEach((prog, idx) => {
         cells[`p${idx}`] = attr.getter(prog);
       });
-      return {
-        cells,
-        highlightTone: attr.warnIf?.(group) ? "warn" : null,
-      };
+      return { cells };
     });
 
-    // Dedicated Full-Width Clickable Portal Links section right below matrix rows
-    // so long URLs are always 100% clickable and never truncated inside narrow columns.
-    engine.drawTable(columns, matrixRows, { fontSize: 8.1 });
+    engine.drawTable(columns, matrixRows, { fontSize: 7.9 });
 
-    engine.drawSectionHeading("Direct Official Portals for Compared Programs", 40);
+    engine.drawSectionHeading("Official Portal Links", 32);
     engine.drawKeyValueGrid(
       group.map((prog) => ({
         label: prog.title,
-        value: prog.officialUrl || "Official portal URL not listed",
+        value: prog.officialUrl || "Official URL not listed",
         link: prog.officialUrl,
       })),
       Math.min(2, group.length)
@@ -1525,23 +1424,12 @@ export async function buildComparisonMatrixPdf(params: {
   return {
     buffer,
     filename: sanitizeDownloadFilename(
-      `findgovaid-compare-${params.programs.length}-programs-${engine.generatedDateIso}.pdf`
+      `grabgrant-compare-${params.programs.length}-programs-${engine.generatedDateIso}.pdf`
     ),
     itemCount: params.programs.length,
     targetIds: params.programs.map((p) => p.id),
     titleSummary: `Comparison (${params.programs.length} programs)`,
   };
-}
-
-/**
- * Helper converting an Opportunity doc (optionally paired with a PipelineItem doc)
- * into a unified BriefExportTarget without fabricating any missing fields.
- */
-function formatHumanEnum(raw: string | null | undefined, fallback = "Not specified"): string {
-  if (!raw) return fallback;
-  const cleaned = String(raw).replace(/_/g, " ").trim();
-  if (!cleaned) return fallback;
-  return cleaned.replace(/\b[a-z]/g, (ch) => ch.toUpperCase());
 }
 
 export function buildBriefTargetFromDocs(params: {
@@ -1567,8 +1455,9 @@ export function buildBriefTargetFromDocs(params: {
 
   const benefitDisplayText =
     opportunity?.benefitAmount?.displayText ||
-    (pipelineItem?.estimatedAwardUsd
-      ? `Est. ${formatCurrency(pipelineItem.estimatedAwardUsd)}`
+    (pipelineItem?.estimatedAwardUsd !== null &&
+    pipelineItem?.estimatedAwardUsd !== undefined
+      ? `Est. ${formatAmountDisplay(pipelineItem.estimatedAwardUsd)}`
       : "Varies / Check agency schedule");
 
   return {
@@ -1606,7 +1495,8 @@ export function buildBriefTargetFromDocs(params: {
     benefitDisplayText,
     openDate: opportunity?.dates?.openDate ?? null,
     closeDate: opportunity?.dates?.closeDate ?? null,
-    customDeadline: pipelineItem?.customDeadlineAt ?? pipelineItem?.agencyCloseDate ?? null,
+    customDeadline:
+      pipelineItem?.customDeadlineAt ?? pipelineItem?.agencyCloseDate ?? null,
     renewalPeriod: opportunity?.dates?.renewalPeriod ?? "",
     summary: opportunity?.summary ?? "",
     description: opportunity?.description ?? "",

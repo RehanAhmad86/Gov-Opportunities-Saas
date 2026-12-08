@@ -120,7 +120,7 @@ export default function ContactSection() {
               <div className="mt-6 space-y-2.5">
                 <div className="rounded-xl border border-[#4c3525] bg-[#2b1d14] px-3.5 py-2.5 text-[11px] leading-relaxed text-[#decbb7]">
                   <strong className="text-[#e7ba8c]">Important Boundary:</strong>{" "}
-                  FindGovAid provides discovery tools only. We cannot submit benefit
+                  GrabGrant provides discovery tools only. We cannot submit benefit
                   or grant applications on your behalf—always apply directly on
                   official government sites.
                 </div>

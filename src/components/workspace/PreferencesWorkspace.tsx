@@ -306,7 +306,7 @@ export default function PreferencesWorkspace({
           <span>
             {!user.email
               ? "Add an email address on your account before enabling automated grant digest emails."
-              : "Verify your email address so FindGovAid can deliver scheduled grant alerts & deadline warnings."}
+              : "Verify your email address so GrabGrant can deliver scheduled grant alerts & deadline warnings."}
           </span>
           <Link
             href="/account"
@@ -473,7 +473,7 @@ export default function PreferencesWorkspace({
                   href="/pricing"
                   className="text-xs font-semibold text-[#8a572a] hover:underline"
                 >
-                  Unlock up to 17 categories →
+                  Unlock all categories →
                 </Link>
               ) : null}
             </div>

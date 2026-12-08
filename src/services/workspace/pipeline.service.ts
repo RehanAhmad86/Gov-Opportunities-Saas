@@ -65,6 +65,7 @@ export function serializePipelineItem(
       typeof doc.actualAwardUsd === "number" ? doc.actualAwardUsd : null,
     agencyCloseDate: toIsoOrNull(doc.agencyCloseDate),
     customDeadlineAt: toIsoOrNull(doc.customDeadlineAt),
+    remindMeAt: toIsoOrNull(doc.remindMeAt),
     stage,
     priority: (doc.priority as PipelinePriority) ?? "medium",
     submittedAt: toIsoOrNull(doc.submittedAt),
@@ -211,7 +212,10 @@ export async function createPipelineItem(
       estimatedAwardUsd:
         opp.benefitAmount?.maxAmount ?? opp.benefitAmount?.minAmount ?? null,
       agencyCloseDate: opp.dates?.closeDate ?? null,
-      customDeadlineAt: opp.dates?.closeDate ?? null,
+      customDeadlineAt:
+        opp.dates?.closeDate ??
+        (input.customDeadlineAt ? new Date(input.customDeadlineAt) : null),
+      remindMeAt: input.remindMeAt ? new Date(input.remindMeAt) : null,
       stage: "shortlisted",
       priority: input.priority,
       checklistItems,
@@ -233,6 +237,11 @@ export async function createPipelineItem(
     throw new AuthError("Invalid customDeadlineAt date.", 400);
   }
 
+  const remindDate = input.remindMeAt ? new Date(input.remindMeAt) : null;
+  if (remindDate && Number.isNaN(remindDate.getTime())) {
+    throw new AuthError("Invalid remindMeAt date.", 400);
+  }
+
   const created = await PipelineItemModel.create({
     userId: user.id,
     sourceType: "manual_custom",
@@ -243,6 +252,7 @@ export async function createPipelineItem(
     isLoanNotGrant: Boolean(input.isLoanNotGrant),
     estimatedAwardUsd: input.estimatedAwardUsd ?? null,
     customDeadlineAt: deadline,
+    remindMeAt: remindDate,
     stage: "shortlisted",
     priority: input.priority,
     checklistItems: buildStarterChecklist(
@@ -298,6 +308,15 @@ export async function updatePipelineItem(
     }
   }
 
+  if (patch.title !== undefined) item.title = patch.title;
+  if (patch.department !== undefined) item.department = patch.department;
+  if (patch.primaryCategory !== undefined) {
+    item.primaryCategory = patch.primaryCategory;
+  }
+  if (patch.officialUrl !== undefined) item.officialUrl = patch.officialUrl;
+  if (patch.isLoanNotGrant !== undefined) {
+    item.isLoanNotGrant = patch.isLoanNotGrant;
+  }
   if (patch.priority) item.priority = patch.priority;
   if (patch.estimatedAwardUsd !== undefined) {
     item.estimatedAwardUsd = patch.estimatedAwardUsd;
@@ -309,6 +328,18 @@ export async function updatePipelineItem(
     item.customDeadlineAt = patch.customDeadlineAt
       ? new Date(patch.customDeadlineAt)
       : null;
+  }
+  if (patch.remindMeAt !== undefined) {
+    item.remindMeAt = patch.remindMeAt ? new Date(patch.remindMeAt) : null;
+  }
+  if (patch.submittedAt !== undefined) {
+    item.submittedAt = patch.submittedAt ? new Date(patch.submittedAt) : null;
+  }
+  if (patch.decisionAt !== undefined) {
+    item.decisionAt = patch.decisionAt ? new Date(patch.decisionAt) : null;
+  }
+  if (patch.awardedAt !== undefined) {
+    item.awardedAt = patch.awardedAt ? new Date(patch.awardedAt) : null;
   }
   if (patch.denialReasonCode !== undefined) {
     item.denialReasonCode = patch.denialReasonCode;

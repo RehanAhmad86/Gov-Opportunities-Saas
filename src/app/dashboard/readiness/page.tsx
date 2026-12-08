@@ -9,7 +9,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { listAndSeedReadinessItems } from "@/services/workspace/readiness.service";
 
 export const metadata: Metadata = {
-  title: "Document Readiness & Track B SAM.gov Validator — FindGovAid",
+  title: "Document Readiness & Track B SAM.gov Validator — GrabGrant",
   description:
     "Track 30-day household document freshness, annual SAM.gov UEI readiness, and Grants.gov attachment filename rules without storing raw PII.",
 };

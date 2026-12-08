@@ -17,9 +17,9 @@ interface PdfDownloadButtonProps {
 }
 
 function parseFilenameFromHeader(header: string | null): string {
-  if (!header) return "findgovaid-export.pdf";
+  if (!header) return "grabgrant-export.pdf";
   const match = header.match(/filename="?([^"]+)"?/i);
-  return match?.[1] || "findgovaid-export.pdf";
+  return match?.[1] || "grabgrant-export.pdf";
 }
 
 export default function PdfDownloadButton({

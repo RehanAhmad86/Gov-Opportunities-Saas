@@ -12,9 +12,9 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { listMemberMissingGrantRequests } from "@/services/concierge/missing-grant-request.service";
 
 export const metadata: Metadata = {
-  title: "Custom Grant Requests — FindGovAid",
+  title: "Custom Grant Requests — GrabGrant",
   description:
-    "Request personalized missing-grant and county-aid research from FindGovAid and import curated options directly into your application pipeline.",
+    "Request personalized missing-grant and county-aid research from GrabGrant and import curated options directly into your application pipeline.",
 };
 
 async function RequestsLiveBody() {

@@ -16,11 +16,16 @@ export function serializeAuthUser(doc: Record<string, unknown>): AuthUserDTO {
   const emailVerifiedAt = toIsoOrNull(doc.emailVerifiedAt);
   const phoneVerifiedAt = toIsoOrNull(doc.phoneVerifiedAt);
 
+  const rawFullName = String(doc.fullName ?? "").trim();
+  const rawDisplayName = String(doc.displayName ?? "").trim();
+  const emailStr = doc.email ? String(doc.email) : null;
+  const emailAlias = emailStr ? emailStr.split("@")[0]?.slice(0, 40) : "";
+
   return {
     id: String(doc._id),
-    fullName: String(doc.fullName ?? ""),
-    displayName: String(doc.displayName ?? doc.fullName ?? ""),
-    email: doc.email ? String(doc.email) : null,
+    fullName: rawFullName,
+    displayName: rawDisplayName || rawFullName || emailAlias || "Member",
+    email: emailStr,
     phoneMasked: maskPhone(doc.phoneE164 ? String(doc.phoneE164) : null),
     primaryContactChannel:
       doc.primaryContactChannel === "phone" ? "phone" : "email",
@@ -56,6 +61,7 @@ export function serializeAuthUser(doc: Record<string, unknown>): AuthUserDTO {
       savedCalculationsCount: Number(usage.savedCalculationsCount ?? 0),
       readinessItemsCount: Number(usage.readinessItemsCount ?? 0),
       activeRenewalsCount: Number(usage.activeRenewalsCount ?? 0),
+      freeSearchesUsed: Number(usage.freeSearchesUsed ?? 0),
     },
     calendarFeedEnabled: Boolean(cal.enabled),
   };

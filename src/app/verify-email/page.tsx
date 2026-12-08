@@ -5,8 +5,8 @@ import AuthShell from "@/components/auth/AuthShell";
 import VerifyEmailPanel from "@/components/auth/VerifyEmailPanel";
 
 export const metadata: Metadata = {
-  title: "Verify Email — FindGovAid",
-  description: "Verify your email address on FindGovAid.",
+  title: "Verify Email — GrabGrant",
+  description: "Verify your email address on GrabGrant.",
 };
 
 async function VerifyBody({

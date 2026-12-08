@@ -11,13 +11,14 @@ import {
   getUserEntitlementSummary,
   refreshUsageWindowIfExpired,
 } from "@/lib/auth/entitlements";
+import { sanitizeNextPath } from "@/lib/auth/safe-redirect";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getActiveSubscriptionForUser } from "@/services/billing/subscription.service";
 
 export const metadata: Metadata = {
-  title: "Billing, Plan & Quotas — FindGovAid",
+  title: "Billing, Plan & Quotas — GrabGrant",
   description:
-    "View your active FindGovAid membership tier, monthly PDF & sourcing quotas, and renewal settings.",
+    "View your active GrabGrant membership tier, monthly PDF & sourcing quotas, and renewal settings.",
 };
 
 async function BillingLiveBody({
@@ -40,6 +41,8 @@ async function BillingLiveBody({
   const checkoutStatus = Array.isArray(sp.checkout)
     ? sp.checkout[0]
     : sp.checkout;
+  const rawReturnTo = Array.isArray(sp.returnTo) ? sp.returnTo[0] : sp.returnTo;
+  const returnTo = rawReturnTo ? sanitizeNextPath(rawReturnTo, "") : "";
 
   return (
     <BillingPortalPanel
@@ -47,6 +50,7 @@ async function BillingLiveBody({
       entitlements={entitlements}
       subscription={subscription}
       checkoutStatus={checkoutStatus}
+      returnTo={returnTo || undefined}
     />
   );
 }

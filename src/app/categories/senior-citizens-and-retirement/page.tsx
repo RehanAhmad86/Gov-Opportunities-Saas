@@ -6,6 +6,11 @@ import Cat15Workspace from "@/components/categories/cat15/Cat15Workspace";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
 import { ChevronLeftIcon, LayersIcon, ShieldCheckIcon } from "@/components/ui/Icons";
+import { prepareGatedCategorySsrContext } from "@/lib/auth/category-gate";
+import {
+  redactCategoryListingData,
+  redactProviderListingData,
+} from "@/lib/auth/content-access";
 import { formatCompactUsd } from "@/lib/formatting/display";
 import {
   parseCat15OpportunitiesQuery,
@@ -21,7 +26,7 @@ import {
 
 export const metadata: Metadata = {
   title:
-    "Senior Citizens, Retirement, PBGC Pensions, PACE & $6k Tax Relief (Cat. 15) — FindGovAid",
+    "Senior Citizens, Retirement, PBGC Pensions, PACE & $6k Tax Relief (Cat. 15) — GrabGrant",
   description:
     "Discover Social Security retirement & SSI Aged (2027 +3.6% COLA), PBGC & EBSA lost pension recovery, Medicare PACE (55+), OBBBA $6,000 senior deduction, 50-state senior property tax freezes & renter rebates, OAA Meals, SCSEP & CMS Home Health providers.",
 };
@@ -67,7 +72,11 @@ async function Cat15LiveBody({
   await connection();
   const sp = await searchParams;
   const initialTab = parseCat15TabParam(sp.tab);
-  const initialFilters = parseCat15OpportunitiesQuery(sp);
+  const gateCtx = await prepareGatedCategorySsrContext({
+      searchParams: sp,
+      parseFilters: parseCat15OpportunitiesQuery,
+    });
+    const initialFilters = gateCtx.filters;
 
   const [
     stats,
@@ -86,7 +95,7 @@ async function Cat15LiveBody({
       housingStatus: initialFilters.housingStatus === "renter" ? "renter" : "homeowner",
     }),
     queryCat15Opportunities(initialFilters),
-    queryCat15Providers({ page: 1, limit: 18 }),
+    queryCat15Providers({ page: 1, limit: gateCtx.providerLimit }),
     queryCat15AlertsAndFunding({ page: 1, limit: 12 }),
   ]);
 
@@ -138,9 +147,16 @@ async function Cat15LiveBody({
           initialTab={initialTab}
           stats={stats}
           initialQuickCheck={initialQuickCheck}
-          initialOpportunities={{ ...initialOpportunities, filters: initialFilters }}
-          initialProviders={initialProviders}
+          initialOpportunities={{
+            ...redactCategoryListingData(initialOpportunities, gateCtx.user),
+            filters: initialFilters,
+          }}
+          initialProviders={redactProviderListingData(initialProviders, gateCtx.user)}
           initialAlerts={initialAlerts}
+          initialLockedPreview={!gateCtx.isPaid}
+          initialIsGuest={gateCtx.isGuest}
+          initialSearchTrial={gateCtx.searchTrial}
+          initialSearchBlocked={gateCtx.searchBlocked}
         />
       </div>
     </>
@@ -162,7 +178,7 @@ export default function SeniorCitizensAndRetirementPage(
                 className="inline-flex items-center gap-1.5 rounded-full border border-[#5c3e2a] bg-[#2f2016] px-3 py-1 text-xs font-medium text-[#decbb7] transition-colors hover:bg-[#3c291d] hover:text-[#fbf7f2]"
               >
                 <ChevronLeftIcon size={14} />
-                <span>All 17 Categories</span>
+                <span>All Categories</span>
               </Link>
 
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-950/60 px-3 py-1 text-[11px] font-semibold text-emerald-200">

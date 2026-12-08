@@ -52,6 +52,7 @@ export interface OpportunityListItemDTO {
   officialSourceUrl: string;
   keyFacts: CanonicalKeyFact[];
   lastVerifiedAt: string;
+  isLockedPreview?: boolean;
 }
 
 export interface ServiceProviderDTO {
@@ -75,6 +76,7 @@ export interface ServiceProviderDTO {
   notes: string | null;
   officialUrl: string;
   lastVerifiedAt: string;
+  isLockedPreview?: boolean;
 }
 
 export interface AlnFundingDTO {
@@ -118,6 +120,13 @@ export interface OpportunityDetailDTO extends OpportunityListItemDTO {
   linkedProviders: ServiceProviderDTO[];
   alnFunding: AlnFundingDTO[];
   relatedAlerts: PolicyAlertDTO[];
+  lockedCounts?: {
+    docsCount: number;
+    stepsCount: number;
+    rulesCount: number;
+    tablesCount: number;
+    providersCount: number;
+  };
 }
 
 export interface FplGuidelineDTO {
@@ -178,6 +187,10 @@ export interface PaginationMeta {
   totalPages: number;
   hasNextPage: boolean;
   hasPrevPage: boolean;
+  shownCount?: number;
+  hiddenCount?: number;
+  isGuestPreview?: boolean;
+  isLockedPreview?: boolean;
 }
 
 export interface Cat01FacetCounts {

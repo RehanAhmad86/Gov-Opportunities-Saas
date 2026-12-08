@@ -1,8 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
+import {
+  hasPaidPlanAccess,
+  redactOpportunityDetail,
+} from "@/lib/auth/content-access";
+import { getCurrentUser } from "@/lib/auth/session";
 import { getCat01OpportunityBySlug } from "@/services/cat01/opportunity-query.service";
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   ctx: RouteContext<"/api/cat-01/opportunities/[slug]">
 ) {
   try {
@@ -23,7 +28,13 @@ export async function GET(
       );
     }
 
-    return NextResponse.json({ ok: true, item: detail });
+    const user = (await getCurrentUser(request))?.user ?? null;
+    const isPaid = hasPaidPlanAccess(user);
+    return NextResponse.json({
+      ok: true,
+      item: redactOpportunityDetail(detail, user),
+      isLockedPreview: !isPaid,
+    });
   } catch (error) {
     console.error("[GET /api/cat-01/opportunities/[slug]]", error);
     return NextResponse.json(

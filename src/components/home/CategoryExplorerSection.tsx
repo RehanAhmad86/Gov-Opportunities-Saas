@@ -130,7 +130,7 @@ export default function CategoryExplorerSection() {
   return (
     <section
       id="categories"
-      className="scroll-mt-16 border-b border-[#e4d8c8] bg-[#faf6f0] py-8 sm:py-11 lg:py-12"
+      className="scroll-mt-16 border-b border-[#e4d8c8] bg-[#faf6f0] py-6 sm:py-8 lg:py-9"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Clean Aligned Section Header */}
@@ -138,10 +138,10 @@ export default function CategoryExplorerSection() {
           <div className="min-w-0 max-w-2xl">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-[#d6c5af] bg-[#f3ece2] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#5c371d]">
               <LayersIcon size={12} className="shrink-0" />
-              <span>17 Verified Public Support Domains</span>
+              <span>Aid &amp; Grant Categories</span>
             </div>
-            <h2 className="mt-2 text-xl font-semibold tracking-tight text-[#1f140e] sm:text-3xl">
-              Explore live programs, grants &amp; calculators.
+            <h2 className="mt-2 text-xl font-semibold tracking-tight text-[#1f140e] sm:text-2xl">
+              Explore programs, grants &amp; calculators.
             </h2>
           </div>
 

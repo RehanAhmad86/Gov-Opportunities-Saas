@@ -74,6 +74,34 @@ html {
   }
 }
 
+@keyframes modalBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+  }
+}
+
+.anim-modal-backdrop {
+  animation: modalBackdropIn 0.2s ease-out both;
+}
+
+.anim-modal-panel {
+  animation: modalPanelIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 .animate-hero-float {
   animation: heroFloat 5.5s ease-in-out infinite;
 }
@@ -126,6 +154,8 @@ html {
   }
   .animate-hero-float,
   .anim-fade-up,
+  .anim-modal-backdrop,
+  .anim-modal-panel,
   .marquee-track-left,
   .marquee-track-right {
     animation: none;

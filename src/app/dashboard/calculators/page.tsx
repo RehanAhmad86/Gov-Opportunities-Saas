@@ -12,7 +12,7 @@ import { listRenewalTrackers } from "@/services/workspace/renewals.service";
 import { evaluateUserStackingReport } from "@/services/workspace/stacking-advisor.service";
 
 export const metadata: Metadata = {
-  title: "Saved Calculator History, Stacking & Renewals — FindGovAid",
+  title: "Saved Calculator History, Stacking & Renewals — GrabGrant",
   description:
     "Review saved 2026–2027 eligibility checks, benefit stacking and cliff warnings, and 6/12-month recertification reminders.",
 };

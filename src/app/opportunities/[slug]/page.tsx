@@ -3,9 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { AccessGateHydrator } from "@/components/auth/AccessGateContext";
+import UnlockTriggerButton from "@/components/auth/UnlockTriggerButton";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
 import DocumentChecklist from "@/components/opportunities/DocumentChecklist";
+import LockedDetailBlurCard from "@/components/opportunities/LockedDetailBlurCard";
 import SaveToPipelineButton from "@/components/opportunities/SaveToPipelineButton";
 import PdfDownloadButton from "@/components/exports/PdfDownloadButton";
 import StatusBadge from "@/components/opportunities/StatusBadge";
@@ -51,6 +54,11 @@ import {
   getSafeHostname,
   isSafeHttpUrl,
 } from "@/lib/formatting/display";
+import {
+  hasPaidPlanAccess,
+  redactOpportunityDetail,
+} from "@/lib/auth/content-access";
+import { getCurrentUser } from "@/lib/auth/session";
 import { getCat01OpportunityBySlug } from "@/services/cat01/opportunity-query.service";
 
 export async function generateMetadata(
@@ -60,13 +68,16 @@ export async function generateMetadata(
   const { slug } = await props.params;
   const item = await getCat01OpportunityBySlug(slug);
   if (!item) {
-    return { title: "Programme Not Found — FindGovAid" };
+    return { title: "Programme Not Found — GrabGrant" };
   }
+  const user = (await getCurrentUser())?.user ?? null;
+  const isPaid = hasPaidPlanAccess(user);
   return {
-    title: `${item.title} — FindGovAid`,
-    description:
-      item.summary ??
-      `${item.title} administered by ${item.department}. Direct official application portal and eligibility breakdown.`,
+    title: `${item.title} — GrabGrant`,
+    description: isPaid
+      ? (item.summary ??
+          `${item.title} administered by ${item.department}. Direct official application portal and eligibility breakdown.`)
+      : `${item.title} administered by ${item.department}. Unlock full eligibility rules, required documents, and direct application site on GrabGrant.`,
   };
 }
 
@@ -95,10 +106,12 @@ async function OpportunityDetailContent({
 }) {
   await connection();
   const { slug } = await params;
-  const item = await getCat01OpportunityBySlug(slug);
-  if (!item) {
+  const rawItem = await getCat01OpportunityBySlug(slug);
+  if (!rawItem) {
     notFound();
   }
+  const user = (await getCurrentUser())?.user ?? null;
+  const item = redactOpportunityDetail(rawItem, user);
 
   const primaryUrl = isSafeHttpUrl(item.officialApplicationUrl)
     ? item.officialApplicationUrl
@@ -209,9 +222,62 @@ async function OpportunityDetailContent({
       </section>
 
       {/* Main 65% / 35% Two-Column Layout */}
+      <AccessGateHydrator isPaid={!item.isLockedPreview} isGuest={!user} />
       <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-7 px-4 py-8 sm:px-6 lg:grid-cols-12 lg:px-8">
         {/* Left Main Content (8 cols ~ 65%) */}
         <div className="min-w-0 space-y-6 lg:col-span-8">
+          {item.isLockedPreview && (
+            <>
+              <LockedDetailBlurCard
+                title="Programme Overview &amp; Benefit Breakdown"
+                teaserLabel="Full program description and payment details are locked in free preview."
+                previewRows={[
+                  "Complete eligibility overview, benefit payout ranges, and state-level program highlights.",
+                  "Official verification summary and key qualification thresholds.",
+                ]}
+                compact
+              />
+              <LockedDetailBlurCard
+                title="Eligibility &amp; Income Rules"
+                teaserLabel={
+                  item.lockedCounts?.rulesCount
+                    ? `${item.lockedCounts.rulesCount} verified eligibility and income rules hidden`
+                    : "Household eligibility rules and income thresholds hidden"
+                }
+                previewRows={[
+                  "Household gross and net income threshold ceilings based on federal poverty percentage",
+                  "Residency, citizenship/qualified status, and priority group qualification rules",
+                  "Work requirements, renewal timelines, and categorical exemptions",
+                ]}
+              />
+              <LockedDetailBlurCard
+                title="Required Documents Checklist"
+                teaserLabel={
+                  item.lockedCounts?.docsCount
+                    ? `${item.lockedCounts.docsCount} required documents hidden`
+                    : "Interactive required documents checklist hidden"
+                }
+                previewRows={[
+                  "Photo ID and proof of household members / dependents",
+                  "30-day pay stubs, benefit award letter, or tax return summary",
+                  "Current lease, mortgage statement, or utility bill verification",
+                ]}
+              />
+              <LockedDetailBlurCard
+                title="How to Apply (Official Steps)"
+                teaserLabel={
+                  item.lockedCounts?.stepsCount
+                    ? `${item.lockedCounts.stepsCount} step-by-step official intake instructions hidden`
+                    : "Step-by-step official application procedure hidden"
+                }
+                previewRows={[
+                  "Step 1: Verify state portal account and household zip code",
+                  "Step 2: Upload verification documents and submit signed intake form",
+                  "Step 3: Complete caseworker interview or online confirmation check",
+                ]}
+              />
+            </>
+          )}
           {/* Policy / Cutoff Notices */}
           {item.notices.length > 0 && (
             <div className="space-y-3">
@@ -353,7 +419,9 @@ async function OpportunityDetailContent({
             )}
 
           {/* Interactive Documents Checklist */}
-          <DocumentChecklist slug={item.slug} documents={item.requiredDocuments} />
+          {!item.isLockedPreview && (
+            <DocumentChecklist slug={item.slug} documents={item.requiredDocuments} />
+          )}
 
           {/* Step-by-Step Procedure */}
           {item.applicationProcedure.length > 0 && (
@@ -520,42 +588,67 @@ async function OpportunityDetailContent({
               <span>Direct Official Portal</span>
             </div>
 
-            {primaryUrl && primaryHost && (
-              <a
-                href={primaryUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-3 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[#5c371d] px-5 py-3 text-sm font-semibold text-[#ffffff] transition-colors hover:bg-[#462915] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5c371d]"
-              >
-                <span className="truncate">Apply on {primaryHost}</span>
-                <ExternalLinkIcon size={15} className="shrink-0" />
-              </a>
-            )}
+            {item.isLockedPreview ? (
+              <div className="mt-3 space-y-3">
+                <div
+                  aria-hidden="true"
+                  className="select-none rounded-xl border border-[#e4d8c8] bg-[#faf6f0] px-3.5 py-2.5 text-center font-mono text-xs text-[#594436] blur-[4px] pointer-events-none"
+                >
+                  https://official-portal.gov/apply/verified
+                </div>
+                <UnlockTriggerButton
+                  variant="dark"
+                  fullWidth
+                  label={
+                    user
+                      ? "Unlock Official Application Site"
+                      : "Sign Up to Reveal Apply Link"
+                  }
+                  headline={`Unlock official application portal for ${item.title}`}
+                />
+              </div>
+            ) : (
+              <>
+                {primaryUrl && primaryHost && (
+                  <a
+                    href={primaryUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[#5c371d] px-5 py-3 text-sm font-semibold text-[#ffffff] transition-colors hover:bg-[#462915] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5c371d]"
+                  >
+                    <span className="truncate">Apply on {primaryHost}</span>
+                    <ExternalLinkIcon size={15} className="shrink-0" />
+                  </a>
+                )}
 
-            {sourceUrl && sourceHost && sourceUrl !== primaryUrl && (
-              <a
-                href={sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-2.5 flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full border border-[#d4c1aa] bg-[#faf6f0] px-4 py-2 text-xs font-semibold text-[#3f2d22] transition-colors hover:border-[#5c371d]"
-              >
-                <span className="truncate">Official Reference ({sourceHost})</span>
-                <ExternalLinkIcon size={13} className="shrink-0" />
-              </a>
+                {sourceUrl && sourceHost && sourceUrl !== primaryUrl && (
+                  <a
+                    href={sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2.5 flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full border border-[#d4c1aa] bg-[#faf6f0] px-4 py-2 text-xs font-semibold text-[#3f2d22] transition-colors hover:border-[#5c371d]"
+                  >
+                    <span className="truncate">Official Reference ({sourceHost})</span>
+                    <ExternalLinkIcon size={13} className="shrink-0" />
+                  </a>
+                )}
+              </>
             )}
 
             <div className="mt-2.5 space-y-2">
               <SaveToPipelineButton opportunityId={item.id} compact={false} />
-              <PdfDownloadButton
-                endpointUrl={`/api/exports/pdf/opportunity/${encodeURIComponent(item.slug)}`}
-                label="Download Readiness Packet (PDF)"
-                variant="outline"
-                fullWidth
-              />
+              {!item.isLockedPreview && (
+                <PdfDownloadButton
+                  endpointUrl={`/api/exports/pdf/opportunity/${encodeURIComponent(item.slug)}`}
+                  label="Download Readiness Packet (PDF)"
+                  variant="outline"
+                  fullWidth
+                />
+              )}
             </div>
 
             <p className="mt-3 text-xs leading-relaxed text-[#594436]">
-              FindGovAid never charges application fees or collects sensitive SSN/bank
+              GrabGrant never charges application fees or collects sensitive SSN/bank
               information. Always complete applications directly on the official{" "}
               <span className="font-semibold text-[#1f140e]">.gov</span> or verified
               state portal above.

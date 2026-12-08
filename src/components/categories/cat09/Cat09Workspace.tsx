@@ -1,5 +1,10 @@
 "use client";
 
+import { AccessGateHydrator } from "@/components/auth/AccessGateContext";
+import GatedCategoryPreviewBrowser from "@/components/categories/GatedCategoryPreviewBrowser";
+import GatedCategoryProvidersPreview from "@/components/categories/GatedCategoryProvidersPreview";
+import type { SearchTrialStatusDTO } from "@/lib/auth/search-gate";
+
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import Cat09AlertsAndFunding from "@/components/categories/cat09/Cat09AlertsAndFunding";
@@ -41,6 +46,10 @@ interface Cat09WorkspaceProps {
     agencies: string[];
     alnFunding: AlnFundingDTO[];
   };
+  initialLockedPreview?: boolean;
+  initialIsGuest?: boolean;
+  initialSearchTrial?: SearchTrialStatusDTO;
+  initialSearchBlocked?: boolean;
 }
 
 export default function Cat09Workspace({
@@ -49,7 +58,12 @@ export default function Cat09Workspace({
   initialOpportunities,
   initialProviders,
   initialAlerts,
+  initialLockedPreview = false,
+  initialIsGuest = true,
+  initialSearchTrial,
+  initialSearchBlocked = false,
 }: Cat09WorkspaceProps) {
+  const isLocked = Boolean(initialLockedPreview || initialOpportunities.pagination.isLockedPreview);
   const [activeTab, setActiveTab] = useState<Cat09Tab>(initialTab);
 
   const syncUrl = useCallback((tab: Cat09Tab, filters?: Cat09QueryFilters) => {
@@ -122,13 +136,19 @@ export default function Cat09Workspace({
 
   return (
     <section className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <AccessGateHydrator
+        isPaid={!isLocked}
+        isGuest={initialIsGuest}
+        searchTrial={initialSearchTrial}
+        searchBlocked={initialSearchBlocked}
+      />
       {/* Legal Disclaimer & Urgent Court-Deadline Notice */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#cbb8a0] bg-[#f3ece2] px-4 py-3 text-xs text-[#1f140e] sm:text-sm">
         <div className="flex min-w-0 items-center gap-2.5">
           <AlertCircleIcon size={16} className="shrink-0 text-[#5c371d]" />
           <span className="min-w-0 break-words">
             <strong className="text-[#5c371d]">Important Notice (Not Legal Advice):</strong>{" "}
-            FindGovAid connects you directly to free government and nonprofit legal aid
+            GrabGrant connects you directly to free government and nonprofit legal aid
             portals. If you received a <strong>court summons or eviction notice</strong>,
             contact intake immediately before your filing deadline.
           </span>
@@ -179,6 +199,16 @@ export default function Cat09Workspace({
       </div>
 
       {activeTab === "programmes" && (
+        isLocked ? (
+        <GatedCategoryPreviewBrowser
+          endpoint="/api/cat-09/opportunities"
+          currentPath="/categories/legal-assistance"
+          resourceLabel="programs & official portals"
+          initialItems={initialOpportunities.items}
+          initialPagination={initialOpportunities.pagination}
+          initialQuery={initialOpportunities.filters?.q ?? ""}
+        />
+      ) : (
         <Cat09ProgrammesBrowser
           initialItems={initialOpportunities.items}
           initialPagination={initialOpportunities.pagination}
@@ -186,14 +216,25 @@ export default function Cat09Workspace({
           initialFilters={initialOpportunities.filters}
           onSyncUrlParams={handleOpportunitiesSync}
         />
+      )
       )}
 
       {activeTab === "providers" && (
+        isLocked ? (
+        <GatedCategoryProvidersPreview
+          endpoint="/api/cat-09/providers"
+          currentPath="/categories/legal-assistance"
+          resourceLabel="local offices & agencies"
+          initialItems={initialProviders.items}
+          initialPagination={initialProviders.pagination}
+        />
+      ) : (
         <Cat09ProvidersDirectory
           initialItems={initialProviders.items}
           initialPagination={initialProviders.pagination}
           initialFacets={initialProviders.facets}
         />
+      )
       )}
 
       {activeTab === "alerts" && (

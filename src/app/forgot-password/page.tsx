@@ -3,8 +3,8 @@ import AuthShell from "@/components/auth/AuthShell";
 import ForgotPasswordForm from "@/components/auth/ForgotPasswordForm";
 
 export const metadata: Metadata = {
-  title: "Forgot Password — FindGovAid",
-  description: "Request a one-time password reset link for your FindGovAid account.",
+  title: "Forgot Password — GrabGrant",
+  description: "Request a one-time password reset link for your GrabGrant account.",
 };
 
 export default function ForgotPasswordPage() {

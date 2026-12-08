@@ -1,5 +1,10 @@
 "use client";
 
+import { AccessGateHydrator } from "@/components/auth/AccessGateContext";
+import GatedCategoryPreviewBrowser from "@/components/categories/GatedCategoryPreviewBrowser";
+import GatedCategoryProvidersPreview from "@/components/categories/GatedCategoryProvidersPreview";
+import type { SearchTrialStatusDTO } from "@/lib/auth/search-gate";
+
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import Cat14AlertsAndFunding from "@/components/categories/cat14/Cat14AlertsAndFunding";
@@ -41,6 +46,10 @@ interface Cat14WorkspaceProps {
     agencies: string[];
     alnFunding: AlnFundingDTO[];
   };
+  initialLockedPreview?: boolean;
+  initialIsGuest?: boolean;
+  initialSearchTrial?: SearchTrialStatusDTO;
+  initialSearchBlocked?: boolean;
 }
 
 export default function Cat14Workspace({
@@ -49,7 +58,12 @@ export default function Cat14Workspace({
   initialOpportunities,
   initialProviders,
   initialAlerts,
+  initialLockedPreview = false,
+  initialIsGuest = true,
+  initialSearchTrial,
+  initialSearchBlocked = false,
 }: Cat14WorkspaceProps) {
+  const isLocked = Boolean(initialLockedPreview || initialOpportunities.pagination.isLockedPreview);
   const [activeTab, setActiveTab] = useState<Cat14Tab>(initialTab);
 
   const syncUrl = useCallback((tab: Cat14Tab, filters?: Cat14QueryFilters) => {
@@ -120,6 +134,12 @@ export default function Cat14Workspace({
 
   return (
     <section className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <AccessGateHydrator
+        isPaid={!isLocked}
+        isGuest={initialIsGuest}
+        searchTrial={initialSearchTrial}
+        searchBlocked={initialSearchBlocked}
+      />
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950 sm:text-sm">
         <div className="flex min-w-0 items-center gap-2.5">
           <AlertCircleIcon size={16} className="shrink-0 text-amber-800" />
@@ -192,6 +212,16 @@ export default function Cat14Workspace({
       </div>
 
       {activeTab === "programmes" && (
+        isLocked ? (
+        <GatedCategoryPreviewBrowser
+          endpoint="/api/cat-14/opportunities"
+          currentPath="/categories/environment-and-sustainability"
+          resourceLabel="programs & official portals"
+          initialItems={initialOpportunities.items}
+          initialPagination={initialOpportunities.pagination}
+          initialQuery={initialOpportunities.filters?.q ?? ""}
+        />
+      ) : (
         <Cat14ProgrammesBrowser
           initialItems={initialOpportunities.items}
           initialPagination={initialOpportunities.pagination}
@@ -199,14 +229,25 @@ export default function Cat14Workspace({
           initialFilters={initialOpportunities.filters}
           onSyncUrlParams={handleOpportunitiesSync}
         />
+      )
       )}
 
       {activeTab === "providers" && (
+        isLocked ? (
+        <GatedCategoryProvidersPreview
+          endpoint="/api/cat-14/providers"
+          currentPath="/categories/environment-and-sustainability"
+          resourceLabel="local offices & agencies"
+          initialItems={initialProviders.items}
+          initialPagination={initialProviders.pagination}
+        />
+      ) : (
         <Cat14ProvidersDirectory
           initialItems={initialProviders.items}
           initialPagination={initialProviders.pagination}
           initialFacets={initialProviders.facets}
         />
+      )
       )}
 
       {activeTab === "alerts" && (

@@ -12,7 +12,7 @@ import { listAdminMissingGrantRequests } from "@/services/concierge/missing-gran
 import { listAdminPublicFeedback } from "@/services/concierge/public-feedback.service";
 
 export const metadata: Metadata = {
-  title: "Admin Concierge & Feedback Queue — FindGovAid",
+  title: "Admin Concierge & Feedback Queue — GrabGrant",
   description:
     "Staff queue for triaging missing-grant sourcing requests, promoting curated programs to catalog, and reviewing link reports.",
 };

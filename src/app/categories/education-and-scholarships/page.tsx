@@ -6,6 +6,11 @@ import Cat07Workspace from "@/components/categories/cat07/Cat07Workspace";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
 import { ChevronLeftIcon, LayersIcon, ShieldCheckIcon } from "@/components/ui/Icons";
+import { prepareGatedCategorySsrContext } from "@/lib/auth/category-gate";
+import {
+  redactCategoryListingData,
+  redactProviderListingData,
+} from "@/lib/auth/content-access";
 import { formatCompactUsd } from "@/lib/formatting/display";
 import {
   parseCat07OpportunitiesQuery,
@@ -19,7 +24,7 @@ import {
 } from "@/services/cat07/education-query.service";
 
 export const metadata: Metadata = {
-  title: "Education & Scholarships (Category 07) — FindGovAid",
+  title: "Education & Scholarships (Category 07) — GrabGrant",
   description:
     "Live Federal Pell Grant ($7,395), 50-state higher-ed aid portals, free community college Promise programs, PSLF & IBR loan relief, NSF S-STEM, NIH F31/F32 fellowships, and U.S. Dept. of Education College Scorecard lookup.",
 };
@@ -65,13 +70,17 @@ async function Cat07LiveBody({
   await connection();
   const sp = await searchParams;
   const initialTab = parseCat07TabParam(sp.tab);
-  const initialFilters = parseCat07OpportunitiesQuery(sp);
+  const gateCtx = await prepareGatedCategorySsrContext({
+      searchParams: sp,
+      parseFilters: parseCat07OpportunitiesQuery,
+    });
+    const initialFilters = gateCtx.filters;
 
   const [stats, initialOpportunities, initialProviders, initialAlerts] =
     await Promise.all([
       getCat07OverviewStats(),
       queryCat07Opportunities(initialFilters),
-      queryCat07Providers({ page: 1, limit: 18 }),
+      queryCat07Providers({ page: 1, limit: gateCtx.providerLimit }),
       queryCat07AlertsAndFunding({ page: 1, limit: 12 }),
     ]);
 
@@ -122,9 +131,16 @@ async function Cat07LiveBody({
         <Cat07Workspace
           initialTab={initialTab}
           stats={stats}
-          initialOpportunities={{ ...initialOpportunities, filters: initialFilters }}
-          initialProviders={initialProviders}
+          initialOpportunities={{
+            ...redactCategoryListingData(initialOpportunities, gateCtx.user),
+            filters: initialFilters,
+          }}
+          initialProviders={redactProviderListingData(initialProviders, gateCtx.user)}
           initialAlerts={initialAlerts}
+          initialLockedPreview={!gateCtx.isPaid}
+          initialIsGuest={gateCtx.isGuest}
+          initialSearchTrial={gateCtx.searchTrial}
+          initialSearchBlocked={gateCtx.searchBlocked}
         />
       </div>
     </>
@@ -146,7 +162,7 @@ export default function EducationScholarshipsPage(
                 className="inline-flex items-center gap-1.5 rounded-full border border-[#5c3e2a] bg-[#2f2016] px-3 py-1 text-xs font-medium text-[#decbb7] transition-colors hover:bg-[#3c291d] hover:text-[#fbf7f2]"
               >
                 <ChevronLeftIcon size={14} />
-                <span>All 17 Categories</span>
+                <span>All Categories</span>
               </Link>
 
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-950/60 px-3 py-1 text-[11px] font-semibold text-emerald-200">

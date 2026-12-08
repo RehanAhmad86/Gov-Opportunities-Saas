@@ -62,8 +62,8 @@ export default function HeroSection() {
             </h1>
 
             <p className="mt-2.5 max-w-xl text-xs leading-relaxed text-[#decbb7] sm:text-sm md:text-base">
-              Explore live federal, state, and local support with clear eligibility
-              rules, document checklists, and direct official links—zero middleman
+              Find grants, household assistance, and rebates across all 50 states
+              with simple rules, checklists, and official portals — zero middleman
               fees.
             </p>
 
@@ -89,7 +89,7 @@ export default function HeroSection() {
                 href="#categories"
                 className="inline-flex items-center justify-center gap-1 px-2 py-1 text-xs font-medium text-[#e7ba8c] underline-offset-4 hover:underline sm:text-sm"
               >
-                <span>Or browse all 17 categories</span>
+                <span>Or browse all categories</span>
                 <ArrowRightIcon size={13} />
               </a>
             </div>

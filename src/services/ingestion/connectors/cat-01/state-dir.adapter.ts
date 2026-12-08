@@ -9,7 +9,7 @@ const MAPPER_VERSION = 1;
 
 async function fetchHtml(url: string): Promise<string> {
   const res = await fetch(url, {
-    headers: { "User-Agent": "FindGovAid-Ingestion/1.0 (+https://findgovaid.com)" },
+    headers: { "User-Agent": "GrabGrant-Ingestion/1.0 (+https://grabgrant.com)" },
   });
   if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${url}`);
   return res.text();

@@ -12,7 +12,7 @@ const MAPPER_VERSION = 1;
 const SOURCE_KEY = "cat15_providers";
 
 // Standard non-.NET User-Agent required per CMS Provider Data Akamai rules
-const CMS_UA = "FindGovAid-Cat15-Ingestion/1.0 (+https://findgovaid.example)";
+const CMS_UA = "GrabGrant-Cat15-Ingestion/1.0 (+https://grabgrant.com)";
 
 interface CmsHomeHealthRow {
   state?: string;

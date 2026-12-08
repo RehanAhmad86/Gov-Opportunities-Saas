@@ -9,7 +9,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { listPipelineItems } from "@/services/workspace/pipeline.service";
 
 export const metadata: Metadata = {
-  title: "My Application Pipeline & Appeals — FindGovAid",
+  title: "My Application Pipeline & Appeals — GrabGrant",
   description:
     "Track saved grants and public programs across preparation stages, interactive document checklists, and appeal timelines.",
 };

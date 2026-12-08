@@ -234,7 +234,7 @@ export default function SiteHeader() {
           </span>
           <span className="flex min-w-0 flex-col leading-none">
             <span className="truncate text-sm font-bold tracking-tight text-[#fbf7f2] sm:text-base">
-              FindGovAid
+              GrabGrant
             </span>
             <span className="hidden truncate text-[10.5px] font-medium tracking-wide text-[#decbb7] sm:block">
               US Public Aid &amp; Grant Directory
@@ -492,7 +492,7 @@ export default function SiteHeader() {
                 >
                   <div className="border-b border-[#442e20] px-2.5 pb-2">
                     <p className="truncate text-xs font-semibold text-[#fbf7f2]">
-                      {authUser.fullName}
+                      {authUser.fullName || authUser.displayName}
                     </p>
                     <p className="truncate text-[11px] text-[#decbb7]">
                       {authUser.email || authUser.phoneMasked}
@@ -776,7 +776,7 @@ export default function SiteHeader() {
                 <div className="flex items-center justify-between px-2">
                   <div>
                     <p className="text-sm font-semibold text-[#fbf7f2]">
-                      {authUser.fullName}
+                      {authUser.fullName || authUser.displayName}
                     </p>
                     <p className="text-xs text-[#decbb7]">
                       {authUser.email || authUser.phoneMasked} ·{" "}

@@ -293,7 +293,7 @@ export async function runScheduledAlertDigestBatch(params?: {
     }
 
     const dedupeBucket = buildDedupeBucket(freq, now);
-    const subject = `FindGovAid Digest: ${preview.matchingOpportunitiesCount} matching programs & ${preview.upcomingDeadlinesCount} closing soon`;
+    const subject = `GrabGrant Digest: ${preview.matchingOpportunitiesCount} matching programs & ${preview.upcomingDeadlinesCount} closing soon`;
 
     if (params?.dryRun) {
       sent += 1;
@@ -337,22 +337,22 @@ export async function runScheduledAlertDigestBatch(params?: {
       );
 
       const textBody = [
-        `Hi ${userDoc.fullName},`,
+        `Hi ${userDoc.fullName || "there"},`,
         "",
-        `Here is your FindGovAid digest (${preview.matchingOpportunitiesCount} total matches, ${preview.upcomingDeadlinesCount} upcoming deadlines):`,
+        `Here is your GrabGrant digest (${preview.matchingOpportunitiesCount} total matches, ${preview.upcomingDeadlinesCount} upcoming deadlines):`,
         "",
         ...lines,
         ...(alertLines.length > 0
           ? ["", "Recent Policy Alerts:", ...alertLines]
           : []),
         "",
-        "Direct official .gov links only — FindGovAid never charges filing fees.",
+        "Direct official .gov links only — GrabGrant never charges filing fees.",
         `Manage alerts: ${baseUrl}/dashboard/preferences`,
         `One-click unsubscribe: ${unsubUrl}`,
       ].join("\n");
 
-      const htmlBody = `<p>Hi ${userDoc.fullName},</p>
-<p>Here is your FindGovAid digest (<strong>${preview.matchingOpportunitiesCount}</strong> matching programs, <strong>${preview.upcomingDeadlinesCount}</strong> closing soon):</p>
+      const htmlBody = `<p>Hi ${userDoc.fullName || "there"},</p>
+<p>Here is your GrabGrant digest (<strong>${preview.matchingOpportunitiesCount}</strong> matching programs, <strong>${preview.upcomingDeadlinesCount}</strong> closing soon):</p>
 <ul>${preview.sampleOpportunities
         .map(
           (o) =>
@@ -368,7 +368,7 @@ ${
         .join("")}</ul>`
     : ""
 }
-<p style="font-size:12px;color:#555;">Official links only — FindGovAid never charges filing fees. <a href="${baseUrl}/dashboard/preferences">Manage preferences</a> · <a href="${unsubUrl}">Unsubscribe</a></p>`;
+<p style="font-size:12px;color:#555;">Official links only — GrabGrant never charges filing fees. <a href="${baseUrl}/dashboard/preferences">Manage preferences</a> · <a href="${unsubUrl}">Unsubscribe</a></p>`;
 
       const res = await sendTransactionalEmail({
         to: userDoc.email,

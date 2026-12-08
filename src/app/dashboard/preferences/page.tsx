@@ -13,7 +13,7 @@ import { getAlertMatchPreview } from "@/services/notifications/digest-matcher.se
 import { getOrInitUserPreference } from "@/services/workspace/preferences.service";
 
 export const metadata: Metadata = {
-  title: "Aid Preferences, Email Alerts & Calendar Feed — FindGovAid",
+  title: "Aid Preferences, Email Alerts & Calendar Feed — GrabGrant",
   description:
     "Configure your state, grant categories, email digest cadence, deadline triggers, saved search presets, and private .ics calendar sync.",
 };

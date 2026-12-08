@@ -1,6 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import {
+  AccessGateHydrator,
+  useAccessGate,
+} from "@/components/auth/AccessGateContext";
+import BlurredMoreResultsGrid from "@/components/auth/BlurredMoreResultsGrid";
+import LockedSearchAndFilterBar from "@/components/auth/LockedSearchAndFilterBar";
 import OpportunityCard from "@/components/opportunities/OpportunityCard";
 import {
   CalendarIcon,
@@ -10,6 +16,7 @@ import {
   SearchIcon,
 } from "@/components/ui/Icons";
 import { CATEGORY_REGISTRY } from "@/config/categories/category-registry";
+import type { SearchTrialStatusDTO } from "@/lib/auth/search-gate";
 import {
   formatCompactUsd,
   formatIsoDate,
@@ -31,6 +38,10 @@ interface AlertsWorkspaceProps {
   topAlnFunding: AlnFundingDTO[];
   totalAlnUsd: number;
   totalAlnRows: number;
+  initialLockedPreview?: boolean;
+  initialIsGuest?: boolean;
+  initialSearchTrial?: SearchTrialStatusDTO;
+  initialSearchBlocked?: boolean;
 }
 
 export default function AlertsWorkspace({
@@ -42,7 +53,13 @@ export default function AlertsWorkspace({
   topAlnFunding,
   totalAlnUsd,
   totalAlnRows,
+  initialLockedPreview = false,
+  initialIsGuest = true,
+  initialSearchTrial,
+  initialSearchBlocked = false,
 }: AlertsWorkspaceProps) {
+  const { syncAccessState, openUnlockModal } = useAccessGate();
+  const [lockedPreview, setLockedPreview] = useState(initialLockedPreview);
   const [tab, setTab] = useState<"deadlines" | "notices" | "funding">("deadlines");
   const [deadlines, setDeadlines] = useState(initialDeadlines);
   const [alerts, setAlerts] = useState(initialAlerts);
@@ -61,6 +78,7 @@ export default function AlertsWorkspace({
   );
 
   useEffect(() => {
+    if (lockedPreview) return;
     const t = setTimeout(() => {
       setQ((prev) => {
         if (prev === searchInput) return prev;
@@ -69,7 +87,7 @@ export default function AlertsWorkspace({
       });
     }, 280);
     return () => clearTimeout(t);
-  }, [searchInput]);
+  }, [searchInput, lockedPreview]);
 
   useEffect(() => {
     if (isFirst.current) {
@@ -92,16 +110,35 @@ export default function AlertsWorkspace({
         });
         const json = (await res.json()) as {
           ok: boolean;
+          code?: string;
+          error?: string;
           upcomingDeadlines?: OpportunityListItemDTO[];
           alerts?: PolicyAlertDTO[];
           pagination?: PaginationMeta;
           topAlnFunding?: AlnFundingDTO[];
+          isLockedPreview?: boolean;
+          searchTrial?: SearchTrialStatusDTO;
         };
+        if (json.searchTrial) {
+          syncAccessState({ searchTrial: json.searchTrial });
+        }
+        if (res.status === 403 && json.code === "SEARCH_TRIAL_USED") {
+          openUnlockModal({
+            headline: "Your 1 free trial search has been used",
+            subline:
+              json.error ||
+              "Unlock unlimited deadline and policy notice searches.",
+          });
+          return;
+        }
         if (res.ok && json.ok) {
           if (json.upcomingDeadlines) setDeadlines(json.upcomingDeadlines);
           if (json.alerts) setAlerts(json.alerts);
           if (json.pagination) setPagination(json.pagination);
           if (json.topAlnFunding) setAlns(json.topAlnFunding);
+          if (typeof json.isLockedPreview === "boolean") {
+            setLockedPreview(json.isLockedPreview);
+          }
         }
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
@@ -112,10 +149,16 @@ export default function AlertsWorkspace({
 
     void load();
     return () => ctrl.abort();
-  }, [catFilter, agencyFilter, q, page]);
+  }, [catFilter, agencyFilter, q, page, openUnlockModal, syncAccessState]);
 
   return (
     <section className="mx-auto w-full max-w-7xl space-y-5 px-4 py-7 sm:px-6 lg:px-8">
+      <AccessGateHydrator
+        isPaid={!initialLockedPreview}
+        isGuest={initialIsGuest}
+        searchTrial={initialSearchTrial}
+        searchBlocked={initialSearchBlocked}
+      />
       {/* Tab Selector */}
       <div
         role="tablist"
@@ -164,7 +207,22 @@ export default function AlertsWorkspace({
       </div>
 
       {/* Shared Filters */}
-      <div className="rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-4">
+      {lockedPreview ? (
+        <LockedSearchAndFilterBar
+          searchInput={searchInput}
+          onSearchInputChange={setSearchInput}
+          onSubmitSearch={() => {
+            setPage(1);
+            setQ(searchInput.trim());
+          }}
+          loading={loading}
+          placeholder="Try 1 free search across upcoming deadlines and Federal notices..."
+          lockedFilterChips={["Category Domain", "Federal Agency", "Full Notice Links"]}
+          totalCount={pagination.total}
+          shownCount={alerts.length}
+        />
+      ) : (
+        <div className="rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-4">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           <div className="relative">
             <SearchIcon
@@ -188,7 +246,7 @@ export default function AlertsWorkspace({
             }}
             className="h-10 w-full rounded-xl border border-[#d6c5af] bg-[#faf6f0] px-3 text-sm text-[#1f140e]"
           >
-            <option value="">All 17 Domains</option>
+            <option value="">All Domains</option>
             {categories.map((c) => (
               <option key={c} value={c}>
                 {categoryNameMap.get(c) ?? `Domain ${c}`}
@@ -212,13 +270,22 @@ export default function AlertsWorkspace({
             ))}
           </select>
         </div>
-      </div>
+        </div>
+      )}
 
       {tab === "deadlines" && (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {deadlines.map((item) => (
-            <OpportunityCard key={item.id} item={item} />
-          ))}
+        <div className="space-y-5">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {deadlines.map((item) => (
+              <OpportunityCard key={item.id} item={item} />
+            ))}
+          </div>
+          {lockedPreview && (
+            <BlurredMoreResultsGrid
+              hiddenCount={Math.max(12, pagination.total - deadlines.length)}
+              resourceLabel="upcoming deadlines & official links"
+            />
+          )}
         </div>
       )}
 

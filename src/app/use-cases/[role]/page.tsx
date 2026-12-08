@@ -20,6 +20,12 @@ import {
   USE_CASE_PLAYBOOKS,
   type UseCasePlaybook,
 } from "@/config/use-cases/use-case-playbooks";
+import {
+  FREE_PREVIEW_LIMIT,
+  hasPaidPlanAccess,
+  redactOpportunityListItem,
+} from "@/lib/auth/content-access";
+import { getCurrentUser } from "@/lib/auth/session";
 import { queryCrossCategoryFinder } from "@/services/platform/discovery-hub.service";
 
 export function generateStaticParams() {
@@ -34,10 +40,10 @@ export async function generateMetadata({
   const { role } = await params;
   const playbook = getPlaybookBySlug(role);
   if (!playbook) {
-    return { title: "Use-Case Playbook Not Found — FindGovAid" };
+    return { title: "Use-Case Playbook Not Found — GrabGrant" };
   }
   return {
-    title: `${playbook.title} Playbook — FindGovAid`,
+    title: `${playbook.title} Playbook — GrabGrant`,
     description: playbook.heroSummary,
   };
 }
@@ -54,12 +60,18 @@ function PlaybookMatchesSkeleton() {
 
 async function PlaybookLiveMatches({ playbook }: { playbook: UseCasePlaybook }) {
   await connection();
+  const user = (await getCurrentUser())?.user ?? null;
+  const isPaid = hasPaidPlanAccess(user);
   const data = await queryCrossCategoryFinder({
     audience: playbook.finderFilters.audience ?? "",
     goal: playbook.finderFilters.goal,
     page: 1,
-    limit: 9,
+    limit: isPaid ? 9 : FREE_PREVIEW_LIMIT,
   });
+
+  const visibleItems = data.items
+    .slice(0, isPaid ? 9 : FREE_PREVIEW_LIMIT)
+    .map((item) => redactOpportunityListItem(item, user));
 
   const finderParams = new URLSearchParams();
   if (playbook.finderFilters.goal) {
@@ -94,14 +106,14 @@ async function PlaybookLiveMatches({ playbook }: { playbook: UseCasePlaybook }) 
         </Link>
       </div>
 
-      {data.items.length === 0 ? (
+      {visibleItems.length === 0 ? (
         <div className="rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-8 text-center text-sm text-[#5c4a3d]">
-          No programs matched right now. Try browsing all 17 categories in the Aid Matcher.
+          No programs matched right now. Try browsing all categories in the Aid Matcher.
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {data.items.map((item) => (
-            <OpportunityCard key={item.id} item={item} />
+          {visibleItems.map((item) => (
+            <OpportunityCard key={item.id} item={item} isGuestUser={!user} />
           ))}
         </div>
       )}

@@ -30,7 +30,7 @@ export default function SiteFooter() {
               <CompassIcon size={17} />
             </span>
             <span className="text-base font-bold tracking-tight text-[#fbf7f2]">
-              FindGovAid
+              GrabGrant
             </span>
           </div>
           <p className="mt-2.5 max-w-md text-xs leading-relaxed text-[#decbb7] sm:text-sm">
@@ -70,7 +70,7 @@ export default function SiteFooter() {
             href="/#categories"
             className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#e7ba8c] hover:underline"
           >
-            <span>Browse all 17 categories</span>
+            <span>Browse all categories</span>
             <ArrowRightIcon size={12} />
           </Link>
         </div>
@@ -98,7 +98,7 @@ export default function SiteFooter() {
       {/* Bottom Legal & Boundaries Strip */}
       <div className="border-t border-[#3a281c] px-4 py-4 sm:px-6 lg:px-8">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-2 text-[11px] text-[#decbb7] sm:flex-row sm:items-center sm:text-xs">
-          <p>&copy; 2026 FindGovAid. Discovery &amp; eligibility guidance only.</p>
+          <p>&copy; 2026 GrabGrant. Discovery &amp; eligibility guidance only.</p>
           <p className="text-[#c5af99]">
             Not affiliated with any government agency. We never file applications on your behalf.
           </p>

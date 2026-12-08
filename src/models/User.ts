@@ -74,13 +74,15 @@ const usageCountersSchema = new Schema(
     savedCalculationsCount: { type: Number, default: 0, min: 0 },
     readinessItemsCount: { type: Number, default: 0, min: 0 },
     activeRenewalsCount: { type: Number, default: 0, min: 0 },
+    freeSearchesUsed: { type: Number, default: 0, min: 0 },
+    lastFreeSearchAt: { type: Date, default: null },
   },
   { _id: false }
 );
 
 const userSchema = new Schema(
   {
-    fullName: { type: String, required: true, trim: true, maxlength: 80 },
+    fullName: { type: String, required: false, trim: true, maxlength: 80, default: "" },
     displayName: { type: String, trim: true, maxlength: 40, default: "" },
     email: { type: String, lowercase: true, trim: true, default: undefined },
     phoneE164: { type: String, trim: true, default: undefined },
@@ -160,6 +162,13 @@ userSchema.index({ phoneE164: 1 }, { unique: true, sparse: true });
 userSchema.index({ accountStatus: 1, "planSnapshot.tier": 1 });
 
 export type UserDoc = mongoose.InferSchemaType<typeof userSchema>;
+
+if (
+  process.env.NODE_ENV !== "production" &&
+  mongoose.models.User?.schema?.path("fullName")?.isRequired
+) {
+  delete mongoose.models.User;
+}
 
 export const UserModel: Model<UserDoc> =
   (mongoose.models.User as Model<UserDoc>) ||

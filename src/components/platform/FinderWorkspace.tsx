@@ -3,7 +3,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  AccessGateHydrator,
+  useAccessGate,
+} from "@/components/auth/AccessGateContext";
+import BlurredMoreResultsGrid from "@/components/auth/BlurredMoreResultsGrid";
 import GuestPreviewBanner from "@/components/auth/GuestPreviewBanner";
+import LockedSearchAndFilterBar from "@/components/auth/LockedSearchAndFilterBar";
 import OpportunityCard from "@/components/opportunities/OpportunityCard";
 import {
   ChevronLeftIcon,
@@ -13,6 +19,7 @@ import {
 } from "@/components/ui/Icons";
 import { CATEGORY_REGISTRY } from "@/config/categories/category-registry";
 import { US_STATES_AND_DC } from "@/config/geography/us-states";
+import type { SearchTrialStatusDTO } from "@/lib/auth/search-gate";
 import type {
   FinderGoalKey,
   FinderQueryFilters,
@@ -26,10 +33,13 @@ interface FinderWorkspaceProps {
   initialPagination: PaginationMeta;
   initialCategoryCounts: Array<{ category: string; count: number }>;
   initialGuestLimited?: boolean;
+  initialIsGuest?: boolean;
+  initialSearchTrial?: SearchTrialStatusDTO;
+  initialSearchBlocked?: boolean;
 }
 
 const GOAL_OPTIONS: Array<{ id: FinderGoalKey; label: string }> = [
-  { id: "all", label: "All Aid & Grants (17 Domains)" },
+  { id: "all", label: "All Aid & Grants" },
   { id: "cash_food", label: "Cash, Food & Tax Credits" },
   { id: "housing", label: "Housing, Rent & Veterans" },
   { id: "health_care", label: "Healthcare, Childcare & Seniors" },
@@ -59,8 +69,12 @@ export default function FinderWorkspace({
   initialPagination,
   initialCategoryCounts,
   initialGuestLimited = false,
+  initialIsGuest = true,
+  initialSearchTrial,
+  initialSearchBlocked = false,
 }: FinderWorkspaceProps) {
   const router = useRouter();
+  const { syncAccessState, openUnlockModal } = useAccessGate();
   const [filters, setFilters] = useState<FinderQueryFilters>(initialFilters);
   const [searchInput, setSearchInput] = useState(initialFilters.q);
   const [items, setItems] = useState(initialItems);
@@ -94,13 +108,15 @@ export default function FinderWorkspace({
   }, []);
 
   useEffect(() => {
+    // Unpaid preview users submit search explicitly so typing doesn't burn their 1 trial search
+    if (guestLimited) return;
     const t = setTimeout(() => {
       setFilters((prev) =>
         prev.q === searchInput ? prev : { ...prev, q: searchInput, page: 1 }
       );
     }, 280);
     return () => clearTimeout(t);
-  }, [searchInput]);
+  }, [searchInput, guestLimited]);
 
   useEffect(() => {
     syncUrl(filters);
@@ -133,16 +149,31 @@ export default function FinderWorkspace({
         });
         const json = (await res.json()) as {
           ok: boolean;
+          code?: string;
+          error?: string;
           items?: OpportunityListItemDTO[];
           pagination?: PaginationMeta;
           categoryCounts?: Array<{ category: string; count: number }>;
-          guestLimited?: boolean;
+          isLockedPreview?: boolean;
+          searchTrial?: SearchTrialStatusDTO;
         };
+        if (json.searchTrial) {
+          syncAccessState({ searchTrial: json.searchTrial });
+        }
+        if (res.status === 403 && json.code === "SEARCH_TRIAL_USED") {
+          openUnlockModal({
+            headline: "Your 1 free trial search has been used",
+            subline:
+              json.error ||
+              "Sign up and choose a plan to unlock unlimited searches across all categories.",
+          });
+          return;
+        }
         if (res.ok && json.ok && json.items && json.pagination) {
           setItems(json.items);
           setPagination(json.pagination);
           if (json.categoryCounts) setCategoryCounts(json.categoryCounts);
-          setGuestLimited(Boolean(json.guestLimited));
+          setGuestLimited(Boolean(json.isLockedPreview ?? json.pagination.isLockedPreview));
         }
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
@@ -153,7 +184,7 @@ export default function FinderWorkspace({
 
     void load();
     return () => ctrl.abort();
-  }, [filters, syncUrl]);
+  }, [filters, syncUrl, openUnlockModal, syncAccessState]);
 
   const categoryNameMap = new Map(
     CATEGORY_REGISTRY.map((c) => [c.code, c])
@@ -161,8 +192,27 @@ export default function FinderWorkspace({
 
   return (
     <section className="mx-auto w-full max-w-7xl space-y-6 px-4 py-7 sm:px-6 lg:px-8">
-      {/* Unified Questionnaire Filter Bar */}
-      <div className="rounded-2xl border border-[#d6c5af] bg-[#ffffff] p-5 shadow-xs">
+      <AccessGateHydrator
+        isPaid={!initialGuestLimited}
+        isGuest={initialIsGuest}
+        searchTrial={initialSearchTrial}
+        searchBlocked={initialSearchBlocked}
+      />
+
+      {guestLimited ? (
+        <LockedSearchAndFilterBar
+          searchInput={searchInput}
+          onSearchInputChange={setSearchInput}
+          onSubmitSearch={() =>
+            setFilters((prev) => ({ ...prev, q: searchInput.trim(), page: 1 }))
+          }
+          loading={loading}
+          placeholder="Try your 1 free search across all categories (e.g., SNAP, rent, Pell)..."
+          totalCount={pagination.total}
+          shownCount={items.length}
+        />
+      ) : (
+        <div className="rounded-2xl border border-[#d6c5af] bg-[#ffffff] p-5 shadow-xs">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <div>
             <label
@@ -396,7 +446,8 @@ export default function FinderWorkspace({
             </Link>
           </p>
         ) : null}
-      </div>
+        </div>
+      )}
 
       {/* Category Distribution Bar */}
       {categoryCounts.length > 0 && (
@@ -452,12 +503,18 @@ export default function FinderWorkspace({
       )}
 
       {guestLimited && !loading ? (
-        <GuestPreviewBanner
-          shownCount={items.length}
-          totalMatched={pagination.total}
-          resourceLabel="matching programs"
-          currentPath="/finder"
-        />
+        <>
+          <BlurredMoreResultsGrid
+            hiddenCount={Math.max(0, pagination.total - items.length)}
+            resourceLabel="matching programs & official portals"
+          />
+          <GuestPreviewBanner
+            shownCount={items.length}
+            totalMatched={pagination.total}
+            resourceLabel="matching programs"
+            currentPath="/finder"
+          />
+        </>
       ) : null}
 
       {pagination.totalPages > 1 && !guestLimited && (

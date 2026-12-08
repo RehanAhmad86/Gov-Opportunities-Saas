@@ -13,7 +13,7 @@ import { listUserExportLogs } from "@/services/exports/export-orchestrator.servi
 import { listPipelineItems } from "@/services/workspace/pipeline.service";
 
 export const metadata: Metadata = {
-  title: "PDF Exports & History — FindGovAid",
+  title: "PDF Exports & History — GrabGrant",
   description:
     "Download structured Application Pipeline Reports, Single-Grant Readiness Packets, and Side-by-Side Comparison PDFs.",
 };

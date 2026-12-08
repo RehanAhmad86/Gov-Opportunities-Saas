@@ -16,6 +16,7 @@ interface BillingPortalPanelProps {
   entitlements: PlanEntitlements;
   subscription: SubscriptionSummaryDTO | null;
   checkoutStatus?: string;
+  returnTo?: string;
 }
 
 function MeterRow({
@@ -61,6 +62,7 @@ export default function BillingPortalPanel({
   entitlements,
   subscription,
   checkoutStatus,
+  returnTo,
 }: BillingPortalPanelProps) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -111,9 +113,20 @@ export default function BillingPortalPanel({
   return (
     <div className="space-y-6">
       {message ? (
-        <div className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-900">
-          <CheckCircleIcon size={16} className="mt-0.5 shrink-0" />
-          <span>{message}</span>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-900">
+          <div className="flex items-start gap-2.5">
+            <CheckCircleIcon size={16} className="mt-0.5 shrink-0" />
+            <span>{message}</span>
+          </div>
+          {returnTo ? (
+            <Link
+              href={returnTo}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-800"
+            >
+              <span>Return to Program</span>
+              <ArrowRightIcon size={13} />
+            </Link>
+          ) : null}
         </div>
       ) : null}
 

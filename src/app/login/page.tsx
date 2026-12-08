@@ -4,13 +4,14 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import AuthShell from "@/components/auth/AuthShell";
 import LoginForm from "@/components/auth/LoginForm";
+import { appendReturnToQuery, isAuthUserPaid } from "@/lib/auth/plan-status";
 import { sanitizeNextPath } from "@/lib/auth/safe-redirect";
 import { getCurrentUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
-  title: "Sign In — FindGovAid",
+  title: "Sign In — GrabGrant",
   description:
-    "Sign in to your FindGovAid account with your email address or phone number.",
+    "Sign in to your GrabGrant account with your email address or phone number.",
 };
 
 async function LoginBody({
@@ -21,11 +22,16 @@ async function LoginBody({
   await connection();
   const sp = await searchParams;
   const nextPath = sanitizeNextPath(sp.next, "/account");
+  const returnToRaw = Array.isArray(sp.returnTo) ? sp.returnTo[0] : sp.returnTo;
+  const returnTo = returnToRaw ? sanitizeNextPath(returnToRaw, "") : "";
   const session = await getCurrentUser();
   if (session) {
-    redirect(nextPath);
+    if (isAuthUserPaid(session.user) && nextPath.startsWith("/pricing")) {
+      redirect(returnTo || "/dashboard");
+    }
+    redirect(appendReturnToQuery(nextPath, returnTo));
   }
-  return <LoginForm nextPath={nextPath} />;
+  return <LoginForm nextPath={nextPath} returnTo={returnTo || undefined} />;
 }
 
 export default function LoginPage({
@@ -35,9 +41,9 @@ export default function LoginPage({
 }) {
   return (
     <AuthShell
-      badge="Protected Member Sign-In"
-      title="Welcome back to your benefits workspace."
-      subtitle="Sign in with your email address or phone number to view your account, saved tools, and direct official links."
+      badge="Member Sign-In"
+      title="Welcome back to GrabGrant."
+      subtitle="Sign in with your email or phone to view saved grants, checklists, and official portals."
     >
       <Suspense
         fallback={

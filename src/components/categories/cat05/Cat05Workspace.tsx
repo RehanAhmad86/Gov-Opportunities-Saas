@@ -1,5 +1,10 @@
 "use client";
 
+import { AccessGateHydrator } from "@/components/auth/AccessGateContext";
+import GatedCategoryPreviewBrowser from "@/components/categories/GatedCategoryPreviewBrowser";
+import GatedCategoryProvidersPreview from "@/components/categories/GatedCategoryProvidersPreview";
+import type { SearchTrialStatusDTO } from "@/lib/auth/search-gate";
+
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import Cat05AlertsAndFunding from "@/components/categories/cat05/Cat05AlertsAndFunding";
@@ -43,6 +48,10 @@ interface Cat05WorkspaceProps {
     agencies: string[];
     alnFunding: AlnFundingDTO[];
   };
+  initialLockedPreview?: boolean;
+  initialIsGuest?: boolean;
+  initialSearchTrial?: SearchTrialStatusDTO;
+  initialSearchBlocked?: boolean;
 }
 
 export default function Cat05Workspace({
@@ -51,7 +60,12 @@ export default function Cat05Workspace({
   initialOpportunities,
   initialProviders,
   initialAlerts,
+  initialLockedPreview = false,
+  initialIsGuest = true,
+  initialSearchTrial,
+  initialSearchBlocked = false,
 }: Cat05WorkspaceProps) {
+  const isLocked = Boolean(initialLockedPreview || initialOpportunities.pagination.isLockedPreview);
   const [activeTab, setActiveTab] = useState<Cat05Tab>(initialTab);
 
   const syncUrl = useCallback((tab: Cat05Tab, filters?: Cat05QueryFilters) => {
@@ -129,6 +143,12 @@ export default function Cat05Workspace({
 
   return (
     <section className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <AccessGateHydrator
+        isPaid={!isLocked}
+        isGuest={initialIsGuest}
+        searchTrial={initialSearchTrial}
+        searchBlocked={initialSearchBlocked}
+      />
       {/* Critical 2026 Legislative Accuracy Callout */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950 sm:text-sm">
         <div className="flex min-w-0 items-center gap-2.5">
@@ -188,6 +208,16 @@ export default function Cat05Workspace({
       </div>
 
       {activeTab === "programmes" && (
+        isLocked ? (
+        <GatedCategoryPreviewBrowser
+          endpoint="/api/cat-05/opportunities"
+          currentPath="/categories/energy-and-utility-assistance"
+          resourceLabel="programs & official portals"
+          initialItems={initialOpportunities.items}
+          initialPagination={initialOpportunities.pagination}
+          initialQuery={initialOpportunities.filters?.q ?? ""}
+        />
+      ) : (
         <Cat05ProgrammesBrowser
           initialItems={initialOpportunities.items}
           initialPagination={initialOpportunities.pagination}
@@ -195,14 +225,25 @@ export default function Cat05Workspace({
           initialFilters={initialOpportunities.filters}
           onSyncUrlParams={handleOpportunitiesSync}
         />
+      )
       )}
 
       {activeTab === "providers" && (
+        isLocked ? (
+        <GatedCategoryProvidersPreview
+          endpoint="/api/cat-05/providers"
+          currentPath="/categories/energy-and-utility-assistance"
+          resourceLabel="local offices & agencies"
+          initialItems={initialProviders.items}
+          initialPagination={initialProviders.pagination}
+        />
+      ) : (
         <Cat05ProvidersDirectory
           initialItems={initialProviders.items}
           initialPagination={initialProviders.pagination}
           initialFacets={initialProviders.facets}
         />
+      )
       )}
 
       {activeTab === "utility" && <Cat05UtilityLookup />}

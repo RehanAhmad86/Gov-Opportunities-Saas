@@ -35,60 +35,60 @@ interface LifecycleStage {
 const HOUSEHOLD_STAGES: LifecycleStage[] = [
   {
     step: "01",
-    shortLabel: "Screen Rules",
-    timing: "Instant Check",
-    title: "Screen Real Income, Age & Asset Rules First",
+    shortLabel: "Check Fit",
+    timing: "Quick Check",
+    title: "Check Income & Household Rules First",
     summary:
-      "Match household size against 2026 FPL thresholds, ABLE (<46 onset), senior 65+ OBBBA tax rules, and VA disability tiers before starting forms.",
+      "See which programs fit your household size, age, or veteran status before spending hours on paperwork.",
     pitfall:
-      "Billions in EITC and SNAP go unclaimed every year simply because eligible workers assume they earn too much or do not file.",
-    impactStat: "Code for America & USDA participation research",
-    ctaLabel: "Run FPL Eligibility Calculator",
+      "Many families skip free tax credits and food aid assuming they earn slightly too much.",
+    impactStat: "Takes less than 2 minutes with built-in calculators",
+    ctaLabel: "Try Eligibility Calculators",
     ctaHref: "/calculators?tool=fpl",
     icon: CalculatorIcon,
     angleDeg: -90,
   },
   {
     step: "02",
-    shortLabel: "Stack 3 Tiers",
-    timing: "Federal + State + City",
-    title: "Combine Federal Base Aid with State & Utility Relief",
+    shortLabel: "Combine Aid",
+    timing: "National + Local",
+    title: "Stack National, State & Local Support",
     summary:
-      "Federal programs establish the floor—states and municipalities add EITC matches, LIHEAP utility credits, property tax freezes, and transit passes.",
+      "Pair federal assistance with your state's utility credits, housing down-payment help, and local relief.",
     pitfall:
-      "Stopping at federal websites leaves out state housing buyer grants, state-funded childcare, and county tax exemptions.",
-    impactStat: "All 50 States + DC + Municipal tracks indexed",
-    ctaLabel: "Match Aid Across 3 Tiers",
+      "Checking only national websites means missing extra grants funded by your own state or city.",
+    impactStat: "Covers all 50 states, DC & local programs",
+    ctaLabel: "Open Grant Matcher",
     ctaHref: "/finder",
     icon: LayersIcon,
     angleDeg: -30,
   },
   {
     step: "03",
-    shortLabel: "Verify Waitlists",
-    timing: "Before Paperwork",
-    title: "Confirm Local Office Waitlists & Disaster Zones",
+    shortLabel: "Check Openings",
+    timing: "Save Time",
+    title: "See Open Waitlists & Active Relief",
     summary:
-      "Check whether a local Public Housing Authority waitlist is open or whether your county has an active OpenFEMA Individual Assistance (IA) declaration.",
+      "Know which local housing offices and disaster relief funds are open right now before gathering forms.",
     pitfall:
-      "Submitting forms for a closed local waitlist or a Public-Assistance-only disaster county wastes critical weeks.",
-    impactStat: "Live HUD PHAs, VA GIDS & OpenFEMA IA status",
-    ctaLabel: "Check Housing & Disaster Status",
+      "Applying to closed city waitlists wastes weeks when nearby county programs are still open.",
+    impactStat: "Updated local offices & active disaster alerts",
+    ctaLabel: "Check Local Openings",
     ctaHref: "/calculators?tool=disaster",
     icon: MapPinIcon,
     angleDeg: 30,
   },
   {
     step: "04",
-    shortLabel: "Proof Checklist",
-    timing: "10-Min Prep",
-    title: "Prepare Verified Documents in Advance",
+    shortLabel: "Prep Paperwork",
+    timing: "Ready Checklists",
+    title: "Gather Required Documents Early",
     summary:
-      "Assemble exact supporting records—photo ID, lease/deed, recent MAGI or pay stubs, utility shutoff notice, or DD-214—before opening agency portals.",
+      "See the exact papers you need—like ID, recent pay stubs, or a utility bill—before starting online forms.",
     pitfall:
-      "Missing income stubs or lease proof is a leading cause of procedural rejections and weeks-long agency backlogs.",
-    impactStat: "Structured document checklists per program",
-    ctaLabel: "View Financial Checklists",
+      "Missing one proof document is the top reason applications get delayed or returned.",
+    impactStat: "Clear document checklist included per grant",
+    ctaLabel: "Preview Aid Categories",
     ctaHref: "/categories/financial-assistance",
     icon: FileListIcon,
     angleDeg: 90,
@@ -96,30 +96,29 @@ const HOUSEHOLD_STAGES: LifecycleStage[] = [
   {
     step: "05",
     shortLabel: "Apply Direct",
-    timing: "$0 Middleman Fee",
-    title: "Submit Straight on Official .gov Portals",
+    timing: "$0 Extra Fees",
+    title: "Apply Straight on Official Websites",
     summary:
-      "Apply directly through verified government links—with repayable SBA/student loans labeled separately from tax-free grants and non-repayable aid.",
+      "Go directly to trusted government or verified program portals—with repayable loans labeled clearly apart from grants.",
     pitfall:
-      "Unaccredited claim sharks and fee-charging middlemen charge heavy cuts for free public forms.",
-    impactStat:
-      "Chicago Fed: direct disaster aid cuts post-shock card debt up to 30%",
-    ctaLabel: "Find Accredited Local Offices",
+      "Third-party paid services often charge steep fees for applications that are free to file directly.",
+    impactStat: "Direct official portals with zero broker markup",
+    ctaLabel: "Find Local Help Offices",
     ctaHref: "/local-help",
     icon: ExternalLinkIcon,
     angleDeg: 150,
   },
   {
     step: "06",
-    shortLabel: "Track Renewals",
-    timing: "6–12 Mo Loop",
-    title: "Catch Renewals & Rule Shifts to Prevent Churn",
+    shortLabel: "Stay Covered",
+    timing: "Renewal Alerts",
+    title: "Never Miss Renewals or Deadlines",
     summary:
-      "Benefits run on 6–12 month recertification cycles and annual COLA/FPL adjustments. Monitor Federal Register notices so active support never lapses.",
+      "Keep track of application close dates and annual renewals so your household benefits never lapse.",
     pitfall:
-      "Procedural 'renewal churn' cuts off millions of eligible SNAP and Medicaid households over missed mail or address changes.",
-    impactStat: "Loops continuously back to Step 01 rule checks",
-    ctaLabel: "Inspect Live Policy Alerts",
+      "Missed renewal mail or forgotten deadlines can pause active support even when you still qualify.",
+    impactStat: "Deadline reminders & Grant Pipeline tracking",
+    ctaLabel: "See Deadline Alerts",
     ctaHref: "/alerts",
     icon: ShieldCheckIcon,
     angleDeg: 210,
@@ -156,13 +155,13 @@ export default function HouseholdAidLifecycleSection() {
               <ShieldCheckIcon size={12} className="shrink-0" />
               <span>Continuous Aid &amp; Grant Lifecycle</span>
             </div>
-            <h2 className="mt-1.5 text-xl font-semibold tracking-tight text-[#1f140e] sm:text-3xl">
-              How households get grants—and keep them through renewals.
+            <h2 className="mt-1.5 text-xl font-semibold tracking-tight text-[#1f140e] sm:text-2xl">
+              How families find aid — and keep it.
             </h2>
           </div>
 
           <p className="text-xs font-medium text-[#594436] sm:text-sm">
-            Select any stage around the cycle ({paused ? "Paused" : "Auto-advancing"})
+            Pick a step ({paused ? "Paused" : "Auto-rotating"})
           </p>
         </div>
 
@@ -302,7 +301,7 @@ export default function HouseholdAidLifecycleSection() {
                 <div className="mt-3.5 rounded-xl border border-amber-300/80 bg-amber-50/90 px-3.5 py-2.5 text-xs leading-relaxed text-amber-950">
                   <div className="flex items-center gap-1.5 font-semibold text-amber-900">
                     <AlertCircleIcon size={13} className="shrink-0" />
-                    <span>Why People Drop Off Here</span>
+                    <span>Common Mistake to Avoid</span>
                   </div>
                   <p className="mt-1">{active.pitfall}</p>
                 </div>

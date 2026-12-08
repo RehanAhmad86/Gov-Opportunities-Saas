@@ -8,19 +8,104 @@ import {
   CheckCircleIcon,
   ShieldCheckIcon,
 } from "@/components/ui/Icons";
+import { getUsStateName, US_STATES_AND_DC } from "@/config/geography/us-states";
+import { isAuthUserPaid } from "@/lib/auth/plan-status";
 import type { AuthUserDTO } from "@/types/auth";
 
 interface AccountOverviewPanelProps {
   user: AuthUserDTO;
 }
 
+const COMMON_US_TIMEZONES = [
+  "America/New_York",
+  "America/Chicago",
+  "America/Denver",
+  "America/Phoenix",
+  "America/Los_Angeles",
+  "America/Anchorage",
+  "Pacific/Honolulu",
+];
+
+const WORKSPACE_LINKS = [
+  { href: "/dashboard/pipeline", label: "My Pipeline & Appeals" },
+  { href: "/dashboard/calculators", label: "Saved Checks & Stacking" },
+  { href: "/dashboard/readiness", label: "Doc Readiness & SAM UEI" },
+  { href: "/dashboard/preferences", label: "Alert Preferences & Calendar" },
+  { href: "/dashboard/exports", label: "PDF Exports & Audit Log" },
+  { href: "/dashboard/requests", label: "Custom Aid Requests" },
+];
+
 export default function AccountOverviewPanel({
-  user,
+  user: initialUser,
 }: AccountOverviewPanelProps) {
   const router = useRouter();
+  const [user, setUser] = useState<AuthUserDTO>(initialUser);
+  const [fullName, setFullName] = useState(initialUser.fullName);
+  const [phoneInput, setPhoneInput] = useState("");
+  const [clearPhone, setClearPhone] = useState(false);
+  const [homeState, setHomeState] = useState(initialUser.homeState);
+  const [timezone, setTimezone] = useState(initialUser.timezone);
+  const [editingProfile, setEditingProfile] = useState(false);
+
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [busyAction, setBusyAction] = useState<string | null>(null);
+
+  const isPaid = isAuthUserPaid(user);
+  const displayTitle =
+    user.fullName || user.displayName || user.email || "GrabGrant Member";
+  const stateDisplay = user.homeState
+    ? `${getUsStateName(user.homeState)} (${user.homeState})`
+    : "Not set (All US)";
+
+  async function handleSaveProfile(e: React.FormEvent) {
+    e.preventDefault();
+    setBusyAction("save-profile");
+    setErrorMsg(null);
+    setStatusMsg(null);
+
+    try {
+      const payload: Record<string, string> = {
+        fullName,
+        homeState,
+        timezone,
+      };
+      if (clearPhone) {
+        payload.phone = "";
+      } else if (phoneInput.trim()) {
+        payload.phone = phoneInput.trim();
+      }
+
+      const res = await fetch("/api/account/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        user?: AuthUserDTO;
+        error?: string;
+      };
+      if (!res.ok || !data.ok || !data.user) {
+        setErrorMsg(data.error || "Unable to update profile.");
+      } else {
+        setUser(data.user);
+        setFullName(data.user.fullName);
+        setHomeState(data.user.homeState);
+        setTimezone(data.user.timezone);
+        setPhoneInput("");
+        setClearPhone(false);
+        setEditingProfile(false);
+        setStatusMsg("Profile updated.");
+        window.dispatchEvent(new Event("fga-auth-changed"));
+        router.refresh();
+      }
+    } catch {
+      setErrorMsg("Network error while updating your profile.");
+    } finally {
+      setBusyAction(null);
+    }
+  }
 
   async function handleResendVerify() {
     setBusyAction("verify");
@@ -64,120 +149,288 @@ export default function AccountOverviewPanel({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {statusMsg ? (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-900">
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-900">
           {statusMsg}
         </div>
       ) : null}
 
       {errorMsg ? (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800">
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-medium text-red-800">
           {errorMsg}
         </div>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Identity & Contact Verification */}
-        <div className="rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-6 lg:col-span-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#8a572a]">
-                Account Profile
-              </p>
-              <h2 className="mt-1 text-xl font-semibold text-[#1f140e]">
-                {user.fullName}
-              </h2>
-            </div>
-            <Link
-              href="/dashboard/billing"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#d6c5af] bg-[#faf6f0] px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[#5c371d] hover:border-[#b3743c]"
-            >
-              <span>{user.planSnapshot.tier} tier</span>
-              <ArrowRightIcon size={12} />
-            </Link>
-          </div>
+      <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
+        {/* Left: User Profile Card */}
+        <div className="flex flex-col justify-between rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-5 lg:col-span-8">
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#f0e7da] pb-3.5">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#2b1d14] text-sm font-bold uppercase text-[#e7ba8c]">
+                  {displayTitle.slice(0, 1)}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8a572a]">
+                    User Profile
+                  </p>
+                  <h2 className="truncate text-lg font-semibold text-[#1f140e]">
+                    {displayTitle}
+                  </h2>
+                </div>
+              </div>
 
-          <dl className="mt-5 grid grid-cols-1 gap-4 border-t border-[#f0e7da] pt-5 text-sm sm:grid-cols-2">
-            <div>
-              <dt className="text-xs font-medium text-[#594436]">Email</dt>
-              <dd className="mt-0.5 flex flex-wrap items-center gap-2 font-medium text-[#1f140e]">
-                <span>{user.email || "Not provided"}</span>
-                {user.email ? (
-                  user.emailVerified ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
-                      <CheckCircleIcon size={11} />
-                      Verified
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={handleResendVerify}
-                      disabled={busyAction === "verify"}
-                      className="rounded-full bg-[#f7efe3] px-2.5 py-0.5 text-[11px] font-semibold text-[#8a572a] hover:bg-[#efe1ce] disabled:opacity-60"
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingProfile((prev) => !prev);
+                    setErrorMsg(null);
+                  }}
+                  className="rounded-full border border-[#cbb8a0] bg-[#ffffff] px-3.5 py-1.5 text-xs font-semibold text-[#3f2d22] transition-colors hover:border-[#b3743c] hover:bg-[#faf6f0]"
+                >
+                  {editingProfile ? "Cancel" : "Edit Profile"}
+                </button>
+                <Link
+                  href="/dashboard/billing"
+                  className="inline-flex items-center gap-1 rounded-full border border-[#d6c5af] bg-[#faf6f0] px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-[#5c371d] hover:border-[#b3743c]"
+                >
+                  <span>{user.planSnapshot.tier} tier</span>
+                  <ArrowRightIcon size={12} />
+                </Link>
+              </div>
+            </div>
+
+            {editingProfile ? (
+              <form onSubmit={handleSaveProfile} className="mt-4 space-y-3.5">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="prof-name"
+                      className="block text-xs font-semibold text-[#3f2d22]"
                     >
-                      {busyAction === "verify"
-                        ? "Sending..."
-                        : "Verify Email"}
-                    </button>
-                  )
-                ) : null}
-              </dd>
-            </div>
+                      Full Name
+                    </label>
+                    <input
+                      id="prof-name"
+                      type="text"
+                      maxLength={80}
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="Add your name"
+                      className="mt-1 h-10 w-full rounded-xl border border-[#cbb8a0] bg-[#faf6f0] px-3 text-sm text-[#1f140e] focus:border-[#b3743c] focus:bg-[#ffffff] focus:outline-none"
+                    />
+                  </div>
 
-            <div>
-              <dt className="text-xs font-medium text-[#594436]">Phone</dt>
-              <dd className="mt-0.5 font-medium text-[#1f140e]">
-                {user.phoneMasked || "Not provided"}
-              </dd>
-            </div>
+                  <div>
+                    <label
+                      htmlFor="prof-state"
+                      className="block text-xs font-semibold text-[#3f2d22]"
+                    >
+                      Home State / DC
+                    </label>
+                    <select
+                      id="prof-state"
+                      value={homeState}
+                      onChange={(e) => setHomeState(e.target.value)}
+                      className="mt-1 h-10 w-full rounded-xl border border-[#cbb8a0] bg-[#faf6f0] px-3 text-sm text-[#1f140e] focus:border-[#b3743c] focus:bg-[#ffffff] focus:outline-none"
+                    >
+                      <option value="">All US / Not set</option>
+                      {US_STATES_AND_DC.map((st) => (
+                        <option key={st.code} value={st.code}>
+                          {st.name} ({st.code})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
 
-            <div>
-              <dt className="text-xs font-medium text-[#594436]">
-                Home State / Timezone
-              </dt>
-              <dd className="mt-0.5 font-medium text-[#1f140e]">
-                {user.homeState || "All US"} · {user.timezone}
-              </dd>
-            </div>
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <label
+                        htmlFor="prof-phone"
+                        className="block text-xs font-semibold text-[#3f2d22]"
+                      >
+                        Phone Number
+                      </label>
+                      {user.phoneMasked && user.email ? (
+                        <label className="flex items-center gap-1 text-[11px] text-[#6e5a49]">
+                          <input
+                            type="checkbox"
+                            checked={clearPhone}
+                            onChange={(e) => {
+                              setClearPhone(e.target.checked);
+                              if (e.target.checked) setPhoneInput("");
+                            }}
+                          />
+                          <span>Remove ({user.phoneMasked})</span>
+                        </label>
+                      ) : null}
+                    </div>
+                    <input
+                      id="prof-phone"
+                      type="tel"
+                      disabled={clearPhone}
+                      value={phoneInput}
+                      onChange={(e) => setPhoneInput(e.target.value)}
+                      placeholder={
+                        user.phoneMasked
+                          ? `Current: ${user.phoneMasked}`
+                          : "(512) 555-0199"
+                      }
+                      className="mt-1 h-10 w-full rounded-xl border border-[#cbb8a0] bg-[#faf6f0] px-3 text-sm text-[#1f140e] focus:border-[#b3743c] focus:bg-[#ffffff] focus:outline-none disabled:opacity-50"
+                    />
+                  </div>
 
-            <div>
-              <dt className="text-xs font-medium text-[#594436]">
-                Member Since
-              </dt>
-              <dd className="mt-0.5 font-medium text-[#1f140e]">
-                {new Date(user.createdAt).toLocaleDateString("en-US", {
-                  month: "short",
-                  day: "numeric",
-                  year: "numeric",
-                })}
-              </dd>
-            </div>
-          </dl>
+                  <div>
+                    <label
+                      htmlFor="prof-tz"
+                      className="block text-xs font-semibold text-[#3f2d22]"
+                    >
+                      Timezone
+                    </label>
+                    <select
+                      id="prof-tz"
+                      value={timezone}
+                      onChange={(e) => setTimezone(e.target.value)}
+                      className="mt-1 h-10 w-full rounded-xl border border-[#cbb8a0] bg-[#faf6f0] px-3 text-sm text-[#1f140e] focus:border-[#b3743c] focus:bg-[#ffffff] focus:outline-none"
+                    >
+                      {!COMMON_US_TIMEZONES.includes(timezone) && timezone ? (
+                        <option value={timezone}>{timezone}</option>
+                      ) : null}
+                      {COMMON_US_TIMEZONES.map((tz) => (
+                        <option key={tz} value={tz}>
+                          {tz}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setEditingProfile(false)}
+                    className="rounded-full border border-[#d6c5af] px-4 py-1.5 text-xs font-semibold text-[#594436] hover:bg-[#faf6f0]"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={busyAction === "save-profile"}
+                    className="rounded-full bg-[#241811] px-5 py-1.5 text-xs font-semibold text-[#fbf7f2] transition-colors hover:bg-[#3c291d] disabled:opacity-60"
+                  >
+                    {busyAction === "save-profile" ? "Saving..." : "Save Changes"}
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <dl className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="rounded-xl border border-[#ece1d1] bg-[#faf6f0] px-3.5 py-2.5">
+                  <dt className="text-[11px] font-medium text-[#6e5a49]">
+                    Full Name
+                  </dt>
+                  <dd className="mt-0.5 truncate text-sm font-semibold text-[#1f140e]">
+                    {user.fullName || "Not set"}
+                  </dd>
+                </div>
+
+                <div className="rounded-xl border border-[#ece1d1] bg-[#faf6f0] px-3.5 py-2.5">
+                  <dt className="text-[11px] font-medium text-[#6e5a49]">
+                    Email Address
+                  </dt>
+                  <dd className="mt-0.5 flex flex-wrap items-center gap-1.5 text-sm font-semibold text-[#1f140e]">
+                    <span className="truncate">
+                      {user.email || "Not provided"}
+                    </span>
+                    {user.email ? (
+                      user.emailVerified ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+                          <CheckCircleIcon size={10} />
+                          Verified
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={handleResendVerify}
+                          disabled={busyAction === "verify"}
+                          className="rounded-full bg-[#efe1ce] px-2 py-0.5 text-[10px] font-semibold text-[#8a572a] hover:bg-[#e5d1b7] disabled:opacity-60"
+                        >
+                          {busyAction === "verify" ? "Sending..." : "Verify"}
+                        </button>
+                      )
+                    ) : null}
+                  </dd>
+                </div>
+
+                <div className="rounded-xl border border-[#ece1d1] bg-[#faf6f0] px-3.5 py-2.5">
+                  <dt className="text-[11px] font-medium text-[#6e5a49]">
+                    Phone Number
+                  </dt>
+                  <dd className="mt-0.5 text-sm font-semibold text-[#1f140e]">
+                    {user.phoneMasked || "Not added"}
+                  </dd>
+                </div>
+
+                <div className="rounded-xl border border-[#ece1d1] bg-[#faf6f0] px-3.5 py-2.5">
+                  <dt className="text-[11px] font-medium text-[#6e5a49]">
+                    Home State
+                  </dt>
+                  <dd className="mt-0.5 truncate text-sm font-semibold text-[#1f140e]">
+                    {stateDisplay}
+                  </dd>
+                </div>
+
+                <div className="rounded-xl border border-[#ece1d1] bg-[#faf6f0] px-3.5 py-2.5">
+                  <dt className="text-[11px] font-medium text-[#6e5a49]">
+                    Timezone
+                  </dt>
+                  <dd className="mt-0.5 truncate text-sm font-semibold text-[#1f140e]">
+                    {user.timezone}
+                  </dd>
+                </div>
+
+                <div className="rounded-xl border border-[#ece1d1] bg-[#faf6f0] px-3.5 py-2.5">
+                  <dt className="text-[11px] font-medium text-[#6e5a49]">
+                    Member Since
+                  </dt>
+                  <dd className="mt-0.5 text-sm font-semibold text-[#1f140e]">
+                    {new Date(user.createdAt).toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    })}
+                  </dd>
+                </div>
+              </dl>
+            )}
+          </div>
         </div>
 
-        {/* Security & Plan Status Card */}
-        <div className="flex flex-col justify-between rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-6">
+        {/* Right: Security & Usage Summary */}
+        <div className="flex flex-col justify-between rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-5 lg:col-span-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#8a572a]">
-              <ShieldCheckIcon size={14} />
-              <span>Security &amp; Session</span>
+            <div className="flex items-center justify-between gap-2 border-b border-[#f0e7da] pb-3.5">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#8a572a]">
+                <ShieldCheckIcon size={14} />
+                <span>Security &amp; Usage</span>
+              </span>
+              <span className="rounded-full bg-[#faf6f0] px-2.5 py-0.5 text-[11px] font-semibold text-[#5c371d]">
+                Protected
+              </span>
             </div>
-            <p className="mt-2 text-xs leading-relaxed text-[#594436]">
-              Your account uses HTTP-only revocable sessions backed by MongoDB
-              with rate-limit lockout protection.
-            </p>
-            <div className="mt-4 space-y-1.5 rounded-xl bg-[#faf6f0] p-3 text-xs text-[#3f2d22]">
+
+            <div className="mt-3.5 space-y-2 rounded-xl border border-[#ece1d1] bg-[#faf6f0] px-3.5 py-3 text-xs text-[#3f2d22]">
               <div className="flex justify-between">
-                <span>Saved pipeline items:</span>
+                <span>Saved pipeline items</span>
                 <strong>{user.usage.savedPipelineCount}</strong>
               </div>
               <div className="flex justify-between">
-                <span>Saved checks:</span>
+                <span>Saved eligibility checks</span>
                 <strong>{user.usage.savedCalculationsCount}</strong>
               </div>
               <div className="flex justify-between">
-                <span>PDF exports (period):</span>
+                <span>PDF exports this period</span>
                 <strong>
                   {user.usage.pdfBriefsUsedThisWindow +
                     user.usage.pdfReportsUsedThisWindow +
@@ -187,7 +440,16 @@ export default function AccountOverviewPanel({
             </div>
           </div>
 
-          <div className="mt-5 space-y-2 border-t border-[#f0e7da] pt-4">
+          <div className="mt-4 flex flex-col gap-2">
+            {!isPaid ? (
+              <Link
+                href="/pricing?welcome=1"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#241811] px-4 py-2 text-xs font-semibold text-[#fbf7f2] transition-colors hover:bg-[#3c291d]"
+              >
+                <span>Upgrade Membership</span>
+                <ArrowRightIcon size={12} />
+              </Link>
+            ) : null}
             <button
               type="button"
               onClick={handleLogoutAll}
@@ -196,63 +458,31 @@ export default function AccountOverviewPanel({
             >
               {busyAction === "logout-all"
                 ? "Revoking Sessions..."
-                : "Sign Out of All Devices"}
+                : "Sign Out All Devices"}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Quick Workspace Links */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Link
-          href="/dashboard/pipeline"
-          className="flex items-center justify-between rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-4 text-sm font-semibold text-[#1f140e] transition-colors hover:border-[#b3743c] hover:text-[#8a572a]"
-        >
-          <span>My Pipeline &amp; Appeals</span>
-          <ArrowRightIcon size={15} />
-        </Link>
-        <Link
-          href="/dashboard/calculators"
-          className="flex items-center justify-between rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-4 text-sm font-semibold text-[#1f140e] transition-colors hover:border-[#b3743c] hover:text-[#8a572a]"
-        >
-          <span>Saved Checks &amp; Stacking</span>
-          <ArrowRightIcon size={15} />
-        </Link>
-        <Link
-          href="/dashboard/readiness"
-          className="flex items-center justify-between rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-4 text-sm font-semibold text-[#1f140e] transition-colors hover:border-[#b3743c] hover:text-[#8a572a]"
-        >
-          <span>Doc Readiness &amp; SAM UEI</span>
-          <ArrowRightIcon size={15} />
-        </Link>
-        <Link
-          href="/dashboard/preferences"
-          className="flex items-center justify-between rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-4 text-sm font-semibold text-[#1f140e] transition-colors hover:border-[#b3743c] hover:text-[#8a572a]"
-        >
-          <span>Alert Preferences &amp; Calendar</span>
-          <ArrowRightIcon size={15} />
-        </Link>
-        <Link
-          href="/dashboard/exports"
-          className="flex items-center justify-between rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-4 text-sm font-semibold text-[#1f140e] transition-colors hover:border-[#b3743c] hover:text-[#8a572a]"
-        >
-          <span>PDF Exports &amp; Audit Log</span>
-          <ArrowRightIcon size={15} />
-        </Link>
-        <Link
-          href="/dashboard/requests"
-          className="flex items-center justify-between rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-4 text-sm font-semibold text-[#1f140e] transition-colors hover:border-[#b3743c] hover:text-[#8a572a]"
-        >
-          <span>Custom Aid Requests</span>
-          <ArrowRightIcon size={15} />
-        </Link>
+      {/* Balanced 3-Column Quick Links */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {WORKSPACE_LINKS.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className="flex items-center justify-between rounded-xl border border-[#e4d8c8] bg-[#ffffff] px-4 py-3 text-sm font-semibold text-[#1f140e] transition-colors hover:border-[#b3743c] hover:text-[#8a572a]"
+          >
+            <span>{item.label}</span>
+            <ArrowRightIcon size={14} className="shrink-0" />
+          </Link>
+        ))}
         {user.role === "admin" ? (
           <Link
             href="/admin/requests"
-            className="flex items-center justify-between rounded-2xl border border-[#b3743c] bg-[#faf6f0] p-4 text-sm font-semibold text-[#8a572a] transition-colors hover:bg-[#f3ede2]"
+            className="flex items-center justify-between rounded-xl border border-[#b3743c] bg-[#faf6f0] px-4 py-3 text-sm font-semibold text-[#8a572a] transition-colors hover:bg-[#f3ede2] sm:col-span-2 lg:col-span-3"
           >
             <span>Admin Concierge Queue</span>
-            <ArrowRightIcon size={15} />
+            <ArrowRightIcon size={14} />
           </Link>
         ) : null}
       </div>

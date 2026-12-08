@@ -21,7 +21,7 @@ import { lookupCat17DisasterAndRecalls } from "@/services/cat17/community-query.
 
 export const metadata: Metadata = {
   title:
-    "2026–2027 Eligibility Calculators & Live Gov Screeners — FindGovAid",
+    "2026–2027 Eligibility Calculators & Live Gov Screeners — GrabGrant",
   description:
     "Verified 2026 FPL & Safety-Net Checker, IRS EITC Estimator, Senior COLA/Medicare IRMAA & $6,000 OBBBA Tax Rule, Disability SGA/ABLE (<46) & VA GIDS, 2026-27 Pell & College Scorecard, NREL ZIP Utility/EV, and OpenFEMA Disaster lookups.",
 };

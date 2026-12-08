@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies, headers } from "next/headers";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -10,14 +11,25 @@ import {
   ChevronLeftIcon,
   ShieldCheckIcon,
 } from "@/components/ui/Icons";
+import {
+  FREE_PREVIEW_LIMIT,
+  hasPaidPlanAccess,
+  redactOpportunityListItem,
+  sanitizeDiscoveryParamsForTier,
+} from "@/lib/auth/content-access";
+import {
+  checkAndConsumeTrialSearch,
+  GUEST_SEARCH_COOKIE_NAME,
+} from "@/lib/auth/search-gate";
+import { getCurrentUser } from "@/lib/auth/session";
 import { AlertsHubQuerySchema } from "@/lib/validation/platform-query-params";
 import { queryAllAlertsDeadlinesAndFunding } from "@/services/platform/discovery-hub.service";
 
 export const metadata: Metadata = {
   title:
-    "Deadlines, Federal Policy Alerts & ALN Funding Tracker — FindGovAid",
+    "Deadlines, Federal Policy Alerts & ALN Funding Tracker — GrabGrant",
   description:
-    "Track upcoming federal and state application deadlines, live Federal Register rule & notice changes, and USAspending Assistance Listing (ALN) funding totals across all 17 categories.",
+    "Track upcoming federal and state application deadlines, live Federal Register rule & notice changes, and USAspending Assistance Listing (ALN) funding totals across all categories.",
 };
 
 function AlertsSkeleton() {
@@ -40,38 +52,91 @@ async function AlertsLiveBody({
 }) {
   await connection();
   const sp = await searchParams;
-  const parsed = AlertsHubQuerySchema.safeParse({
-    category: Array.isArray(sp.category) ? sp.category[0] : sp.category,
-    agencySlug: Array.isArray(sp.agencySlug)
-      ? sp.agencySlug[0]
-      : (sp.agencySlug ?? (Array.isArray(sp.agency) ? sp.agency[0] : sp.agency)),
-    q: Array.isArray(sp.q) ? sp.q[0] : sp.q,
-    page: Array.isArray(sp.page) ? sp.page[0] : sp.page,
-    limit: Array.isArray(sp.limit) ? sp.limit[0] : sp.limit,
-  });
+  const session = await getCurrentUser();
+  const user = session?.user ?? null;
+  const isPaid = hasPaidPlanAccess(user);
+  const cookieStore = await cookies();
+  const headerStore = await headers();
 
-  const filters = parsed.success
+  const raw: Record<string, string | undefined> = {};
+  for (const [k, v] of Object.entries(sp)) {
+    raw[k] = Array.isArray(v) ? v[0] : v;
+  }
+  const parsed = AlertsHubQuerySchema.safeParse(
+    sanitizeDiscoveryParamsForTier(raw, user)
+  );
+
+  const baseFilters = parsed.success
     ? parsed.data
     : { category: "", agencySlug: "", q: "", page: 1, limit: 12 };
 
-  const data = await queryAllAlertsDeadlinesAndFunding({
-    category: filters.category,
-    agencySlug: filters.agencySlug,
-    q: filters.q,
-    page: filters.page,
-    limit: filters.limit,
+  const effectiveFilters = isPaid
+    ? baseFilters
+    : {
+        category: "",
+        agencySlug: "",
+        q: baseFilters.q,
+        page: 1,
+        limit: FREE_PREVIEW_LIMIT,
+      };
+
+  const searchGate = await checkAndConsumeTrialSearch({
+    query: effectiveFilters.q,
+    user,
+    guestCookieValue: cookieStore.get(GUEST_SEARCH_COOKIE_NAME)?.value,
+    headerSource: headerStore,
   });
+
+  const searchBlocked = Boolean(effectiveFilters.q && !searchGate.allowed);
+  if (searchBlocked) {
+    effectiveFilters.q = "";
+  }
+
+  const data = await queryAllAlertsDeadlinesAndFunding(effectiveFilters);
+  const upcomingDeadlines = isPaid
+    ? data.upcomingDeadlines
+    : data.upcomingDeadlines
+        .slice(0, FREE_PREVIEW_LIMIT)
+        .map((item) => redactOpportunityListItem(item, user));
+
+  const alerts = isPaid
+    ? data.alerts
+    : data.alerts.slice(0, FREE_PREVIEW_LIMIT).map((a) => ({
+        ...a,
+        abstractText: null,
+        htmlUrl: "",
+      }));
+
+  const topAlnFunding = isPaid
+    ? data.topAlnFunding
+    : data.topAlnFunding.slice(0, FREE_PREVIEW_LIMIT);
 
   return (
     <AlertsWorkspace
-      initialDeadlines={data.upcomingDeadlines}
-      initialAlerts={data.alerts}
-      initialPagination={data.pagination}
+      initialDeadlines={upcomingDeadlines}
+      initialAlerts={alerts}
+      initialPagination={
+        isPaid
+          ? data.pagination
+          : {
+              ...data.pagination,
+              page: 1,
+              limit: FREE_PREVIEW_LIMIT,
+              totalPages: data.pagination.total > 0 ? 1 : 0,
+              hasNextPage: false,
+              hasPrevPage: false,
+              isLockedPreview: true,
+            }
+      }
       agencies={data.agencies}
       categories={data.categories}
-      topAlnFunding={data.topAlnFunding}
+      topAlnFunding={topAlnFunding}
       totalAlnUsd={data.totalAlnUsd}
       totalAlnRows={data.totalAlnRows}
+      initialLockedPreview={!isPaid}
+      initialIsGuest={!user}
+      initialSearchTrial={searchGate.status}
+      initialSearchBlocked={searchBlocked}
     />
   );
 }
@@ -97,7 +162,7 @@ export default function AlertsPage({
               className="inline-flex items-center gap-1.5 font-medium transition-colors hover:text-[#fbf7f2]"
             >
               <ChevronLeftIcon size={14} />
-              <span>Back to FindGovAid Home</span>
+              <span>Back to GrabGrant Home</span>
             </Link>
             <div className="flex flex-wrap items-center gap-3">
               <Link
@@ -126,7 +191,7 @@ export default function AlertsPage({
             <p className="mt-2 text-sm leading-relaxed text-[#decbb7] sm:text-base">
               Monitor open &amp; upcoming application closing dates, live Federal Register rule
               and NOFO notices, and Assistance Listing (ALN) obligated dollar flows across all
-              17 domains.
+              categories.
             </p>
             <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#4c3525] bg-[#241811] px-3.5 py-2 text-xs text-[#decbb7]">
               <ShieldCheckIcon size={14} className="shrink-0 text-[#d1975e]" />

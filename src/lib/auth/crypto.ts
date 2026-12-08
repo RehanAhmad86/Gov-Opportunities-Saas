@@ -86,6 +86,6 @@ export function hmacIdentifier(value: string): string {
   const secret =
     process.env.SESSION_SECRET ||
     process.env.INGESTION_ADMIN_SECRET ||
-    "findgovaid-dev-hmac-fallback";
+    "grabgrant-dev-hmac-fallback";
   return createHmac("sha256", secret).update(value, "utf8").digest("hex");
 }

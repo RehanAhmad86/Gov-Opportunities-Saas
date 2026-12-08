@@ -1,5 +1,10 @@
 "use client";
 
+import { AccessGateHydrator } from "@/components/auth/AccessGateContext";
+import GatedCategoryPreviewBrowser from "@/components/categories/GatedCategoryPreviewBrowser";
+import GatedCategoryProvidersPreview from "@/components/categories/GatedCategoryProvidersPreview";
+import type { SearchTrialStatusDTO } from "@/lib/auth/search-gate";
+
 import { useCallback, useState } from "react";
 import Cat02AlertsAndFunding from "@/components/categories/cat02/Cat02AlertsAndFunding";
 import Cat02ProgrammesBrowser from "@/components/categories/cat02/Cat02ProgrammesBrowser";
@@ -40,6 +45,10 @@ interface Cat02WorkspaceProps {
     agencies: string[];
     alnFunding: AlnFundingDTO[];
   };
+  initialLockedPreview?: boolean;
+  initialIsGuest?: boolean;
+  initialSearchTrial?: SearchTrialStatusDTO;
+  initialSearchBlocked?: boolean;
 }
 
 export default function Cat02Workspace({
@@ -48,7 +57,12 @@ export default function Cat02Workspace({
   initialOpportunities,
   initialProviders,
   initialAlerts,
+  initialLockedPreview = false,
+  initialIsGuest = true,
+  initialSearchTrial,
+  initialSearchBlocked = false,
 }: Cat02WorkspaceProps) {
+  const isLocked = Boolean(initialLockedPreview || initialOpportunities.pagination.isLockedPreview);
   const [activeTab, setActiveTab] = useState<Cat02Tab>(initialTab);
 
   const syncUrl = useCallback((tab: Cat02Tab, filters?: Cat02QueryFilters) => {
@@ -116,6 +130,12 @@ export default function Cat02Workspace({
 
   return (
     <section className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <AccessGateHydrator
+        isPaid={!isLocked}
+        isGuest={initialIsGuest}
+        searchTrial={initialSearchTrial}
+        searchBlocked={initialSearchBlocked}
+      />
       <div
         role="tablist"
         aria-label="Category 02 Tools & Views"
@@ -154,6 +174,16 @@ export default function Cat02Workspace({
       </div>
 
       {activeTab === "programmes" && (
+        isLocked ? (
+        <GatedCategoryPreviewBrowser
+          endpoint="/api/cat-02/opportunities"
+          currentPath="/categories/housing-assistance"
+          resourceLabel="programs & official portals"
+          initialItems={initialOpportunities.items}
+          initialPagination={initialOpportunities.pagination}
+          initialQuery={initialOpportunities.filters?.q ?? ""}
+        />
+      ) : (
         <Cat02ProgrammesBrowser
           initialItems={initialOpportunities.items}
           initialPagination={initialOpportunities.pagination}
@@ -161,14 +191,25 @@ export default function Cat02Workspace({
           initialFilters={initialOpportunities.filters}
           onSyncUrlParams={handleOpportunitiesSync}
         />
+      )
       )}
 
       {activeTab === "providers" && (
+        isLocked ? (
+        <GatedCategoryProvidersPreview
+          endpoint="/api/cat-02/providers"
+          currentPath="/categories/housing-assistance"
+          resourceLabel="local offices & agencies"
+          initialItems={initialProviders.items}
+          initialPagination={initialProviders.pagination}
+        />
+      ) : (
         <Cat02ProvidersDirectory
           initialItems={initialProviders.items}
           initialPagination={initialProviders.pagination}
           initialFacets={initialProviders.facets}
         />
+      )
       )}
 
       {activeTab === "alerts" && (

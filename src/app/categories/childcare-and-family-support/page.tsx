@@ -6,6 +6,11 @@ import Cat04Workspace from "@/components/categories/cat04/Cat04Workspace";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
 import { ChevronLeftIcon, LayersIcon, ShieldCheckIcon } from "@/components/ui/Icons";
+import { prepareGatedCategorySsrContext } from "@/lib/auth/category-gate";
+import {
+  redactCategoryListingData,
+  redactProviderListingData,
+} from "@/lib/auth/content-access";
 import { formatCompactUsd } from "@/lib/formatting/display";
 import {
   parseCat04OpportunitiesQuery,
@@ -19,7 +24,7 @@ import {
 } from "@/services/cat04/childcare-query.service";
 
 export const metadata: Metadata = {
-  title: "Childcare & Family Support (Category 04) — FindGovAid",
+  title: "Childcare & Family Support (Category 04) — GrabGrant",
   description:
     "Live 50-state + DC CCDF childcare subsidies, Head Start, Paid Family Leave (PFML), Title IV-E foster & adoption credits, Chafee ETV, child support, and school/summer meals.",
 };
@@ -65,13 +70,17 @@ async function Cat04LiveBody({
   await connection();
   const sp = await searchParams;
   const initialTab = parseCat04TabParam(sp.tab);
-  const initialFilters = parseCat04OpportunitiesQuery(sp);
+  const gateCtx = await prepareGatedCategorySsrContext({
+      searchParams: sp,
+      parseFilters: parseCat04OpportunitiesQuery,
+    });
+    const initialFilters = gateCtx.filters;
 
   const [stats, initialOpportunities, initialProviders, initialAlerts] =
     await Promise.all([
       getCat04OverviewStats(),
       queryCat04Opportunities(initialFilters),
-      queryCat04Providers({ page: 1, limit: 18 }),
+      queryCat04Providers({ page: 1, limit: gateCtx.providerLimit }),
       queryCat04AlertsAndFunding({ page: 1, limit: 12 }),
     ]);
 
@@ -122,9 +131,16 @@ async function Cat04LiveBody({
         <Cat04Workspace
           initialTab={initialTab}
           stats={stats}
-          initialOpportunities={{ ...initialOpportunities, filters: initialFilters }}
-          initialProviders={initialProviders}
+          initialOpportunities={{
+            ...redactCategoryListingData(initialOpportunities, gateCtx.user),
+            filters: initialFilters,
+          }}
+          initialProviders={redactProviderListingData(initialProviders, gateCtx.user)}
           initialAlerts={initialAlerts}
+          initialLockedPreview={!gateCtx.isPaid}
+          initialIsGuest={gateCtx.isGuest}
+          initialSearchTrial={gateCtx.searchTrial}
+          initialSearchBlocked={gateCtx.searchBlocked}
         />
       </div>
     </>
@@ -146,7 +162,7 @@ export default function ChildcareFamilyPage(
                 className="inline-flex items-center gap-1.5 rounded-full border border-[#5c3e2a] bg-[#2f2016] px-3 py-1 text-xs font-medium text-[#decbb7] transition-colors hover:bg-[#3c291d] hover:text-[#fbf7f2]"
               >
                 <ChevronLeftIcon size={14} />
-                <span>All 17 Categories</span>
+                <span>All Categories</span>
               </Link>
 
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-950/60 px-3 py-1 text-[11px] font-semibold text-emerald-200">

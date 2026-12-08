@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies, headers } from "next/headers";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -11,15 +12,23 @@ import {
   ShieldCheckIcon,
 } from "@/components/ui/Icons";
 import {
-  buildGuestAwarePagination,
-  resolveDiscoveryWindow,
-} from "@/lib/auth/guest-limits";
+  buildLockedPreviewPagination,
+  FREE_PREVIEW_LIMIT,
+  hasPaidPlanAccess,
+  redactServiceProvider,
+  resolvePreviewWindow,
+  sanitizeDiscoveryParamsForTier,
+} from "@/lib/auth/content-access";
+import {
+  checkAndConsumeTrialSearch,
+  GUEST_SEARCH_COOKIE_NAME,
+} from "@/lib/auth/search-gate";
 import { getCurrentUser } from "@/lib/auth/session";
 import { LocalHelpQuerySchema } from "@/lib/validation/platform-query-params";
 import { queryAllServiceProviders } from "@/services/platform/discovery-hub.service";
 
 export const metadata: Metadata = {
-  title: "Local Help Directory — State Offices, Legal Aid, 211 & VSOs — FindGovAid",
+  title: "Local Help Directory — State Offices, Legal Aid, 211 & VSOs — GrabGrant",
   description:
     "Search verified state agencies, county housing authorities, Legal Services legal aid offices, SBDCs, American Job Centers, Area Agencies on Aging, and 211 / Feeding America networks.",
 };
@@ -44,19 +53,21 @@ async function LocalHelpLiveBody({
 }) {
   await connection();
   const sp = await searchParams;
-  const parsed = LocalHelpQuerySchema.safeParse({
-    state: Array.isArray(sp.state) ? sp.state[0] : sp.state,
-    category: Array.isArray(sp.category) ? sp.category[0] : sp.category,
-    sourceClassification: Array.isArray(sp.sourceClassification)
-      ? sp.sourceClassification[0]
-      : sp.sourceClassification,
-    openOnly: Array.isArray(sp.openOnly) ? sp.openOnly[0] : sp.openOnly,
-    q: Array.isArray(sp.q) ? sp.q[0] : sp.q,
-    page: Array.isArray(sp.page) ? sp.page[0] : sp.page,
-    limit: Array.isArray(sp.limit) ? sp.limit[0] : sp.limit,
-  });
+  const session = await getCurrentUser();
+  const user = session?.user ?? null;
+  const isPaid = hasPaidPlanAccess(user);
+  const cookieStore = await cookies();
+  const headerStore = await headers();
 
-  const filters = parsed.success
+  const raw: Record<string, string | undefined> = {};
+  for (const [k, v] of Object.entries(sp)) {
+    raw[k] = Array.isArray(v) ? v[0] : v;
+  }
+  const parsed = LocalHelpQuerySchema.safeParse(
+    sanitizeDiscoveryParamsForTier(raw, user)
+  );
+
+  const baseFilters = parsed.success
     ? parsed.data
     : {
         state: "",
@@ -68,32 +79,60 @@ async function LocalHelpLiveBody({
         limit: 18,
       };
 
-  const session = await getCurrentUser();
-  const { isGuest, effectiveLimit, effectivePage } = resolveDiscoveryWindow(
-    session?.user ?? null,
-    "localHelp",
-    filters.page,
-    filters.limit
-  );
-
-  const data = await queryAllServiceProviders({
-    ...filters,
-    page: effectivePage,
-    limit: effectiveLimit,
+  const win = resolvePreviewWindow({
+    requestedPage: baseFilters.page,
+    requestedLimit: baseFilters.limit,
+    user,
+    kind: "localHelp",
   });
-  const gated = buildGuestAwarePagination(
-    data.pagination,
-    isGuest,
-    data.items.length
-  );
+
+  const effectiveFilters = isPaid
+    ? { ...baseFilters, page: win.page, limit: win.limit }
+    : {
+        state: "",
+        category: "",
+        sourceClassification: "" as const,
+        openOnly: false,
+        q: baseFilters.q,
+        page: 1,
+        limit: FREE_PREVIEW_LIMIT,
+      };
+
+  const searchGate = await checkAndConsumeTrialSearch({
+    query: effectiveFilters.q,
+    user,
+    guestCookieValue: cookieStore.get(GUEST_SEARCH_COOKIE_NAME)?.value,
+    headerSource: headerStore,
+  });
+
+  const searchBlocked = Boolean(effectiveFilters.q && !searchGate.allowed);
+  if (searchBlocked) {
+    effectiveFilters.q = "";
+  }
+
+  const data = await queryAllServiceProviders(effectiveFilters);
+  const visibleItems = data.items
+    .slice(0, isPaid ? data.items.length : FREE_PREVIEW_LIMIT)
+    .map((item) => redactServiceProvider(item, user));
+
+  const pagination = buildLockedPreviewPagination({
+    page: effectiveFilters.page,
+    limit: effectiveFilters.limit,
+    total: data.pagination.total,
+    totalPages: data.pagination.totalPages,
+    user,
+  });
 
   return (
     <LocalHelpDirectory
-      initialItems={data.items}
-      initialPagination={gated.pagination}
+      initialItems={visibleItems}
+      initialPagination={pagination}
       initialFacets={data.facets}
-      initialCategory={filters.category}
-      initialGuestLimited={gated.guestLimited}
+      initialCategory={effectiveFilters.category}
+      initialGuestLimited={!isPaid}
+      initialIsGuest={!user}
+      initialSearchTrial={searchGate.status}
+      initialSearchBlocked={searchBlocked}
     />
   );
 }
@@ -119,7 +158,7 @@ export default function LocalHelpPage({
               className="inline-flex items-center gap-1.5 font-medium transition-colors hover:text-[#fbf7f2]"
             >
               <ChevronLeftIcon size={14} />
-              <span>Back to FindGovAid Home</span>
+              <span>Back to GrabGrant Home</span>
             </Link>
             <div className="flex flex-wrap items-center gap-3">
               <Link

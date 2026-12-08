@@ -9,6 +9,16 @@ export const PIPELINE_STAGE_LIST = [
   "archived",
 ] as const;
 
+export const DENIAL_REASON_OPTIONS = [
+  { code: "", label: "Not specified" },
+  { code: "missing_docs", label: "Missing / Incomplete Documents" },
+  { code: "income_over_limit", label: "Income or Asset Cap Exceeded" },
+  { code: "missed_interview", label: "Missed Interview / Appointment" },
+  { code: "deadline_missed", label: "Filing / Recertification Deadline Missed" },
+  { code: "ineligible_entity", label: "Household / Entity Rule Mismatch" },
+  { code: "other", label: "Other Agency Reason" },
+] as const;
+
 import type {
   DenialReasonCode,
   PipelinePriority,
@@ -50,6 +60,7 @@ export interface PipelineItemDTO {
   actualAwardUsd: number | null;
   agencyCloseDate: string | null;
   customDeadlineAt: string | null;
+  remindMeAt: string | null;
   stage: PipelineStage;
   priority: PipelinePriority;
   submittedAt: string | null;

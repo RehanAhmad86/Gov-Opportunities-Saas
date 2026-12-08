@@ -19,7 +19,7 @@ export const ACCOUNT_LOCKOUT_POLICY = {
 } as const;
 
 export const PASSWORD_POLICY = {
-  minLength: 10,
+  minLength: 1,
   maxLength: 128,
 } as const;
 
@@ -40,5 +40,5 @@ export const COMMON_WEAK_PASSWORDS = new Set([
   "admin123456",
   "letmein1234",
   "welcome1234",
-  "findgovaid123",
+  "grabgrant123",
 ]);

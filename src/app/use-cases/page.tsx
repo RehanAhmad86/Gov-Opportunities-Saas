@@ -17,7 +17,7 @@ import {
 import { USE_CASE_PLAYBOOKS } from "@/config/use-cases/use-case-playbooks";
 
 export const metadata: Metadata = {
-  title: "Aid & Grant Playbooks by Household or Organization Role — FindGovAid",
+  title: "Aid & Grant Playbooks by Household or Organization Role — GrabGrant",
   description:
     "Explore guided playbooks for families, students & job seekers, seniors, veterans & people with disabilities, small businesses & nonprofits, and disaster survivors.",
 };
@@ -48,7 +48,7 @@ export default function UseCasesIndexPage() {
               className="inline-flex items-center gap-1.5 font-medium transition-colors hover:text-[#fbf7f2]"
             >
               <ChevronLeftIcon size={14} />
-              <span>Back to FindGovAid Home</span>
+              <span>Back to GrabGrant Home</span>
             </Link>
             <Link
               href="/finder"

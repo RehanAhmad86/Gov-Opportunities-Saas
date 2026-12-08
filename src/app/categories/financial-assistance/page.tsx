@@ -6,6 +6,11 @@ import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
 import Cat01Workspace from "@/components/categories/cat01/Cat01Workspace";
 import { ChevronLeftIcon, LayersIcon, ShieldCheckIcon } from "@/components/ui/Icons";
+import { prepareGatedCategorySsrContext } from "@/lib/auth/category-gate";
+import {
+  redactCategoryListingData,
+  redactProviderListingData,
+} from "@/lib/auth/content-access";
 import { formatCompactUsd } from "@/lib/formatting/display";
 import {
   parseOpportunitiesQuery,
@@ -20,7 +25,7 @@ import {
 } from "@/services/cat01/support-data.service";
 
 export const metadata: Metadata = {
-  title: "Financial Assistance (Category 01) — FindGovAid",
+  title: "Financial Assistance (Category 01) — GrabGrant",
   description:
     "Live federal programmes (SNAP, TANF, WIC, EITC, CTC), active OpenFEMA disaster relief, 50-state social services & tax credit portals, 2026 FPL calculator, and local offices.",
 };
@@ -70,14 +75,18 @@ async function Cat01LiveBody({
   await connection();
   const sp = await searchParams;
   const initialTab = parseTabParam(sp.tab);
-  const initialFilters = parseOpportunitiesQuery(sp);
+  const gateCtx = await prepareGatedCategorySsrContext({
+      searchParams: sp,
+      parseFilters: parseOpportunitiesQuery,
+    });
+    const initialFilters = gateCtx.filters;
 
   const [stats, initialOpportunities, initialFpl, initialProviders, initialAlerts] =
     await Promise.all([
       getCat01OverviewStats(),
       queryCat01Opportunities(initialFilters),
       calculateCat01Fpl({ state: "US", householdSize: 3, annualIncomeUsd: 32000 }),
-      queryCat01Providers({ page: 1, limit: 18 }),
+      queryCat01Providers({ page: 1, limit: gateCtx.providerLimit }),
       queryCat01AlertsAndFunding({ page: 1, limit: 12 }),
     ]);
 
@@ -128,10 +137,17 @@ async function Cat01LiveBody({
         <Cat01Workspace
           initialTab={initialTab}
           stats={stats}
-          initialOpportunities={{ ...initialOpportunities, filters: initialFilters }}
+          initialOpportunities={{
+            ...redactCategoryListingData(initialOpportunities, gateCtx.user),
+            filters: initialFilters,
+          }}
           initialFpl={initialFpl}
-          initialProviders={initialProviders}
+          initialProviders={redactProviderListingData(initialProviders, gateCtx.user)}
           initialAlerts={initialAlerts}
+          initialLockedPreview={!gateCtx.isPaid}
+          initialIsGuest={gateCtx.isGuest}
+          initialSearchTrial={gateCtx.searchTrial}
+          initialSearchBlocked={gateCtx.searchBlocked}
         />
       </div>
     </>
@@ -153,7 +169,7 @@ export default function FinancialAssistancePage(
                 className="inline-flex items-center gap-1.5 rounded-full border border-[#5c3e2a] bg-[#2f2016] px-3 py-1 text-xs font-medium text-[#decbb7] transition-colors hover:bg-[#3c291d] hover:text-[#fbf7f2]"
               >
                 <ChevronLeftIcon size={14} />
-                <span>All 17 Categories</span>
+                <span>All Categories</span>
               </Link>
 
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-950/60 px-3 py-1 text-[11px] font-semibold text-emerald-200">

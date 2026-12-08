@@ -24,7 +24,7 @@ export async function GET(
       status: 200,
       headers: {
         "Content-Type": "text/calendar; charset=utf-8",
-        "Content-Disposition": 'inline; filename="findgovaid-deadlines.ics"',
+        "Content-Disposition": 'inline; filename="grabgrant-deadlines.ics"',
         "Cache-Control": "no-store",
       },
     });

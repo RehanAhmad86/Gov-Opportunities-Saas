@@ -6,6 +6,11 @@ import Cat17Workspace from "@/components/categories/cat17/Cat17Workspace";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
 import { ChevronLeftIcon, LayersIcon, ShieldCheckIcon } from "@/components/ui/Icons";
+import { prepareGatedCategorySsrContext } from "@/lib/auth/category-gate";
+import {
+  redactCategoryListingData,
+  redactProviderListingData,
+} from "@/lib/auth/content-access";
 import { formatCompactUsd } from "@/lib/formatting/display";
 import {
   parseCat17OpportunitiesQuery,
@@ -21,7 +26,7 @@ import {
 
 export const metadata: Metadata = {
   title:
-    "Disaster, 211 & Community · FEMA IHP, OpenFEMA, Lifeline, CFPB, IMLS & NAUPA (Cat. 17) — FindGovAid",
+    "Disaster, 211 & Community · FEMA IHP, OpenFEMA, Lifeline, CFPB, IMLS & NAUPA (Cat. 17) — GrabGrant",
   description:
     "Discover FEMA IHP ($44,800/$46,400), live OpenFEMA county declarations, SBA Disaster Loans, EFSP/TEFAP/211 food aid, FCC Lifeline, FTC/CFPB/CPSC consumer tools, IMLS public libraries, NAUPA unclaimed money, and Alaska PFD.",
 };
@@ -67,7 +72,11 @@ async function Cat17LiveBody({
   await connection();
   const sp = await searchParams;
   const initialTab = parseCat17TabParam(sp.tab);
-  const initialFilters = parseCat17OpportunitiesQuery(sp);
+  const gateCtx = await prepareGatedCategorySsrContext({
+      searchParams: sp,
+      parseFilters: parseCat17OpportunitiesQuery,
+    });
+    const initialFilters = gateCtx.filters;
 
   const [
     stats,
@@ -82,7 +91,7 @@ async function Cat17LiveBody({
       fetchLiveExternal: false,
     }),
     queryCat17Opportunities(initialFilters),
-    queryCat17Providers({ page: 1, limit: 18 }),
+    queryCat17Providers({ page: 1, limit: gateCtx.providerLimit }),
     queryCat17AlertsAndFunding({ page: 1, limit: 12 }),
   ]);
 
@@ -134,9 +143,16 @@ async function Cat17LiveBody({
           initialTab={initialTab}
           stats={stats}
           initialLookup={initialLookup}
-          initialOpportunities={{ ...initialOpportunities, filters: initialFilters }}
-          initialProviders={initialProviders}
+          initialOpportunities={{
+            ...redactCategoryListingData(initialOpportunities, gateCtx.user),
+            filters: initialFilters,
+          }}
+          initialProviders={redactProviderListingData(initialProviders, gateCtx.user)}
           initialAlerts={initialAlerts}
+          initialLockedPreview={!gateCtx.isPaid}
+          initialIsGuest={gateCtx.isGuest}
+          initialSearchTrial={gateCtx.searchTrial}
+          initialSearchBlocked={gateCtx.searchBlocked}
         />
       </div>
     </>
@@ -158,7 +174,7 @@ export default function OtherGovernmentCommunityPage(
                 className="inline-flex items-center gap-1.5 rounded-full border border-[#5c3e2a] bg-[#2f2016] px-3 py-1 text-xs font-medium text-[#decbb7] transition-colors hover:bg-[#3c291d] hover:text-[#fbf7f2]"
               >
                 <ChevronLeftIcon size={14} />
-                <span>All 17 Categories</span>
+                <span>All Categories</span>
               </Link>
 
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-950/60 px-3 py-1 text-[11px] font-semibold text-emerald-200">

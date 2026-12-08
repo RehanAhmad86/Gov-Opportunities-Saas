@@ -17,7 +17,7 @@ export async function sendTransactionalEmail(
   const provider = (process.env.EMAIL_PROVIDER || "console").toLowerCase();
   const apiKey = process.env.RESEND_API_KEY?.trim();
   const from =
-    process.env.EMAIL_FROM?.trim() || "FindGovAid <no-reply@findgovaid.local>";
+    process.env.EMAIL_FROM?.trim() || "GrabGrant <no-reply@grabgrant.com>";
 
   if (provider === "resend" && apiKey) {
     const res = await fetch("https://api.resend.com/emails", {

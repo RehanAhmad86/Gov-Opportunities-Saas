@@ -6,6 +6,11 @@ import Cat13Workspace from "@/components/categories/cat13/Cat13Workspace";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
 import { ChevronLeftIcon, LayersIcon, ShieldCheckIcon } from "@/components/ui/Icons";
+import { prepareGatedCategorySsrContext } from "@/lib/auth/category-gate";
+import {
+  redactCategoryListingData,
+  redactProviderListingData,
+} from "@/lib/auth/content-access";
 import { formatCompactUsd } from "@/lib/formatting/display";
 import {
   parseCat13OpportunitiesQuery,
@@ -20,7 +25,7 @@ import {
 
 export const metadata: Metadata = {
   title:
-    "Agriculture & Rural Development Grants, NRCS Conservation & FSA Farm Loans (Cat. 13) — FindGovAid",
+    "Agriculture & Rural Development Grants, NRCS Conservation & FSA Farm Loans (Cat. 13) — GrabGrant",
   description:
     "Explore USDA NRCS EQIP high-tunnel & conservation cost-share, CSP, CRP, Specialty Crop Block Grants (50 states), SARE grants, county disaster designations, and clearly labeled FSA farm & microloans.",
 };
@@ -66,13 +71,17 @@ async function Cat13LiveBody({
   await connection();
   const sp = await searchParams;
   const initialTab = parseCat13TabParam(sp.tab);
-  const initialFilters = parseCat13OpportunitiesQuery(sp);
+  const gateCtx = await prepareGatedCategorySsrContext({
+      searchParams: sp,
+      parseFilters: parseCat13OpportunitiesQuery,
+    });
+    const initialFilters = gateCtx.filters;
 
   const [stats, initialOpportunities, initialProviders, initialAlerts] =
     await Promise.all([
       getCat13OverviewStats(),
       queryCat13Opportunities(initialFilters),
-      queryCat13Providers({ page: 1, limit: 18 }),
+      queryCat13Providers({ page: 1, limit: gateCtx.providerLimit }),
       queryCat13AlertsAndFunding({ page: 1, limit: 12 }),
     ]);
 
@@ -123,9 +132,16 @@ async function Cat13LiveBody({
         <Cat13Workspace
           initialTab={initialTab}
           stats={stats}
-          initialOpportunities={{ ...initialOpportunities, filters: initialFilters }}
-          initialProviders={initialProviders}
+          initialOpportunities={{
+            ...redactCategoryListingData(initialOpportunities, gateCtx.user),
+            filters: initialFilters,
+          }}
+          initialProviders={redactProviderListingData(initialProviders, gateCtx.user)}
           initialAlerts={initialAlerts}
+          initialLockedPreview={!gateCtx.isPaid}
+          initialIsGuest={gateCtx.isGuest}
+          initialSearchTrial={gateCtx.searchTrial}
+          initialSearchBlocked={gateCtx.searchBlocked}
         />
       </div>
     </>
@@ -147,7 +163,7 @@ export default function AgricultureAndRuralDevPage(
                 className="inline-flex items-center gap-1.5 rounded-full border border-[#5c3e2a] bg-[#2f2016] px-3 py-1 text-xs font-medium text-[#decbb7] transition-colors hover:bg-[#3c291d] hover:text-[#fbf7f2]"
               >
                 <ChevronLeftIcon size={14} />
-                <span>All 17 Categories</span>
+                <span>All Categories</span>
               </Link>
 
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-950/60 px-3 py-1 text-[11px] font-semibold text-emerald-200">

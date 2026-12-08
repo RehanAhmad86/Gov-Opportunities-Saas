@@ -124,7 +124,7 @@ export async function generateUserCalendarIcsFeed(
     events.push(
       [
         "BEGIN:VEVENT",
-        `UID:fga-pipe-${String(p._id)}@findgovaid`,
+        `UID:fga-pipe-${String(p._id)}@grabgrant.com`,
         `DTSTAMP:${stamp}`,
         `DTSTART;VALUE=DATE:${formatIcsDateOnly(d)}`,
         `DTEND;VALUE=DATE:${formatIcsDateOnly(nextDay)}`,
@@ -142,7 +142,7 @@ export async function generateUserCalendarIcsFeed(
     events.push(
       [
         "BEGIN:VEVENT",
-        `UID:fga-renew-${String(r._id)}@findgovaid`,
+        `UID:fga-renew-${String(r._id)}@grabgrant.com`,
         `DTSTAMP:${stamp}`,
         `DTSTART;VALUE=DATE:${formatIcsDateOnly(d)}`,
         `DTEND;VALUE=DATE:${formatIcsDateOnly(nextDay)}`,
@@ -169,7 +169,7 @@ export async function generateUserCalendarIcsFeed(
     events.push(
       [
         "BEGIN:VEVENT",
-        `UID:fga-opp-${String(item._id)}@findgovaid`,
+        `UID:fga-opp-${String(item._id)}@grabgrant.com`,
         `DTSTAMP:${stamp}`,
         `DTSTART;VALUE=DATE:${formatIcsDateOnly(closeDate)}`,
         `DTEND;VALUE=DATE:${formatIcsDateOnly(nextDay)}`,
@@ -184,10 +184,10 @@ export async function generateUserCalendarIcsFeed(
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//FindGovAid//Deadline Calendar Feed//EN",
+    "PRODID:-//GrabGrant//Deadline Calendar Feed//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
-    "X-WR-CALNAME:FindGovAid Deadlines & Alerts",
+    "X-WR-CALNAME:GrabGrant Deadlines & Alerts",
     ...events,
     "END:VCALENDAR",
     "",

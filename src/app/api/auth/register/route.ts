@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body = await request.json();
+    const body = (await request.json()) as Record<string, unknown>;
     const parsed = RegisterSchema.parse(body);
 
     const { user, rawSessionToken, expiresAt } = await registerUser(parsed, ctx);

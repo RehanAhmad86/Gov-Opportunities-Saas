@@ -6,6 +6,11 @@ import Cat14Workspace from "@/components/categories/cat14/Cat14Workspace";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
 import { ChevronLeftIcon, LayersIcon, ShieldCheckIcon } from "@/components/ui/Icons";
+import { prepareGatedCategorySsrContext } from "@/lib/auth/category-gate";
+import {
+  redactCategoryListingData,
+  redactProviderListingData,
+} from "@/lib/auth/content-access";
 import { formatCompactUsd } from "@/lib/formatting/display";
 import {
   parseCat14OpportunitiesQuery,
@@ -20,7 +25,7 @@ import {
 
 export const metadata: Metadata = {
   title:
-    "Environment, EPA Grants, Water Rebates & Clean Tech (Cat. 14) — FindGovAid",
+    "Environment, EPA Grants, Water Rebates & Clean Tech (Cat. 14) — GrabGrant",
   description:
     "Browse active EPA Brownfields/SWIFR/P2 grants, WaterSMART & WaterSense local utility rebates, USFWS/NFWF conservation grants, State Green Banks, and EPA Envirofacts water utility records.",
 };
@@ -66,13 +71,17 @@ async function Cat14LiveBody({
   await connection();
   const sp = await searchParams;
   const initialTab = parseCat14TabParam(sp.tab);
-  const initialFilters = parseCat14OpportunitiesQuery(sp);
+  const gateCtx = await prepareGatedCategorySsrContext({
+      searchParams: sp,
+      parseFilters: parseCat14OpportunitiesQuery,
+    });
+    const initialFilters = gateCtx.filters;
 
   const [stats, initialOpportunities, initialProviders, initialAlerts] =
     await Promise.all([
       getCat14OverviewStats(),
       queryCat14Opportunities(initialFilters),
-      queryCat14Providers({ page: 1, limit: 18 }),
+      queryCat14Providers({ page: 1, limit: gateCtx.providerLimit }),
       queryCat14AlertsAndFunding({ page: 1, limit: 12 }),
     ]);
 
@@ -123,9 +132,16 @@ async function Cat14LiveBody({
         <Cat14Workspace
           initialTab={initialTab}
           stats={stats}
-          initialOpportunities={{ ...initialOpportunities, filters: initialFilters }}
-          initialProviders={initialProviders}
+          initialOpportunities={{
+            ...redactCategoryListingData(initialOpportunities, gateCtx.user),
+            filters: initialFilters,
+          }}
+          initialProviders={redactProviderListingData(initialProviders, gateCtx.user)}
           initialAlerts={initialAlerts}
+          initialLockedPreview={!gateCtx.isPaid}
+          initialIsGuest={gateCtx.isGuest}
+          initialSearchTrial={gateCtx.searchTrial}
+          initialSearchBlocked={gateCtx.searchBlocked}
         />
       </div>
     </>
@@ -147,7 +163,7 @@ export default function EnvironmentAndSustainabilityPage(
                 className="inline-flex items-center gap-1.5 rounded-full border border-[#5c3e2a] bg-[#2f2016] px-3 py-1 text-xs font-medium text-[#decbb7] transition-colors hover:bg-[#3c291d] hover:text-[#fbf7f2]"
               >
                 <ChevronLeftIcon size={14} />
-                <span>All 17 Categories</span>
+                <span>All Categories</span>
               </Link>
 
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-950/60 px-3 py-1 text-[11px] font-semibold text-emerald-200">

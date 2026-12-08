@@ -4,13 +4,14 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import AuthShell from "@/components/auth/AuthShell";
 import RegisterForm from "@/components/auth/RegisterForm";
+import { appendReturnToQuery } from "@/lib/auth/plan-status";
 import { sanitizeNextPath } from "@/lib/auth/safe-redirect";
 import { getCurrentUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
-  title: "Create Account — FindGovAid",
+  title: "Create Account — GrabGrant",
   description:
-    "Sign up for a free FindGovAid account with your email or phone number to prepare eligibility checks, grant alerts, and checklists.",
+    "Sign up for a free GrabGrant account with your email or phone number to prepare eligibility checks, grant alerts, and checklists.",
 };
 
 async function RegisterBody({
@@ -20,12 +21,14 @@ async function RegisterBody({
 }) {
   await connection();
   const sp = await searchParams;
-  const nextPath = sanitizeNextPath(sp.next, "/account");
+  const nextPath = sanitizeNextPath(sp.next, "/pricing?welcome=1");
+  const returnToRaw = Array.isArray(sp.returnTo) ? sp.returnTo[0] : sp.returnTo;
+  const returnTo = returnToRaw ? sanitizeNextPath(returnToRaw, "") : "";
   const session = await getCurrentUser();
   if (session) {
-    redirect(nextPath);
+    redirect(appendReturnToQuery(nextPath, returnTo));
   }
-  return <RegisterForm nextPath={nextPath} />;
+  return <RegisterForm nextPath={nextPath} returnTo={returnTo || undefined} />;
 }
 
 export default function RegisterPage({
@@ -35,9 +38,9 @@ export default function RegisterPage({
 }) {
   return (
     <AuthShell
-      badge="Manual First-Party Signup"
-      title="Save your aid plan & eligibility tools."
-      subtitle="Create a private FindGovAid account using your name, email or US phone, and a strong password—zero third-party social logins."
+      badge="Free Account"
+      title="Unlock grants, rules & official links."
+      subtitle="Create your account with your email and password in seconds."
     >
       <Suspense
         fallback={

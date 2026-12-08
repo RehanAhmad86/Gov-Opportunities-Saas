@@ -12,6 +12,7 @@ export const AUDIT_EVENT_TYPES = [
   "PASSWORD_RESET_REQUESTED",
   "PASSWORD_RESET_COMPLETED",
   "PLAN_CHANGED",
+  "PROFILE_UPDATED",
   "EXPORT_PDF",
   "ADMIN_ACTION",
 ] as const;
@@ -47,6 +48,16 @@ securityAuditLogSchema.index({ userId: 1, createdAt: -1 });
 export type SecurityAuditLogDoc = mongoose.InferSchemaType<
   typeof securityAuditLogSchema
 >;
+
+if (
+  process.env.NODE_ENV !== "production" &&
+  mongoose.models.SecurityAuditLog &&
+  !mongoose.models.SecurityAuditLog.schema
+    .path("eventType")
+    ?.options?.enum?.includes("PROFILE_UPDATED")
+) {
+  delete mongoose.models.SecurityAuditLog;
+}
 
 export const SecurityAuditLogModel: Model<SecurityAuditLogDoc> =
   (mongoose.models.SecurityAuditLog as Model<SecurityAuditLogDoc>) ||

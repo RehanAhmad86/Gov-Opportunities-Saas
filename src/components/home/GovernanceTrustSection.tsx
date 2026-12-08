@@ -14,29 +14,29 @@ import {
 const GOV_TIERS = [
   {
     level: "Federal",
-    badge: "Tier 01 · Nationwide",
-    title: "Federal Agencies & Statutory Programs",
+    badge: "Nationwide",
+    title: "National Programs & Grants",
     summary:
-      "Live data synced from Grants.gov, SAM.gov, OpenFEMA, USDA, HUD, HHS/CMS, VA, IRS, and DOL.",
-    tags: ["Grants.gov", "SAM.gov", "OpenFEMA", "USAspending"],
+      "Verified federal support for food, healthcare, education, disaster relief, veterans, and small businesses.",
+    tags: ["Federal Grants", "Disaster Relief", "National Aid"],
     href: "/categories/financial-assistance?level=federal",
   },
   {
     level: "State (50 + DC)",
-    badge: "Tier 02 · State Budgets",
-    title: "All 50 State Portals, Housing & Tax Relief",
+    badge: "Statewide",
+    title: "State Housing, Energy & Tax Relief",
     summary:
-      "State housing finance, Medicaid/CHIP, DSIRE clean-energy rebates, scholarships & vet property exemptions.",
-    tags: ["All 50 States + DC", "DSIRE", "State Agencies"],
+      "Homebuyer grants, clean energy rebates, scholarships, and state assistance programs across all 50 states.",
+    tags: ["All 50 States + DC", "Energy Rebates", "Tax Relief"],
     href: "/categories/financial-assistance?level=state",
   },
   {
     level: "County & City",
-    badge: "Tier 03 · Hyper-Local",
-    title: "Municipalities, PHAs, Utilities & Clinics",
+    badge: "Local",
+    title: "Local Offices, Utilities & Free Clinics",
     summary:
-      "Local utility rebates, county tax freezes, Area Agencies on Aging, PHA waitlists & Legal Aid offices.",
-    tags: ["City 311", "Utility Rebates", "Local Waitlists"],
+      "Utility discounts, senior services, housing waitlists, and free local legal help in your city or county.",
+    tags: ["Local Offices", "Utility Help", "Waitlists"],
     href: "/categories/housing-assistance?level=county",
   },
 ];
@@ -44,42 +44,42 @@ const GOV_TIERS = [
 const ENTITY_MODES = [
   {
     id: "programme",
-    label: "Ongoing Programme",
-    badge: "Always Operating",
-    title: "Federal & State Entitlement Rulebooks",
-    desc: "Permanent safety nets such as SNAP, Medicaid, Section 8 rules, Social Security, VA Compensation, and FCC Lifeline—with income thresholds and annual COLA/FPL caps.",
+    label: "Ongoing Aid",
+    badge: "Year-Round",
+    title: "Everyday Government Support Programs",
+    desc: "Programs that stay open all year—such as food assistance, health coverage, housing vouchers, and veteran support.",
     checks: [
-      "Income thresholds (FPL / MAGI / AMI)",
-      "Official .gov portal & helpline numbers",
+      "Clear income and household rules",
+      "Direct official websites and phone numbers",
     ],
     href: "/categories/financial-assistance?entityType=programme",
-    cta: "Browse Ongoing Programmes",
+    cta: "See Ongoing Aid",
   },
   {
     id: "opportunity",
-    label: "Time-Bound Opportunity",
-    badge: "Open · Closed Tracked",
-    title: "Competitive NOFOs, Windows & Disaster Grants",
-    desc: "Specific funding rounds like FEMA disaster declarations, state clean-vehicle rebates, Alaska PFD windows, and SBIR/STTR calls tracked with exact dates.",
+    label: "Open Grant Windows",
+    badge: "Deadlines Tracked",
+    title: "Limited-Time Grants & Disaster Funds",
+    desc: "Specific grant rounds, seasonal rebates, and emergency disaster relief listed with clear open and close dates.",
     checks: [
-      "Loans (SBA / Student) labeled distinctly from grants",
-      "Expired historical programs archived cleanly",
+      "Repayable loans marked apart from free grants",
+      "Closed rounds clearly archived",
     ],
     href: "/categories/business-grants-and-funding?entityType=opportunity",
-    cta: "Browse Open Windows",
+    cta: "See Grant Windows",
   },
   {
     id: "provider",
-    label: "Local Service Provider",
-    badge: "Local Waitlist Status",
-    title: "PHAs, Food Banks, VSOs & Free Legal Clinics",
-    desc: "Local delivery agencies are tracked independently—so even when a federal voucher rule stays open, you see whether your city waitlist is open.",
+    label: "Local Offices",
+    badge: "Near You",
+    title: "Housing Authorities, Food Banks & Legal Aid",
+    desc: "Real local intake offices so you can check city waitlists, walk-in clinics, and community support centers nearby.",
     checks: [
-      "Nonprofit 211 & Feeding America labeled separately",
-      "Direct phone numbers & county office lookups",
+      "Community nonprofits labeled alongside agencies",
+      "County and state office directory",
     ],
     href: "/categories/financial-assistance?tab=providers",
-    cta: "Find Local Providers",
+    cta: "Find Local Help",
   },
 ] as const;
 
@@ -102,16 +102,15 @@ export default function GovernanceTrustSection() {
             <div>
               <div className="inline-flex items-center gap-1.5 rounded-full border border-[#5c3e2a] bg-[#332217] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#e7ba8c]">
                 <ShieldCheckIcon size={12} className="shrink-0" />
-                <span>Data Verification Standard</span>
+                <span>Organized Clearly</span>
               </div>
 
               <h2 className="mt-2.5 text-xl font-semibold leading-snug text-[#fbf7f2] sm:text-2xl">
-                Rules, funding windows &amp; local offices separated cleanly.
+                Rules, deadlines &amp; local offices kept simple.
               </h2>
 
               <p className="mt-1.5 text-xs leading-relaxed text-[#decbb7] sm:text-[13px]">
-                Inspect how every record separates statutory law from deadlines
-                and local provider waitlists:
+                Compare ongoing programs, limited grant rounds, and nearby offices at a glance:
               </p>
 
               {/* Interactive Entity Mode Switcher */}
@@ -199,14 +198,13 @@ export default function GovernanceTrustSection() {
               <div className="min-w-0 sm:col-span-7">
                 <div className="inline-flex items-center gap-1.5 rounded-full border border-[#e4d8c8] bg-[#ffffff] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#5c371d]">
                   <BuildingIcon size={11} className="shrink-0" />
-                  <span>3-Level Government Coverage</span>
+                  <span>All 3 Levels Included</span>
                 </div>
                 <h2 className="mt-1.5 text-lg font-semibold tracking-tight text-[#1f140e] sm:text-xl">
-                  Federal, 50-State &amp; City layers working together.
+                  National, state &amp; city support in one place.
                 </h2>
                 <p className="mt-1 text-xs leading-relaxed text-[#594436]">
-                  Click any tier below to filter Federal, State, or County/City
-                  assistance directly.
+                  Choose a level below to browse matching assistance right away.
                 </p>
               </div>
 

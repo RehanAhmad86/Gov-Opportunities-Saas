@@ -100,7 +100,7 @@ export async function syncSamCsvCat06(
 
   const csvUrl = await resolveSamCsvUrl();
   const res = await fetch(csvUrl, {
-    headers: { "User-Agent": "FindGovAid-Ingestion/1.0" },
+    headers: { "User-Agent": "GrabGrant-Ingestion/1.0" },
     signal: AbortSignal.timeout(180000),
   });
   if (!res.ok) {

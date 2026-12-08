@@ -20,7 +20,10 @@ import {
 import { serializeAuthUser } from "@/lib/auth/serialize-user";
 import { AuthError } from "@/lib/auth/session";
 import { connectToDatabase } from "@/lib/db/mongodb";
-import type { LoginInput, RegisterInput } from "@/lib/validation/auth-schemas";
+import type {
+  LoginInput,
+  RegisterInput,
+} from "@/lib/validation/auth-schemas";
 import { SecurityAuditLogModel } from "@/models/SecurityAuditLog";
 import { UserModel } from "@/models/User";
 import { UserSessionModel } from "@/models/UserSession";
@@ -87,12 +90,13 @@ async function issueEmailVerification(params: {
     expiresAt: new Date(Date.now() + TOKEN_TTL_MS.emailVerify),
   });
 
+  const greetingName = params.fullName.trim() || "there";
   const verifyUrl = `${getAppBaseUrl(params.ctx.originUrl)}/verify-email?token=${encodeURIComponent(rawToken)}`;
   await sendTransactionalEmail({
     to: params.email,
-    subject: "Verify your FindGovAid email address",
-    text: `Hi ${params.fullName},\n\nVerify your email for FindGovAid grant alerts and account security:\n${verifyUrl}\n\nThis link expires in 24 hours.`,
-    html: `<p>Hi ${params.fullName},</p><p>Verify your email for FindGovAid grant alerts and account recovery:</p><p><a href="${verifyUrl}">Verify Email Address</a></p><p>This link expires in 24 hours.</p>`,
+    subject: "Verify your GrabGrant email address",
+    text: `Hi ${greetingName},\n\nVerify your email for GrabGrant grant alerts and account security:\n${verifyUrl}\n\nThis link expires in 24 hours.`,
+    html: `<p>Hi ${greetingName},</p><p>Verify your email for GrabGrant grant alerts and account recovery:</p><p><a href="${verifyUrl}">Verify Email Address</a></p><p>This link expires in 24 hours.</p>`,
   });
 
   await SecurityAuditLogModel.create({
@@ -135,9 +139,14 @@ export async function registerUser(
   const windowEndsAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
   const passwordHash = await hashPassword(input.password);
 
+  const trimmedName = (input.fullName ?? "").trim();
+  const emailAlias = email ? email.split("@")[0]?.slice(0, 40) : "";
+  const derivedDisplayName =
+    trimmedName.split(/\s+/)[0] || trimmedName || emailAlias || "Member";
+
   const created = await UserModel.create({
-    fullName: input.fullName.trim(),
-    displayName: input.fullName.trim().split(/\s+/)[0] || input.fullName.trim(),
+    fullName: trimmedName,
+    displayName: derivedDisplayName,
     email,
     phoneE164,
     primaryContactChannel: email ? "email" : "phone",
@@ -187,7 +196,7 @@ export async function registerUser(
     void issueEmailVerification({
       userId: created._id,
       email,
-      fullName: created.fullName,
+      fullName: created.fullName ?? "",
       ctx,
     }).catch((err) => console.error("[issueEmailVerification]", err));
   }
@@ -395,12 +404,13 @@ export async function requestPasswordReset(
     expiresAt: new Date(Date.now() + TOKEN_TTL_MS.passwordReset),
   });
 
+  const resetGreeting = (user.fullName ?? "").trim() || "there";
   const resetUrl = `${getAppBaseUrl(ctx.originUrl)}/reset-password?token=${encodeURIComponent(rawToken)}`;
   await sendTransactionalEmail({
     to: email,
-    subject: "Reset your FindGovAid password",
-    text: `Hi ${user.fullName},\n\nUse this one-time link to reset your password (expires in 15 minutes):\n${resetUrl}\n\nIf you did not request this, ignore this email.`,
-    html: `<p>Hi ${user.fullName},</p><p>Use this one-time link to reset your password (expires in 15 minutes):</p><p><a href="${resetUrl}">Reset Password</a></p><p>If you did not request this, ignore this email.</p>`,
+    subject: "Reset your GrabGrant password",
+    text: `Hi ${resetGreeting},\n\nUse this one-time link to reset your password (expires in 15 minutes):\n${resetUrl}\n\nIf you did not request this, ignore this email.`,
+    html: `<p>Hi ${resetGreeting},</p><p>Use this one-time link to reset your password (expires in 15 minutes):</p><p><a href="${resetUrl}">Reset Password</a></p><p>If you did not request this, ignore this email.</p>`,
   });
 
   await SecurityAuditLogModel.create({
@@ -533,7 +543,9 @@ export async function resendEmailVerification(
   await issueEmailVerification({
     userId: user._id,
     email: user.email,
-    fullName: user.fullName,
+    fullName: user.fullName ?? "",
     ctx,
   });
 }
+
+export { updateUserProfile } from "@/services/auth/profile.service";

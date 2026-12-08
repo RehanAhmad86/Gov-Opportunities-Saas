@@ -4,24 +4,28 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ArrowRightIcon } from "@/components/ui/Icons";
-import { US_STATES_AND_DC } from "@/config/geography/us-states";
+import { appendReturnToQuery } from "@/lib/auth/plan-status";
 
 interface RegisterFormProps {
   nextPath: string;
+  returnTo?: string;
 }
 
-export default function RegisterForm({ nextPath }: RegisterFormProps) {
+export default function RegisterForm({ nextPath, returnTo }: RegisterFormProps) {
   const router = useRouter();
-  const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [homeState, setHomeState] = useState("");
   const [password, setPassword] = useState("");
+  const [fullName, setFullName] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [marketingOptIn, setMarketingOptIn] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const loginParams = new URLSearchParams();
+  if (nextPath && nextPath !== "/account") loginParams.set("next", nextPath);
+  if (returnTo) loginParams.set("returnTo", returnTo);
+  const loginQuery = loginParams.toString();
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -38,10 +42,8 @@ export default function RegisterForm({ nextPath }: RegisterFormProps) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          fullName,
-          email: email.trim() || undefined,
-          phone: phone.trim() || undefined,
-          homeState: homeState || undefined,
+          fullName: fullName.trim() || undefined,
+          email: email.trim(),
           timezone,
           password,
           acceptTerms,
@@ -57,7 +59,7 @@ export default function RegisterForm({ nextPath }: RegisterFormProps) {
       }
 
       window.dispatchEvent(new Event("fga-auth-changed"));
-      router.push(nextPath);
+      router.push(appendReturnToQuery(nextPath, returnTo));
       router.refresh();
     } catch {
       setError("Network error while creating your account. Please try again.");
@@ -66,18 +68,18 @@ export default function RegisterForm({ nextPath }: RegisterFormProps) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
-      <div>
-        <h2 className="text-xl font-semibold text-[#1f140e]">
-          Create Your FindGovAid Account
+    <form onSubmit={onSubmit} className="space-y-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-base font-semibold text-[#1f140e] sm:text-lg">
+          Create Free Account
         </h2>
-        <p className="mt-1 text-xs text-[#594436]">
-          Already registered?{" "}
+        <p className="text-xs text-[#594436]">
+          Have an account?{" "}
           <Link
-            href={`/login${nextPath !== "/account" ? `?next=${encodeURIComponent(nextPath)}` : ""}`}
+            href={`/login${loginQuery ? `?${loginQuery}` : ""}`}
             className="font-semibold text-[#8a572a] hover:underline"
           >
-            Sign in here
+            Sign in
           </Link>
         </p>
       </div>
@@ -85,96 +87,30 @@ export default function RegisterForm({ nextPath }: RegisterFormProps) {
       {error ? (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800"
+          className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-800"
         >
           {error}
         </div>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="sm:col-span-2">
-          <label
-            htmlFor="reg-name"
-            className="block text-xs font-semibold text-[#3f2d22]"
-          >
-            Full Name <span className="text-red-700">*</span>
-          </label>
-          <input
-            id="reg-name"
-            type="text"
-            required
-            minLength={2}
-            maxLength={80}
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            placeholder="Jordan Taylor"
-            autoComplete="name"
-            className="mt-1 w-full rounded-xl border border-[#cbb8a0] bg-[#faf6f0] px-3.5 py-2.5 text-sm text-[#1f140e] focus:border-[#b3743c] focus:outline-none"
-          />
-        </div>
-
+      <div className="space-y-2.5">
         <div>
           <label
             htmlFor="reg-email"
             className="block text-xs font-semibold text-[#3f2d22]"
           >
-            Email Address
+            Email Address <span className="text-red-700">*</span>
           </label>
           <input
             id="reg-email"
             type="email"
+            required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
             autoComplete="email"
-            className="mt-1 w-full rounded-xl border border-[#cbb8a0] bg-[#faf6f0] px-3.5 py-2.5 text-sm text-[#1f140e] focus:border-[#b3743c] focus:outline-none"
+            className="mt-1 h-10 w-full rounded-xl border border-[#cbb8a0] bg-[#faf6f0] px-3 text-sm text-[#1f140e] focus:border-[#b3743c] focus:bg-[#ffffff] focus:outline-none"
           />
-          <p className="mt-1 text-[11px] text-[#594436]">
-            Recommended for deadline alerts &amp; password recovery.
-          </p>
-        </div>
-
-        <div>
-          <label
-            htmlFor="reg-phone"
-            className="block text-xs font-semibold text-[#3f2d22]"
-          >
-            Phone Number (Optional if Email given)
-          </label>
-          <input
-            id="reg-phone"
-            type="tel"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="(512) 555-0199"
-            autoComplete="tel"
-            className="mt-1 w-full rounded-xl border border-[#cbb8a0] bg-[#faf6f0] px-3.5 py-2.5 text-sm text-[#1f140e] focus:border-[#b3743c] focus:outline-none"
-          />
-          <p className="mt-1 text-[11px] text-[#594436]">
-            Can be used as your sign-in identifier.
-          </p>
-        </div>
-
-        <div>
-          <label
-            htmlFor="reg-state"
-            className="block text-xs font-semibold text-[#3f2d22]"
-          >
-            Home State / DC (Optional)
-          </label>
-          <select
-            id="reg-state"
-            value={homeState}
-            onChange={(e) => setHomeState(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-[#cbb8a0] bg-[#faf6f0] px-3.5 py-2.5 text-sm text-[#1f140e] focus:border-[#b3743c] focus:outline-none"
-          >
-            <option value="">Select state later</option>
-            {US_STATES_AND_DC.map((st) => (
-              <option key={st.code} value={st.code}>
-                {st.name} ({st.code})
-              </option>
-            ))}
-          </select>
         </div>
 
         <div>
@@ -189,13 +125,12 @@ export default function RegisterForm({ nextPath }: RegisterFormProps) {
               id="reg-password"
               type={showPassword ? "text" : "password"}
               required
-              minLength={10}
               maxLength={128}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Min 10 chars, upper, lower & number"
+              placeholder="Choose any password"
               autoComplete="new-password"
-              className="w-full rounded-xl border border-[#cbb8a0] bg-[#faf6f0] px-3.5 py-2.5 pr-16 text-sm text-[#1f140e] focus:border-[#b3743c] focus:outline-none"
+              className="h-10 w-full rounded-xl border border-[#cbb8a0] bg-[#faf6f0] px-3 pr-14 text-sm text-[#1f140e] focus:border-[#b3743c] focus:bg-[#ffffff] focus:outline-none"
             />
             <button
               type="button"
@@ -206,47 +141,64 @@ export default function RegisterForm({ nextPath }: RegisterFormProps) {
             </button>
           </div>
         </div>
+
+        <div>
+          <label
+            htmlFor="reg-name"
+            className="block text-xs font-semibold text-[#3f2d22]"
+          >
+            Full Name <span className="font-normal text-[#6e5a49]">(Optional)</span>
+          </label>
+          <input
+            id="reg-name"
+            type="text"
+            maxLength={80}
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            placeholder="Your name (or add later in Profile)"
+            autoComplete="name"
+            className="mt-1 h-10 w-full rounded-xl border border-[#cbb8a0] bg-[#faf6f0] px-3 text-sm text-[#1f140e] focus:border-[#b3743c] focus:bg-[#ffffff] focus:outline-none"
+          />
+        </div>
       </div>
 
-      <div className="space-y-2.5 rounded-xl border border-[#e4d8c8] bg-[#faf6f0] p-3.5 text-xs text-[#3f2d22]">
-        <label className="flex items-start gap-2.5">
+      <div className="space-y-1.5 rounded-xl border border-[#e4d8c8] bg-[#faf6f0] px-3 py-2 text-xs text-[#3f2d22]">
+        <label className="flex items-start gap-2">
           <input
             type="checkbox"
             required
             checked={acceptTerms}
             onChange={(e) => setAcceptTerms(e.target.checked)}
-            className="mt-0.5 h-4 w-4 rounded border-[#cbb8a0] text-[#b3743c] focus:ring-[#b3743c]"
+            className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-[#cbb8a0] text-[#b3743c] focus:ring-[#b3743c]"
           />
-          <span>
-            I acknowledge that FindGovAid provides public program discovery,
-            pre-screening estimates, and direct official links—it is not a
-            government agency or fee-charging filing broker.{" "}
-            <span className="text-red-700">*</span>
+          <span className="leading-snug">
+            I understand GrabGrant is a discovery platform linking to official sites, not a government broker. <span className="text-red-700">*</span>
           </span>
         </label>
 
-        <label className="flex items-start gap-2.5">
+        <label className="flex items-center gap-2 text-[#594436]">
           <input
             type="checkbox"
             checked={marketingOptIn}
             onChange={(e) => setMarketingOptIn(e.target.checked)}
-            className="mt-0.5 h-4 w-4 rounded border-[#cbb8a0] text-[#b3743c] focus:ring-[#b3743c]"
+            className="h-3.5 w-3.5 shrink-0 rounded border-[#cbb8a0] text-[#b3743c] focus:ring-[#b3743c]"
           />
-          <span className="text-[#594436]">
-            Optional: notify me about new platform calculators and coverage
-            updates.
-          </span>
+          <span>Email me about new grants and deadline reminders</span>
         </label>
       </div>
 
       <button
         type="submit"
         disabled={loading}
-        className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#b3743c] px-5 py-2.5 text-sm font-semibold text-[#ffffff] transition-colors hover:bg-[#9c612e] disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[#b3743c] px-5 text-sm font-semibold text-[#ffffff] transition-colors hover:bg-[#9c612e] disabled:cursor-not-allowed disabled:opacity-60"
       >
-        <span>{loading ? "Creating Account..." : "Create Free Account"}</span>
+        <span>{loading ? "Creating Account..." : "Create Free Account & View Plans"}</span>
         <ArrowRightIcon size={15} />
       </button>
+
+      <p className="text-center text-[11px] text-[#6e5a49]">
+        Add your phone number or home state anytime inside your Profile page.
+      </p>
     </form>
   );
 }

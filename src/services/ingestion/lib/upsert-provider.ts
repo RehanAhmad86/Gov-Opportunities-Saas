@@ -58,7 +58,7 @@ export async function checkUrlReachable(
       redirect: "follow",
       headers: {
         "User-Agent":
-          "Mozilla/5.0 (compatible; FindGovAid-LinkVerifier/1.0; +https://findgovaid.com)",
+          "Mozilla/5.0 (compatible; GrabGrant-LinkVerifier/1.0; +https://grabgrant.com)",
       },
       signal: controller.signal,
     });
@@ -68,7 +68,7 @@ export async function checkUrlReachable(
         redirect: "follow",
         headers: {
           "User-Agent":
-            "Mozilla/5.0 (compatible; FindGovAid-LinkVerifier/1.0; +https://findgovaid.com)",
+            "Mozilla/5.0 (compatible; GrabGrant-LinkVerifier/1.0; +https://grabgrant.com)",
         },
         signal: controller.signal,
       });

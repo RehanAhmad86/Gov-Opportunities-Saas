@@ -1,8 +1,5 @@
 import { z } from "zod";
-import {
-  COMMON_WEAK_PASSWORDS,
-  PASSWORD_POLICY,
-} from "@/config/auth/security-policy";
+import { PASSWORD_POLICY } from "@/config/auth/security-policy";
 import { US_STATES_AND_DC } from "@/config/geography/us-states";
 import {
   normalizeEmail,
@@ -14,21 +11,10 @@ const VALID_STATE_CODES = new Set(US_STATES_AND_DC.map((s) => s.code));
 
 export const PasswordRuleSchema = z
   .string()
-  .min(
-    PASSWORD_POLICY.minLength,
-    `Password must be at least ${PASSWORD_POLICY.minLength} characters.`
-  )
+  .min(PASSWORD_POLICY.minLength, "Password is required.")
   .max(
     PASSWORD_POLICY.maxLength,
     `Password must be at most ${PASSWORD_POLICY.maxLength} characters.`
-  )
-  .refine(
-    (val) => /[a-z]/.test(val) && /[A-Z]/.test(val) && /\d/.test(val),
-    "Password must include an uppercase letter, a lowercase letter, and a number."
-  )
-  .refine(
-    (val) => !COMMON_WEAK_PASSWORDS.has(val.toLowerCase()),
-    "Please choose a stronger, less common password."
   );
 
 export const RegisterSchema = z
@@ -36,8 +22,9 @@ export const RegisterSchema = z
     fullName: z
       .string()
       .trim()
-      .min(2, "Full name must be at least 2 characters.")
-      .max(80, "Full name must be under 80 characters."),
+      .max(80, "Name must be under 80 characters.")
+      .optional()
+      .default(""),
     email: z.string().trim().optional(),
     phone: z.string().trim().optional(),
     password: PasswordRuleSchema,
@@ -80,10 +67,15 @@ export const RegisterSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["email"],
-        message: "Provide an email address or a phone number to create your account.",
+        message: "Please enter your email address.",
       });
     }
   });
+
+export {
+  UpdateProfileSchema,
+  type UpdateProfileInput,
+} from "./account-profile-schema";
 
 export const LoginSchema = z
   .object({
@@ -127,3 +119,5 @@ export const VerifyEmailSchema = z
 
 export type RegisterInput = z.infer<typeof RegisterSchema>;
 export type LoginInput = z.infer<typeof LoginSchema>;
+export type ForgotPasswordInput = z.infer<typeof ForgotPasswordSchema>;
+export type ResetPasswordInput = z.infer<typeof ResetPasswordSchema>;
