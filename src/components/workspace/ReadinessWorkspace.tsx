@@ -53,7 +53,7 @@ export default function ReadinessWorkspace({
     return (
       <div className="rounded-2xl border border-[#b3743c]/40 bg-[#2b1d14] p-7 text-[#fbf7f2]">
         <h2 className="text-xl font-semibold">
-          Document Freshness &amp; Track B Readiness Requires Basic ($9)+
+          Document Freshness &amp; Track B Readiness Requires Basic ($19)+
         </h2>
         <p className="mt-2 max-w-2xl text-sm text-[#decbb7]">
           Track 30-day paystub freshness, ID &amp; lease readiness, and on Premium

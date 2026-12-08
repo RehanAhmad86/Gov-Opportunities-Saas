@@ -13,7 +13,7 @@ import { isManualActivationAllowed } from "@/services/billing/billing-provider";
 export const metadata: Metadata = {
   title: "Membership Plans & Quotas — GrabGrant",
   description:
-    "Compare Free, Basic ($9), Professional ($29), and Premium ($49) plans for tracking applications, PDF exports, deadline email alerts, and custom missing-grant sourcing.",
+    "Compare Free, Basic ($19), Professional ($29), and Premium ($49) plans for tracking applications, PDF exports, deadline email alerts, and custom missing-grant sourcing.",
 };
 
 async function PricingLiveBody({

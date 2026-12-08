@@ -105,8 +105,8 @@ export const PLAN_CATALOG: Record<PlanTier, PlanCatalogEntry> = {
     tier: "basic",
     name: "Basic",
     tagline: "All categories, official links & starter tools",
-    monthlyPriceUsd: 9,
-    annualPriceUsd: 90,
+    monthlyPriceUsd: 19,
+    annualPriceUsd: 190,
     recommended: false,
     highlights: [
       "All aid categories & 50 states + DC",

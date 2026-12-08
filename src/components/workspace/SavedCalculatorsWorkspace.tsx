@@ -119,7 +119,7 @@ export default function SavedCalculatorsWorkspace({
         {initialStackingReport.accessLevel === "locked" ? (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#2b1d14] p-4 text-xs text-[#fbf7f2]">
             <span>
-              Upgrade to <strong>Basic ($9)</strong> for stacking notes or{" "}
+              Upgrade to <strong>Basic ($19)</strong> for stacking notes or{" "}
               <strong>Professional ($29)</strong> for automated FPL/MAGI/SGA cliff
               warnings.
             </span>

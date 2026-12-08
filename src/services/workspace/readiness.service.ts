@@ -104,7 +104,7 @@ function assertReadinessTrackAccess(
   const { tier, entitlements } = getUserEntitlementSummary(user);
   if (entitlements.readinessTrackerLevel === "none") {
     throw new AuthError(
-      `Document Readiness & Expiry Tracking starts on Basic ($9/mo). Current tier: ${tier.toUpperCase()}.`,
+      `Document Readiness & Expiry Tracking starts on Basic ($19/mo). Current tier: ${tier.toUpperCase()}.`,
       403
     );
   }
