@@ -1,3 +1,4 @@
+import { isEmailVerificationEnabled } from "@/config/auth/security-policy";
 import { maskEmail } from "@/lib/auth/identifiers";
 import { getEffectivePlanTier } from "@/lib/auth/entitlements";
 import { connectToDatabase } from "@/lib/db/mongodb";
@@ -9,7 +10,10 @@ import {
   UserPreferenceModel,
   type DigestFrequency,
 } from "@/models/UserPreference";
-import { sendTransactionalEmail } from "@/services/notifications/email-provider";
+import {
+  resolveEmailProviderName,
+  sendTransactionalEmail,
+} from "@/services/notifications/email-provider";
 import { rotateOrEnsureUnsubscribeToken } from "@/services/workspace/preferences.service";
 import type { AlertMatchPreviewDTO, UserPreferenceDTO } from "@/types/preferences";
 
@@ -235,7 +239,7 @@ export async function runScheduledAlertDigestBatch(params?: {
       !userDoc ||
       userDoc.accountStatus !== "active" ||
       !userDoc.email ||
-      !userDoc.emailVerifiedAt
+      (isEmailVerificationEnabled() && !userDoc.emailVerifiedAt)
     ) {
       skippedDuplicateOrWindow += 1;
       continue;
@@ -309,7 +313,7 @@ export async function runScheduledAlertDigestBatch(params?: {
         channel: "email",
         recipientMasked: maskEmail(userDoc.email) ?? "",
         subject,
-        provider: (process.env.EMAIL_PROVIDER || "console").toLowerCase(),
+        provider: resolveEmailProviderName(),
         status: "queued",
         sentAt: now,
       });

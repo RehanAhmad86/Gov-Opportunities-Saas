@@ -1,17 +1,18 @@
 import { randomUUID } from "node:crypto";
 import type { Types } from "mongoose";
 import {
-  ACCOUNT_LOCKOUT_POLICY,
-  SESSION_TTL_MS,
-  TERMS_VERSION,
-  TOKEN_TTL_MS,
-} from "@/config/auth/security-policy";
-import {
   generateSecureToken,
   hashPassword,
   sha256Hex,
   verifyPassword,
 } from "@/lib/auth/crypto";
+import {
+  ACCOUNT_LOCKOUT_POLICY,
+  isEmailVerificationEnabled,
+  SESSION_TTL_MS,
+  TERMS_VERSION,
+  TOKEN_TTL_MS,
+} from "@/config/auth/security-policy";
 import {
   normalizeEmail,
   normalizePhoneToE164,
@@ -35,6 +36,15 @@ export interface AuthRequestContext {
   ipHash: string;
   userAgentSummary: string;
   originUrl?: string;
+}
+
+function escapeEmailHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function getAppBaseUrl(originUrl?: string): string {
@@ -192,7 +202,7 @@ export async function registerUser(
     userAgentSummary: ctx.userAgentSummary,
   });
 
-  if (email) {
+  if (email && isEmailVerificationEnabled()) {
     void issueEmailVerification({
       userId: created._id,
       email,
@@ -406,11 +416,46 @@ export async function requestPasswordReset(
 
   const resetGreeting = (user.fullName ?? "").trim() || "there";
   const resetUrl = `${getAppBaseUrl(ctx.originUrl)}/reset-password?token=${encodeURIComponent(rawToken)}`;
+  const safeGreeting = escapeEmailHtml(resetGreeting);
+  const safeResetUrl = escapeEmailHtml(resetUrl);
+
   await sendTransactionalEmail({
     to: email,
     subject: "Reset your GrabGrant password",
-    text: `Hi ${resetGreeting},\n\nUse this one-time link to reset your password (expires in 15 minutes):\n${resetUrl}\n\nIf you did not request this, ignore this email.`,
-    html: `<p>Hi ${resetGreeting},</p><p>Use this one-time link to reset your password (expires in 15 minutes):</p><p><a href="${resetUrl}">Reset Password</a></p><p>If you did not request this, ignore this email.</p>`,
+    text: [
+      `Hi ${resetGreeting},`,
+      "",
+      "We received a request to reset the password for your GrabGrant account.",
+      "",
+      `Reset your password using this one-time link (valid for 15 minutes):`,
+      resetUrl,
+      "",
+      "For your security, completing this reset will automatically sign out any existing active sessions.",
+      "If you did not request a password reset, you can safely ignore this message — your password will remain unchanged.",
+      "",
+      "— GrabGrant Support (support@grabgrant.com)",
+    ].join("\n"),
+    html: `<div style="margin:0;padding:24px;background-color:#faf6f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#1f140e;">
+  <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e4d8c8;border-radius:16px;overflow:hidden;">
+    <div style="background:#231710;padding:20px 24px;color:#fbf7f2;">
+      <p style="margin:0;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#e7ba8c;font-weight:600;">GrabGrant Account Security</p>
+      <h1 style="margin:6px 0 0;font-size:20px;line-height:1.3;font-weight:600;">Reset Your Password</h1>
+    </div>
+    <div style="padding:24px;font-size:14px;line-height:1.6;color:#3f2d22;">
+      <p style="margin:0 0 14px;">Hi ${safeGreeting},</p>
+      <p style="margin:0 0 18px;">We received a request to reset the password for your GrabGrant account. Click the button below to choose a new password. This one-time link expires in <strong>15 minutes</strong>.</p>
+      <p style="margin:0 0 22px;">
+        <a href="${safeResetUrl}" style="display:inline-block;background-color:#5c371d;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:12px 24px;border-radius:9999px;">Reset Password</a>
+      </p>
+      <p style="margin:0 0 8px;font-size:12px;color:#594436;">If the button above doesn&apos;t work, copy and paste this link into your browser:</p>
+      <p style="margin:0 0 18px;font-size:12px;word-break:break-all;color:#5c371d;">${safeResetUrl}</p>
+      <div style="border-top:1px solid #efe5d7;padding-top:14px;font-size:12px;color:#594436;">
+        <p style="margin:0 0 6px;">For your protection, updating your password immediately signs out all other active sessions.</p>
+        <p style="margin:0;">Didn&apos;t request this? You can safely ignore this email or reach us at <a href="mailto:support@grabgrant.com" style="color:#5c371d;">support@grabgrant.com</a>.</p>
+      </div>
+    </div>
+  </div>
+</div>`,
   });
 
   await SecurityAuditLogModel.create({

@@ -22,6 +22,7 @@ interface PreferencesWorkspaceProps {
   initialPreference: UserPreferenceDTO;
   initialPreview: AlertMatchPreviewDTO;
   entitlements: PlanEntitlements;
+  emailVerificationEnabled?: boolean;
 }
 
 const AUDIENCE_CHOICES: Array<{ id: AudienceType; label: string }> = [
@@ -84,6 +85,7 @@ export default function PreferencesWorkspace({
   initialPreference,
   initialPreview,
   entitlements,
+  emailVerificationEnabled = false,
 }: PreferencesWorkspaceProps) {
   const [pref, setPref] = useState<UserPreferenceDTO>(initialPreference);
   const [preview, setPreview] = useState<AlertMatchPreviewDTO>(initialPreview);
@@ -301,7 +303,7 @@ export default function PreferencesWorkspace({
         </div>
       ) : null}
 
-      {!user.email || !user.emailVerified ? (
+      {!user.email || (emailVerificationEnabled && !user.emailVerified) ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-950">
           <span>
             {!user.email
@@ -312,7 +314,7 @@ export default function PreferencesWorkspace({
             href="/account"
             className="font-semibold text-[#8a572a] underline"
           >
-            Open Account Verification →
+            {!user.email ? "Open Account Settings →" : "Open Account Verification →"}
           </Link>
         </div>
       ) : null}

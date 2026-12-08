@@ -7,6 +7,7 @@ import AccountOverviewPanel from "@/components/auth/AccountOverviewPanel";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
 import { ChevronLeftIcon, ShieldCheckIcon } from "@/components/ui/Icons";
+import { isEmailVerificationEnabled } from "@/config/auth/security-policy";
 import { getCurrentUser } from "@/lib/auth/session";
 import { buildPrivatePageMetadata } from "@/lib/seo/metadata";
 
@@ -22,7 +23,12 @@ async function AccountLiveBody() {
   if (!session) {
     redirect("/login?next=/account");
   }
-  return <AccountOverviewPanel user={session.user} />;
+  return (
+    <AccountOverviewPanel
+      user={session.user}
+      emailVerificationEnabled={isEmailVerificationEnabled()}
+    />
+  );
 }
 
 export default function AccountPage() {

@@ -7,6 +7,7 @@ import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
 import PreferencesWorkspace from "@/components/workspace/PreferencesWorkspace";
 import { ChevronLeftIcon, ShieldCheckIcon } from "@/components/ui/Icons";
+import { isEmailVerificationEnabled } from "@/config/auth/security-policy";
 import { getUserEntitlementSummary } from "@/lib/auth/entitlements";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getAlertMatchPreview } from "@/services/notifications/digest-matcher.service";
@@ -36,6 +37,7 @@ async function PreferencesLiveBody() {
       initialPreference={preference}
       initialPreview={preview}
       entitlements={entitlements}
+      emailVerificationEnabled={isEmailVerificationEnabled()}
     />
   );
 }

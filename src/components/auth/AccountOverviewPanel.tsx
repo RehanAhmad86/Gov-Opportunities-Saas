@@ -14,6 +14,7 @@ import type { AuthUserDTO } from "@/types/auth";
 
 interface AccountOverviewPanelProps {
   user: AuthUserDTO;
+  emailVerificationEnabled?: boolean;
 }
 
 const COMMON_US_TIMEZONES = [
@@ -37,6 +38,7 @@ const WORKSPACE_LINKS = [
 
 export default function AccountOverviewPanel({
   user: initialUser,
+  emailVerificationEnabled = false,
 }: AccountOverviewPanelProps) {
   const router = useRouter();
   const [user, setUser] = useState<AuthUserDTO>(initialUser);
@@ -343,7 +345,7 @@ export default function AccountOverviewPanel({
                     <span className="truncate">
                       {user.email || "Not provided"}
                     </span>
-                    {user.email ? (
+                    {emailVerificationEnabled && user.email ? (
                       user.emailVerified ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
                           <CheckCircleIcon size={10} />

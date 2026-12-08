@@ -1,5 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { RATE_LIMIT_POLICIES } from "@/config/auth/security-policy";
+import {
+  isEmailVerificationEnabled,
+  RATE_LIMIT_POLICIES,
+} from "@/config/auth/security-policy";
 import { checkRateLimit } from "@/lib/auth/csrf-and-ratelimit";
 import {
   buildAuthRequestContext,
@@ -22,6 +25,12 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
 
     if (body && body.action === "resend") {
+      if (!isEmailVerificationEnabled()) {
+        return NextResponse.json(
+          { ok: false, error: "Email verification is currently disabled." },
+          { status: 400 }
+        );
+      }
       const { user } = await requireUser(request);
       const limit = await checkRateLimit({
         key: `verify-resend:user:${user.id}`,

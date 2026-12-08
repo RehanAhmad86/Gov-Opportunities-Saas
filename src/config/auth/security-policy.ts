@@ -3,6 +3,10 @@ export const AUTH_COOKIE_NAME =
 
 export const TERMS_VERSION = "2026-01";
 
+export function isEmailVerificationEnabled(): boolean {
+  return process.env.AUTH_ENABLE_EMAIL_VERIFICATION?.trim() === "true";
+}
+
 export const SESSION_TTL_MS = {
   standard: 7 * 24 * 60 * 60 * 1000, // 7 days
   rememberMe: 30 * 24 * 60 * 60 * 1000, // 30 days

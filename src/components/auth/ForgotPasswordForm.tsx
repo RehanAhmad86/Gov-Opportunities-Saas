@@ -68,11 +68,18 @@ export default function ForgotPasswordForm() {
       {sentMessage ? (
         <div className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-900">
           <CheckCircleIcon size={16} className="mt-0.5 shrink-0" />
-          <div>
+          <div className="space-y-1">
             <p className="font-semibold">{sentMessage}</p>
-            <p className="mt-1 text-emerald-800">
-              In local development mode, check your server console log for the
-              reset link.
+            <p className="text-emerald-800">
+              Please check your inbox (and spam/junk folder) for your one-time
+              reset link, valid for 15 minutes. Need help? Contact{" "}
+              <a
+                href="mailto:support@grabgrant.com"
+                className="font-semibold underline underline-offset-2"
+              >
+                support@grabgrant.com
+              </a>
+              .
             </p>
           </div>
         </div>
