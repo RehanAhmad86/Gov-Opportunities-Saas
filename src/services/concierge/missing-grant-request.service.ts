@@ -25,9 +25,11 @@ import {
   type PipelinePriority,
 } from "@/models/PipelineItem";
 import { SecurityAuditLogModel } from "@/models/SecurityAuditLog";
+import { SITE_ORIGIN } from "@/lib/seo/indexability";
 import { UserModel } from "@/models/User";
 import {
   buildBrandedEmailHtml,
+  getSupportInboxEmail,
   sendTransactionalEmail,
 } from "@/services/notifications/email-provider";
 import { serializePipelineItem } from "@/services/workspace/pipeline.service";
@@ -198,6 +200,101 @@ export async function createMemberMissingGrantRequest(params: {
       $set: { "usage.lastConciergeRequestAt": now },
     }
   );
+
+  const requestId = String(created._id);
+  const configuredAppUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  const appUrl = configuredAppUrl
+    ? configuredAppUrl.replace(/\/$/, "")
+    : SITE_ORIGIN;
+  const requesterName = (user.fullName || user.displayName || "Member").trim();
+  const locationParts = [
+    params.input.countyOrCity?.trim(),
+    params.input.state,
+    params.input.zip?.trim(),
+  ].filter(Boolean);
+  const locationText = locationParts.join(", ") || "United States";
+  const targetAmountText =
+    typeof params.input.targetAmountUsd === "number"
+      ? `$${params.input.targetAmountUsd.toLocaleString("en-US")}`
+      : "Not specified";
+  const deadlineText = deadlineDate
+    ? deadlineDate.toISOString().slice(0, 10)
+    : "Flexible / Ongoing";
+
+  // 1. Alert support/admin team about the new missing-grant research request
+  const supportInbox = getSupportInboxEmail();
+  void sendTransactionalEmail({
+    to: supportInbox,
+    ...(user.email ? { replyTo: user.email } : {}),
+    subject: `[GrabGrant Research Request] ${params.input.title} (${tier.toUpperCase()})`,
+    text: [
+      `New Missing-Grant Concierge Request (${requestId})`,
+      `Member: ${requesterName} (${user.email || user.phoneMasked || user.id})`,
+      `Plan Tier: ${tier.toUpperCase()} (priority weight ${priorityWeight})`,
+      `Title: ${params.input.title}`,
+      `Profile: ${params.input.applicantProfile} | Location: ${locationText}`,
+      `Target Amount: ${targetAmountText} | Needed By: ${deadlineText} | Grants Only: ${params.input.grantsOnlyRequired ? "Yes" : "No"}`,
+      "",
+      "Need Summary:",
+      params.input.needSummary,
+      "",
+      `Review & fulfill: ${appUrl}/admin/requests`,
+    ].join("\n"),
+    html: buildBrandedEmailHtml({
+      eyebrow: "New Concierge Research Queue Item",
+      heading: params.input.title,
+      bodyHtml: `<table style="width:100%;border-collapse:collapse;margin-bottom:16px;font-size:13px;">
+        <tr><td style="padding:4px 0;color:#6e5a49;width:130px;">Request ID:</td><td style="padding:4px 0;font-family:monospace;color:#1f140e;">${escapeHtml(requestId)}</td></tr>
+        <tr><td style="padding:4px 0;color:#6e5a49;">Member:</td><td style="padding:4px 0;font-weight:600;color:#1f140e;">${escapeHtml(requesterName)} (${escapeHtml(user.email || user.phoneMasked || user.id)})</td></tr>
+        <tr><td style="padding:4px 0;color:#6e5a49;">Plan / Priority:</td><td style="padding:4px 0;color:#1f140e;">${escapeHtml(tier.toUpperCase())} (weight ${priorityWeight})</td></tr>
+        <tr><td style="padding:4px 0;color:#6e5a49;">Profile &amp; Scope:</td><td style="padding:4px 0;color:#1f140e;">${escapeHtml(params.input.applicantProfile)} · ${escapeHtml(locationText)}</td></tr>
+        <tr><td style="padding:4px 0;color:#6e5a49;">Target / Deadline:</td><td style="padding:4px 0;color:#1f140e;">${escapeHtml(targetAmountText)} · ${escapeHtml(deadlineText)}${params.input.grantsOnlyRequired ? " · Grants only" : ""}</td></tr>
+      </table>
+      <div style="border-radius:12px;border:1px solid #efe5d7;background:#faf6f0;padding:14px 16px;margin-bottom:18px;color:#1f140e;">
+        ${escapeHtml(params.input.needSummary).replace(/\n/g, "<br />")}
+      </div>
+      <p style="margin:0;"><a href="${escapeHtml(appUrl)}/admin/requests" style="display:inline-block;background-color:#5c371d;color:#ffffff;text-decoration:none;font-weight:600;font-size:13px;padding:10px 20px;border-radius:9999px;">Review in Admin Queue</a></p>`,
+      footerHtml: user.email
+        ? `Reply directly to contact ${escapeHtml(requesterName)} (${escapeHtml(user.email)}).`
+        : undefined,
+    }),
+  }).catch((err) =>
+    console.error("[concierge] admin submit alert failed:", err)
+  );
+
+  // 2. Send confirmation receipt to the member if email is linked
+  if (user.email) {
+    void sendTransactionalEmail({
+      to: user.email,
+      subject: `GrabGrant Received Your Research Request: ${params.input.title}`,
+      text: [
+        `Hi ${requesterName},`,
+        "",
+        `We received your custom grant research request (${requestId}):`,
+        `Title: ${params.input.title}`,
+        `Location: ${locationText}`,
+        "",
+        "Our research team checks official federal, state, county/city, and verified nonprofit sources and will email you as soon as matched portals are ready.",
+        "",
+        `Track status anytime: ${appUrl}/dashboard/requests`,
+      ].join("\n"),
+      html: buildBrandedEmailHtml({
+        eyebrow: "Grant Research Request Received",
+        heading: params.input.title,
+        bodyHtml: `<p style="margin:0 0 14px;">Hi ${escapeHtml(requesterName)},</p>
+        <p style="margin:0 0 14px;">We&apos;ve added your custom research request to our priority queue. Here is a summary for your records:</p>
+        <table style="width:100%;border-collapse:collapse;margin-bottom:16px;font-size:13px;background:#faf6f0;border:1px solid #efe5d7;border-radius:12px;">
+          <tr><td style="padding:8px 12px;color:#6e5a49;width:130px;">Reference ID:</td><td style="padding:8px 12px;font-family:monospace;color:#1f140e;">${escapeHtml(requestId)}</td></tr>
+          <tr><td style="padding:8px 12px;color:#6e5a49;">Coverage:</td><td style="padding:8px 12px;color:#1f140e;">${escapeHtml(locationText)}</td></tr>
+          <tr><td style="padding:8px 12px;color:#6e5a49;">Target / Needed By:</td><td style="padding:8px 12px;color:#1f140e;">${escapeHtml(targetAmountText)} · ${escapeHtml(deadlineText)}</td></tr>
+        </table>
+        <p style="margin:0 0 18px;">Our team verifies direct official government and nonprofit application links (never middleman fees) and will notify you as soon as matches are ready to import into your pipeline.</p>
+        <p style="margin:0;"><a href="${escapeHtml(appUrl)}/dashboard/requests" style="display:inline-block;background-color:#5c371d;color:#ffffff;text-decoration:none;font-weight:600;font-size:13px;padding:10px 20px;border-radius:9999px;">Track Request Status</a></p>`,
+      }),
+    }).catch((err) =>
+      console.error("[concierge] member receipt failed:", err)
+    );
+  }
 
   return serializeMissingGrantRequest(
     created.toObject() as unknown as Record<string, unknown>

@@ -25,12 +25,14 @@ import type {
   LoginInput,
   RegisterInput,
 } from "@/lib/validation/auth-schemas";
+import { SITE_ORIGIN } from "@/lib/seo/indexability";
 import { SecurityAuditLogModel } from "@/models/SecurityAuditLog";
 import { UserModel } from "@/models/User";
 import { UserSessionModel } from "@/models/UserSession";
 import { VerificationTokenModel } from "@/models/VerificationToken";
 import {
   buildBrandedEmailHtml,
+  getSupportInboxEmail,
   sendTransactionalEmail,
 } from "@/services/notifications/email-provider";
 import type { AuthUserDTO } from "@/types/auth";
@@ -54,7 +56,86 @@ function getAppBaseUrl(originUrl?: string): string {
   const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
   if (configured) return configured.replace(/\/$/, "");
   if (originUrl) return originUrl.replace(/\/$/, "");
-  return "http://localhost:3000";
+  return SITE_ORIGIN;
+}
+
+async function sendWelcomeEmail(params: {
+  email: string;
+  fullName: string;
+  baseUrl: string;
+}): Promise<void> {
+  const greeting = params.fullName.trim() || "there";
+  const safeGreeting = escapeEmailHtml(greeting);
+  const safeBaseUrl = escapeEmailHtml(params.baseUrl);
+
+  await sendTransactionalEmail({
+    to: params.email,
+    subject: "Welcome to GrabGrant — Find US Grants & Public Aid",
+    text: [
+      `Hi ${greeting},`,
+      "",
+      "Welcome to GrabGrant! Your account is active and ready to use.",
+      "",
+      "Quick ways to get started:",
+      `- Run the Aid & Grant Matcher: ${params.baseUrl}/grants/finder`,
+      `- Check 2026-27 Eligibility Calculators: ${params.baseUrl}/grants/calculators`,
+      `- Set State & Category Alert Preferences: ${params.baseUrl}/dashboard/preferences`,
+      "",
+      "GrabGrant connects you directly to official government and verified nonprofit portals with zero middleman fees.",
+      `— GrabGrant Support (${getSupportInboxEmail()})`,
+    ].join("\n"),
+    html: buildBrandedEmailHtml({
+      eyebrow: "Welcome to GrabGrant",
+      heading: "Your Public Aid Workspace Is Ready",
+      bodyHtml: `<p style="margin:0 0 14px;">Hi ${safeGreeting},</p>
+      <p style="margin:0 0 16px;">Thanks for joining GrabGrant. Your account is active and ready to help you discover federal, state, and local assistance with direct official application links.</p>
+      <ul style="margin:0 0 20px;padding-left:20px;color:#3f2d22;">
+        <li style="margin:6px 0;"><a href="${safeBaseUrl}/grants/finder" style="color:#5c371d;font-weight:600;">Aid &amp; Grant Matcher</a> — Filter open programs by state, applicant profile, and grant vs. loan type.</li>
+        <li style="margin:6px 0;"><a href="${safeBaseUrl}/grants/calculators" style="color:#5c371d;font-weight:600;">2026–27 Calculators Hub</a> — Check FPL thresholds, IRS EITC, Pell, VA/ABLE, and local ZIP utilities.</li>
+        <li style="margin:6px 0;"><a href="${safeBaseUrl}/dashboard/preferences" style="color:#5c371d;font-weight:600;">Alert Preferences</a> — Choose email digests and deadline reminders for your state.</li>
+      </ul>
+      <p style="margin:0;"><a href="${safeBaseUrl}/grants/finder" style="display:inline-block;background-color:#5c371d;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:11px 22px;border-radius:9999px;">Start Matching Programs</a></p>`,
+    }),
+  });
+}
+
+async function sendPasswordChangedAlert(params: {
+  email: string;
+  fullName: string;
+  changedAt: Date;
+  baseUrl: string;
+}): Promise<void> {
+  const greeting = params.fullName.trim() || "there";
+  const safeGreeting = escapeEmailHtml(greeting);
+  const safeBaseUrl = escapeEmailHtml(params.baseUrl);
+  const formattedTime = `${params.changedAt.toISOString().slice(0, 16).replace("T", " ")} UTC`;
+  const supportEmail = getSupportInboxEmail();
+
+  await sendTransactionalEmail({
+    to: params.email,
+    subject: "Your GrabGrant password was changed",
+    text: [
+      `Hi ${greeting},`,
+      "",
+      `Your GrabGrant account password was updated on ${formattedTime}.`,
+      "For your security, all previously active sessions were signed out automatically.",
+      "",
+      `Sign back in here: ${params.baseUrl}/login`,
+      "",
+      `If you did not make this change, contact ${supportEmail} immediately or reset your password at ${params.baseUrl}/forgot-password.`,
+    ].join("\n"),
+    html: buildBrandedEmailHtml({
+      eyebrow: "Account Security Notice",
+      heading: "Your Password Was Changed",
+      bodyHtml: `<p style="margin:0 0 14px;">Hi ${safeGreeting},</p>
+      <p style="margin:0 0 14px;">Your GrabGrant account password was updated on <strong>${escapeEmailHtml(formattedTime)}</strong>.</p>
+      <p style="margin:0 0 20px;">For your protection, every previously active session on your account has been signed out.</p>
+      <p style="margin:0 0 18px;"><a href="${safeBaseUrl}/login" style="display:inline-block;background-color:#5c371d;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:11px 22px;border-radius:9999px;">Sign In to GrabGrant</a></p>
+      <div style="border-top:1px solid #efe5d7;padding-top:14px;font-size:12px;color:#594436;">
+        <p style="margin:0;">Didn&apos;t make this change? Reset your password right away at <a href="${safeBaseUrl}/forgot-password" style="color:#5c371d;">${safeBaseUrl}/forgot-password</a> and contact <a href="mailto:${escapeEmailHtml(supportEmail)}" style="color:#5c371d;">${escapeEmailHtml(supportEmail)}</a>.</p>
+      </div>`,
+    }),
+  });
 }
 
 async function createSessionForUser(params: {
@@ -222,6 +303,12 @@ export async function registerUser(
       fullName: created.fullName ?? "",
       ctx,
     }).catch((err) => console.error("[issueEmailVerification]", err));
+  } else if (email) {
+    void sendWelcomeEmail({
+      email,
+      fullName: created.fullName ?? "",
+      baseUrl: getAppBaseUrl(ctx.originUrl),
+    }).catch((err) => console.error("[sendWelcomeEmail]", err));
   }
 
   return {
@@ -529,6 +616,19 @@ export async function resetPasswordWithToken(
     ipHash: ctx.ipHash,
     userAgentSummary: ctx.userAgentSummary,
   });
+
+  const resetUser = await UserModel.findById(tokenDoc.userId)
+    .select("fullName email")
+    .lean();
+  const confirmEmail = resetUser?.email || tokenDoc.targetIdentifier;
+  if (confirmEmail && confirmEmail.includes("@")) {
+    void sendPasswordChangedAlert({
+      email: confirmEmail,
+      fullName: resetUser?.fullName ?? "",
+      changedAt: now,
+      baseUrl: getAppBaseUrl(ctx.originUrl),
+    }).catch((err) => console.error("[sendPasswordChangedAlert]", err));
+  }
 }
 
 export async function verifyEmailWithToken(

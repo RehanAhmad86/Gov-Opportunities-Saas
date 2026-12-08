@@ -2,6 +2,7 @@ import { Types } from "mongoose";
 import { checkRateLimit } from "@/lib/auth/csrf-and-ratelimit";
 import { AuthError } from "@/lib/auth/session";
 import { connectToDatabase } from "@/lib/db/mongodb";
+import { SITE_ORIGIN } from "@/lib/seo/indexability";
 import type { PublicFeedbackInput } from "@/lib/validation/phase6-schemas";
 import {
   PublicFeedbackModel,
@@ -94,6 +95,43 @@ export async function submitPublicFeedback(params: {
       footerHtml: `Reply directly to this email to respond to ${safeName} (${safeEmail}).`,
     }),
   });
+
+  const configuredUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  const appUrl = configuredUrl ? configuredUrl.replace(/\/$/, "") : SITE_ORIGIN;
+  const safeTopic = escapeHtml(params.input.topic);
+
+  void sendTransactionalEmail({
+    to: params.input.email,
+    replyTo: supportInbox,
+    subject: `We received your GrabGrant inquiry (${params.input.topic})`,
+    text: [
+      `Hi ${params.input.name},`,
+      "",
+      "Thanks for reaching out to GrabGrant. We received your message and logged it for review.",
+      "",
+      `Reference ID: ${referenceId}`,
+      `Topic: ${params.input.topic}`,
+      `State / Scope: ${stateLabel}`,
+      "",
+      `If you need to add details, simply reply to this email or write to ${supportInbox}.`,
+      "",
+      `Browse open grants: ${appUrl}/grants/finder`,
+    ].join("\n"),
+    html: buildBrandedEmailHtml({
+      eyebrow: "Contact Receipt",
+      heading: "We Received Your Message",
+      bodyHtml: `<p style="margin:0 0 14px;">Hi ${safeName},</p>
+      <p style="margin:0 0 16px;">Thanks for contacting GrabGrant. Our team received your submission and logged it for review.</p>
+      <table style="width:100%;border-collapse:collapse;margin-bottom:18px;font-size:13px;background:#faf6f0;border:1px solid #efe5d7;border-radius:12px;">
+        <tr><td style="padding:8px 12px;color:#6e5a49;width:120px;">Reference ID:</td><td style="padding:8px 12px;font-family:monospace;color:#1f140e;">${referenceId}</td></tr>
+        <tr><td style="padding:8px 12px;color:#6e5a49;">Topic:</td><td style="padding:8px 12px;font-weight:600;color:#1f140e;">${safeTopic}</td></tr>
+        <tr><td style="padding:8px 12px;color:#6e5a49;">State / Scope:</td><td style="padding:8px 12px;color:#1f140e;">${safeState}</td></tr>
+      </table>
+      <p style="margin:0;"><a href="${escapeHtml(appUrl)}/grants/finder" style="display:inline-block;background-color:#5c371d;color:#ffffff;text-decoration:none;font-weight:600;font-size:13px;padding:10px 20px;border-radius:9999px;">Browse Aid &amp; Grant Matcher</a></p>`,
+    }),
+  }).catch((err) =>
+    console.error("[publicFeedback] visitor receipt email failed:", err)
+  );
 
   return { id: referenceId, ignoredAsSpam: false };
 }

@@ -3,8 +3,10 @@ import { maskEmail } from "@/lib/auth/identifiers";
 import { getEffectivePlanTier } from "@/lib/auth/entitlements";
 import { connectToDatabase } from "@/lib/db/mongodb";
 import { OpportunityModel } from "@/models/Opportunity";
+import { PipelineItemModel } from "@/models/PipelineItem";
 import { PolicyChangeAlertModel } from "@/models/PolicyChangeAlert";
 import { NotificationLogModel } from "@/models/NotificationLog";
+import { RenewalTrackerModel } from "@/models/RenewalTracker";
 import { UserModel } from "@/models/User";
 import {
   UserPreferenceModel,
@@ -198,6 +200,9 @@ export async function runScheduledAlertDigestBatch(params?: {
   sent: number;
   skippedDuplicateOrWindow: number;
   failed: number;
+  deadlineWarningsSent: number;
+  deadlineWarningsSkipped: number;
+  deadlineWarningsFailed: number;
 }> {
   await connectToDatabase();
 
@@ -429,5 +434,374 @@ ${
     }
   }
 
-  return { evaluated, sent, skippedDuplicateOrWindow, failed };
+  const warningsResult = await runScheduledDeadlineWarnings(params);
+
+  return {
+    evaluated,
+    sent,
+    skippedDuplicateOrWindow,
+    failed,
+    deadlineWarningsSent: warningsResult.sent,
+    deadlineWarningsSkipped: warningsResult.skipped,
+    deadlineWarningsFailed: warningsResult.failed,
+  };
+}
+
+function escapeDeadlineHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function computeDaysUntilUtc(target: Date, now: Date): number {
+  const targetDayMs = Date.UTC(
+    target.getUTCFullYear(),
+    target.getUTCMonth(),
+    target.getUTCDate()
+  );
+  const nowDayMs = Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate()
+  );
+  return Math.round((targetDayMs - nowDayMs) / 86_400_000);
+}
+
+function pickThresholdBucket(
+  daysLeft: number,
+  thresholds: number[]
+): number | null {
+  if (daysLeft < 0) return null;
+  const sorted = [...thresholds]
+    .filter((n) => Number.isFinite(n) && n >= 0)
+    .sort((a, b) => a - b);
+  for (const t of sorted) {
+    if (daysLeft <= t) return t;
+  }
+  return null;
+}
+
+async function dispatchDeadlineWarningEmail(params: {
+  dryRun?: boolean;
+  now: Date;
+  baseUrl: string;
+  userId: string;
+  email: string;
+  fullName: string;
+  kind: "pipeline" | "renewal";
+  resourceId: string;
+  title: string;
+  subtitle: string;
+  dueDate: Date;
+  daysLeft: number;
+  thresholdBucket: number;
+  officialUrl: string;
+  managePath: string;
+}): Promise<"sent" | "skipped" | "failed"> {
+  const dueDateIso = params.dueDate.toISOString().slice(0, 10);
+  const dedupeBucket = `days_${params.thresholdBucket}_${dueDateIso}`;
+  const isUrgent = params.daysLeft <= 3;
+  const daysLabel =
+    params.daysLeft === 0
+      ? "Due today"
+      : params.daysLeft === 1
+        ? "1 day remaining"
+        : `${params.daysLeft} days remaining`;
+
+  const subject =
+    params.kind === "renewal"
+      ? `GrabGrant Renewal Reminder (${daysLabel}): ${params.title}`
+      : `GrabGrant Deadline Alert (${daysLabel}): ${params.title}`;
+
+  if (params.dryRun) {
+    return "sent";
+  }
+
+  try {
+    await NotificationLogModel.create({
+      userId: params.userId,
+      triggerType: "deadline_warning",
+      resourceId: params.resourceId,
+      dedupeBucket,
+      channel: "email",
+      recipientMasked: maskEmail(params.email) ?? "",
+      subject: subject.slice(0, 220),
+      provider: resolveEmailProviderName(),
+      status: "queued",
+      sentAt: params.now,
+    });
+  } catch (err) {
+    const code = (err as { code?: number })?.code;
+    if (code === 11000) {
+      return "skipped";
+    }
+    return "failed";
+  }
+
+  try {
+    const unsubToken = await rotateOrEnsureUnsubscribeToken(params.userId);
+    const unsubUrl = `${params.baseUrl}/api/notifications/unsubscribe?token=${encodeURIComponent(unsubToken)}`;
+    const safeName = escapeDeadlineHtml(params.fullName || "there");
+    const safeTitle = escapeDeadlineHtml(params.title);
+    const safeSubtitle = escapeDeadlineHtml(params.subtitle);
+    const safeManageUrl = escapeDeadlineHtml(`${params.baseUrl}${params.managePath}`);
+    const safeOfficialUrl = escapeDeadlineHtml(params.officialUrl || `${params.baseUrl}${params.managePath}`);
+
+    const actionVerb =
+      params.kind === "renewal"
+        ? "Recertify or complete your renewal"
+        : "Submit on the official agency portal";
+
+    const sendRes = await sendTransactionalEmail({
+      to: params.email,
+      subject,
+      text: [
+        `Hi ${params.fullName || "there"},`,
+        "",
+        `${params.kind === "renewal" ? "Upcoming Renewal" : "Upcoming Deadline"}: ${params.title}`,
+        `${params.subtitle}`,
+        `Date: ${dueDateIso} (${daysLabel})`,
+        "",
+        `${actionVerb}: ${params.officialUrl || `${params.baseUrl}${params.managePath}`}`,
+        `Manage workspace: ${params.baseUrl}${params.managePath}`,
+        `Unsubscribe from alerts: ${unsubUrl}`,
+      ].join("\n"),
+      html: buildBrandedEmailHtml({
+        eyebrow: isUrgent ? "Urgent Countdown Alert" : "Upcoming Deadline Reminder",
+        heading: params.title,
+        bodyHtml: `<p style="margin:0 0 14px;">Hi ${safeName},</p>
+        <p style="margin:0 0 16px;">This is your reminder for a tracked ${params.kind === "renewal" ? "benefit / SAM renewal" : "grant application deadline"} coming up soon:</p>
+        <table style="width:100%;border-collapse:collapse;margin-bottom:18px;font-size:13px;background:#faf6f0;border:1px solid #efe5d7;border-radius:12px;">
+          <tr><td style="padding:8px 12px;color:#6e5a49;width:130px;">Program:</td><td style="padding:8px 12px;font-weight:600;color:#1f140e;">${safeTitle}</td></tr>
+          <tr><td style="padding:8px 12px;color:#6e5a49;">Details:</td><td style="padding:8px 12px;color:#1f140e;">${safeSubtitle}</td></tr>
+          <tr><td style="padding:8px 12px;color:#6e5a49;">Target Date:</td><td style="padding:8px 12px;font-weight:600;color:#5c371d;">${escapeDeadlineHtml(dueDateIso)} (${escapeDeadlineHtml(daysLabel)})</td></tr>
+        </table>
+        <p style="margin:0;">
+          <a href="${safeOfficialUrl}" style="display:inline-block;background-color:#5c371d;color:#ffffff;text-decoration:none;font-weight:600;font-size:13px;padding:10px 20px;border-radius:9999px;margin-right:8px;">Open Official Portal</a>
+          <a href="${safeManageUrl}" style="display:inline-block;background-color:#f3ece2;color:#3f2d22;text-decoration:none;font-weight:600;font-size:13px;padding:10px 18px;border-radius:9999px;">View in Workspace</a>
+        </p>`,
+        footerHtml: `Official links only — GrabGrant never charges filing fees. <a href="${escapeDeadlineHtml(`${params.baseUrl}/dashboard/preferences`)}" style="color:#5c371d;">Alert preferences</a> &middot; <a href="${escapeDeadlineHtml(unsubUrl)}" style="color:#5c371d;">Unsubscribe</a>`,
+      }),
+    });
+
+    await NotificationLogModel.updateOne(
+      {
+        userId: params.userId,
+        triggerType: "deadline_warning",
+        resourceId: params.resourceId,
+        dedupeBucket,
+      },
+      {
+        $set: {
+          status: "sent",
+          providerMessageId: sendRes.messageId || "",
+          sentAt: new Date(),
+        },
+      }
+    );
+    return "sent";
+  } catch (err) {
+    await NotificationLogModel.updateOne(
+      {
+        userId: params.userId,
+        triggerType: "deadline_warning",
+        resourceId: params.resourceId,
+        dedupeBucket,
+      },
+      {
+        $set: {
+          status: "failed",
+          errorSummary:
+            err instanceof Error ? err.message : "Deadline warning send failed",
+        },
+      }
+    );
+    return "failed";
+  }
+}
+
+export async function runScheduledDeadlineWarnings(params?: {
+  dryRun?: boolean;
+  targetUserId?: string;
+  baseUrl?: string;
+}): Promise<{ sent: number; skipped: number; failed: number }> {
+  await connectToDatabase();
+
+  const now = new Date();
+  const baseUrl = (
+    params?.baseUrl ||
+    process.env.NEXT_PUBLIC_APP_URL ||
+    "https://grabgrant.com"
+  ).replace(/\/$/, "");
+
+  const startToday = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
+  );
+  const maxLookahead = new Date(startToday.getTime() + 31 * 86_400_000);
+
+  const userFilter = params?.targetUserId ? { userId: params.targetUserId } : {};
+
+  const [pipelineItems, renewalItems] = await Promise.all([
+    PipelineItemModel.find({
+      ...userFilter,
+      stage: { $nin: ["submitted", "awarded", "archived"] },
+      $or: [
+        { customDeadlineAt: { $gte: startToday, $lte: maxLookahead } },
+        { agencyCloseDate: { $gte: startToday, $lte: maxLookahead } },
+        { appealDeadlineAt: { $gte: startToday, $lte: maxLookahead } },
+      ],
+    }).lean(),
+    RenewalTrackerModel.find({
+      ...userFilter,
+      status: "active",
+      nextRenewalDate: { $gte: startToday, $lte: maxLookahead },
+    }).lean(),
+  ]);
+
+  const userIds = Array.from(
+    new Set([
+      ...pipelineItems.map((i) => String(i.userId)),
+      ...renewalItems.map((r) => String(r.userId)),
+    ])
+  );
+  if (userIds.length === 0) {
+    return { sent: 0, skipped: 0, failed: 0 };
+  }
+
+  const [users, prefs] = await Promise.all([
+    UserModel.find({
+      _id: { $in: userIds },
+      accountStatus: "active",
+      email: { $exists: true, $ne: "" },
+    })
+      .select("fullName email emailVerifiedAt")
+      .lean(),
+    UserPreferenceModel.find({ userId: { $in: userIds } })
+      .select("userId emailEnabled notifyDeadlineDaysBefore")
+      .lean(),
+  ]);
+
+  const userMap = new Map(users.map((u) => [String(u._id), u]));
+  const prefMap = new Map(prefs.map((p) => [String(p.userId), p]));
+
+  let sent = 0;
+  let skipped = 0;
+  let failed = 0;
+
+  for (const item of pipelineItems) {
+    const uid = String(item.userId);
+    const u = userMap.get(uid);
+    const p = prefMap.get(uid);
+    if (
+      !u?.email ||
+      (isEmailVerificationEnabled() && !u.emailVerifiedAt) ||
+      p?.emailEnabled === false
+    ) {
+      skipped += 1;
+      continue;
+    }
+
+    const due =
+      (item.customDeadlineAt ? new Date(item.customDeadlineAt) : null) ||
+      (item.agencyCloseDate ? new Date(item.agencyCloseDate) : null) ||
+      (item.appealDeadlineAt ? new Date(item.appealDeadlineAt) : null);
+    if (!due) continue;
+
+    const daysLeft = computeDaysUntilUtc(due, now);
+    const thresholds =
+      Array.isArray(p?.notifyDeadlineDaysBefore) &&
+      p.notifyDeadlineDaysBefore.length > 0
+        ? p.notifyDeadlineDaysBefore
+        : [14, 3];
+    const bucket = pickThresholdBucket(daysLeft, thresholds);
+    if (bucket === null) {
+      skipped += 1;
+      continue;
+    }
+
+    const outcome = await dispatchDeadlineWarningEmail({
+      dryRun: params?.dryRun,
+      now,
+      baseUrl,
+      userId: uid,
+      email: u.email,
+      fullName: u.fullName ?? "",
+      kind: "pipeline",
+      resourceId: `pipeline:${String(item._id)}`,
+      title: String(item.title),
+      subtitle: `${item.department || "Public Agency"} · Stage: ${String(item.stage).replace(/_/g, " ")}`,
+      dueDate: due,
+      daysLeft,
+      thresholdBucket: bucket,
+      officialUrl: String(item.officialUrl || ""),
+      managePath: "/dashboard/pipeline",
+    });
+    if (outcome === "sent") sent += 1;
+    else if (outcome === "skipped") skipped += 1;
+    else failed += 1;
+  }
+
+  for (const ren of renewalItems) {
+    const uid = String(ren.userId);
+    const u = userMap.get(uid);
+    const p = prefMap.get(uid);
+    if (
+      !u?.email ||
+      (isEmailVerificationEnabled() && !u.emailVerifiedAt) ||
+      p?.emailEnabled === false
+    ) {
+      skipped += 1;
+      continue;
+    }
+
+    const due = new Date(ren.nextRenewalDate);
+    const daysLeft = computeDaysUntilUtc(due, now);
+    const thresholds =
+      Array.isArray(ren.reminderDaysBefore) && ren.reminderDaysBefore.length > 0
+        ? ren.reminderDaysBefore
+        : [30, 14, 3];
+    const bucket = pickThresholdBucket(daysLeft, thresholds);
+    if (bucket === null) {
+      skipped += 1;
+      continue;
+    }
+
+    const outcome = await dispatchDeadlineWarningEmail({
+      dryRun: params?.dryRun,
+      now,
+      baseUrl,
+      userId: uid,
+      email: u.email,
+      fullName: u.fullName ?? "",
+      kind: "renewal",
+      resourceId: `renewal:${String(ren._id)}`,
+      title: String(ren.programTitle),
+      subtitle: ren.isSamUei
+        ? `SAM.gov UEI Registration · ${ren.renewalCycleMonths}-month cycle`
+        : `Recurring Assistance Renewal · ${ren.renewalCycleMonths}-month cycle`,
+      dueDate: due,
+      daysLeft,
+      thresholdBucket: bucket,
+      officialUrl: String(ren.officialPortalUrl || ""),
+      managePath: "/dashboard/pipeline",
+    });
+    if (outcome === "sent") {
+      sent += 1;
+      if (!params?.dryRun) {
+        await RenewalTrackerModel.updateOne(
+          { _id: ren._id },
+          { $set: { lastReminderSentAt: now } }
+        );
+      }
+    } else if (outcome === "skipped") {
+      skipped += 1;
+    } else {
+      failed += 1;
+    }
+  }
+
+  return { sent, skipped, failed };
 }

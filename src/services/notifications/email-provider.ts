@@ -73,10 +73,16 @@ export function buildBrandedEmailHtml(options: {
   footerHtml?: string;
 }): string {
   const configuredPublicOrigin = process.env.NEXT_PUBLIC_APP_URL?.trim() || "";
-  const assetOrigin = /^https:\/\//i.test(configuredPublicOrigin)
-    ? configuredPublicOrigin.replace(/\/$/, "")
+  const normalizedConfiguredOrigin = /^https:\/\//i.test(configuredPublicOrigin)
+    ? configuredPublicOrigin
+        .replace(/\/$/, "")
+        .replace(/^https:\/\/www\.grabgrant\.com/i, SITE_ORIGIN)
     : SITE_ORIGIN;
-  const logoSrc = `${assetOrigin}/brand/grabgrant-email-lockup-light-on-dark.png`;
+  const customLogoUrl = process.env.EMAIL_LOGO_URL?.trim() || "";
+  const logoSrc = /^https?:\/\//i.test(customLogoUrl)
+    ? customLogoUrl
+    : `${SITE_ORIGIN}/brand/grabgrant-email-lockup-light-on-dark.png`;
+  const assetOrigin = normalizedConfiguredOrigin;
   const supportEmail = getSupportInboxEmail();
   const safeEyebrow = escapeBannerText(options.eyebrow);
   const safeHeading = escapeBannerText(options.heading);
@@ -89,7 +95,7 @@ export function buildBrandedEmailHtml(options: {
     <tr>
       <td style="background:#231710;padding:20px 24px;color:#fbf7f2;">
         <a href="${assetOrigin}" style="display:inline-block;text-decoration:none;margin-bottom:14px;">
-          <img src="${logoSrc}" alt="GrabGrant" width="153" height="40" style="display:block;border:0;outline:none;text-decoration:none;height:auto;" />
+          <img src="${logoSrc}" alt="GrabGrant" width="153" height="40" style="display:block;border:0;outline:none;text-decoration:none;height:auto;color:#fbf7f2;font-size:18px;font-weight:700;" />
         </a>
         <p style="margin:0;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#e7ba8c;font-weight:600;">${safeEyebrow}</p>
         <h1 style="margin:6px 0 0;font-size:20px;line-height:1.3;font-weight:600;color:#fbf7f2;">${safeHeading}</h1>
@@ -153,11 +159,13 @@ export async function sendTransactionalEmail(
   const provider = resolveEmailProviderName();
   const apiKey = process.env.RESEND_API_KEY?.trim();
   const smtpUser = process.env.SMTP_USER?.trim();
-  const from =
-    process.env.EMAIL_FROM?.trim() ||
-    (smtpUser
-      ? `GrabGrant Support <${smtpUser}>`
-      : "GrabGrant Support <support@grabgrant.com>");
+  const configuredFrom = process.env.EMAIL_FROM?.trim() || "";
+  const fallbackAddress = smtpUser || "support@grabgrant.com";
+  const from = configuredFrom
+    ? configuredFrom.includes("@")
+      ? configuredFrom
+      : `${configuredFrom} <${fallbackAddress}>`
+    : `GrabGrant Support <${fallbackAddress}>`;
 
   if (provider === "smtp") {
     const transporter = getOrCreateSmtpTransporter();
