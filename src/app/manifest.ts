@@ -17,7 +17,7 @@ export default function manifest(): MetadataRoute.Manifest {
         type: "image/x-icon",
       },
       {
-        src: "/icon",
+        src: "/icon.png",
         sizes: "96x96",
         type: "image/png",
       },
