@@ -23,6 +23,7 @@ interface PricingWorkspaceProps {
   initialWelcome?: boolean;
   returnTo?: string;
   manualActivationAllowed: boolean;
+  selfServeBillingEnabled: boolean;
 }
 
 const PRICING_FAQS = [
@@ -47,6 +48,7 @@ export default function PricingWorkspace({
   initialWelcome = false,
   returnTo,
   manualActivationAllowed,
+  selfServeBillingEnabled,
 }: PricingWorkspaceProps) {
   const router = useRouter();
   const [interval, setInterval] = useState<BillingInterval>("monthly");
@@ -57,6 +59,9 @@ export default function PricingWorkspace({
 
   async function handleSelectPaidPlan(planTier: Exclude<PlanTier, "free">) {
     setError(null);
+    if (!selfServeBillingEnabled) {
+      return;
+    }
     if (!initialAuthenticated) {
       const regTarget = appendReturnToQuery(
         `/register?next=${encodeURIComponent(`/grants/pricing?plan=${planTier}`)}`,
@@ -116,7 +121,9 @@ export default function PricingWorkspace({
                 Go beyond the 5-program limit and unlock all grants, rules, calculators &amp; portals.
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-[#e6d6c3] sm:text-sm">
-                Pick a plan below to reveal all 50-state listings, local office contacts, pipeline tools, alerts, and clean PDFs right away.
+                {selfServeBillingEnabled
+                  ? "Pick a plan below to reveal all 50-state listings, local office contacts, pipeline tools, alerts, and clean PDFs right away."
+                  : "Paid memberships are launching soon. Browse upcoming tiers below—free discovery, calculators, and public listings remain available now."}
               </p>
             </div>
             <div className="grid shrink-0 grid-cols-3 gap-2.5 text-center">
@@ -142,9 +149,11 @@ export default function PricingWorkspace({
         <div className="inline-flex items-center gap-2 text-xs text-[#594436]">
           <ShieldCheckIcon size={15} className="shrink-0 text-[#8a572a]" />
           <span>
-            {manualActivationAllowed
-              ? "Preview Billing Mode active — plans activate right away without a card."
-              : "Cancel or switch plans anytime from your billing dashboard."}
+            {!selfServeBillingEnabled
+              ? "Online payments are coming soon — paid plan checkout is currently paused."
+              : manualActivationAllowed
+                ? "Preview Billing Mode active — plans activate right away without a card."
+                : "Cancel or switch plans anytime from your billing dashboard."}
           </span>
         </div>
 
@@ -263,6 +272,19 @@ export default function PricingWorkspace({
                   >
                     Manage Current Plan
                   </Link>
+                ) : !selfServeBillingEnabled ? (
+                  <button
+                    type="button"
+                    disabled
+                    aria-disabled="true"
+                    className={`inline-flex h-11 w-full cursor-not-allowed items-center justify-center rounded-full border px-4 text-xs font-semibold ${
+                      isHighlighted
+                        ? "border-[#724e35] bg-[#3b271a] text-[#decbb7]"
+                        : "border-[#d6c5af] bg-[#f3ece2] text-[#6e5a49]"
+                    }`}
+                  >
+                    <span>Online Billing Coming Soon</span>
+                  </button>
                 ) : (
                   <button
                     type="button"

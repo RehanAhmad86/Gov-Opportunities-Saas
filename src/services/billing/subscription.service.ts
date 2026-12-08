@@ -13,6 +13,7 @@ import { SubscriptionModel } from "@/models/Subscription";
 import { UserModel, type PlanTier, type SubscriptionStatus } from "@/models/User";
 import {
   getBillingProvider,
+  isSelfServeBillingEnabled,
   type BillingProviderKind,
   type NormalizedWebhookEvent,
 } from "@/services/billing/billing-provider";
@@ -193,6 +194,13 @@ export async function startCheckoutOrActivatePlan(params: {
   user?: AuthUserDTO;
   subscription?: SubscriptionSummaryDTO;
 }> {
+  if (!isSelfServeBillingEnabled()) {
+    throw new AuthError(
+      "Paid memberships are launching soon. Online checkout is disabled.",
+      503
+    );
+  }
+
   const provider = getBillingProvider();
   const sessionOut = await provider.createCheckoutSession({
     user: params.user,
@@ -253,6 +261,23 @@ export async function handleBillingPortalAction(params: {
   }
 
   const isCancel = params.action === "cancel";
+  if (!isCancel) {
+    // Prevent expired or past_due accounts from re-activating a paid plan for free via portal resume
+    const periodEndMs = sub.currentPeriodEnd
+      ? new Date(sub.currentPeriodEnd).getTime()
+      : 0;
+    if (
+      sub.status === "past_due" ||
+      sub.status === "expired" ||
+      !sub.cancelAtPeriodEnd ||
+      periodEndMs <= now.getTime()
+    ) {
+      throw new AuthError(
+        "This subscription cannot be resumed because its active billing period has ended.",
+        400
+      );
+    }
+  }
   sub.cancelAtPeriodEnd = isCancel;
   sub.canceledAt = isCancel ? now : null;
   sub.status = isCancel ? "canceled" : "active";
@@ -300,6 +325,10 @@ export async function handleBillingPortalAction(params: {
 export async function processNormalizedBillingWebhook(
   event: NormalizedWebhookEvent
 ): Promise<{ alreadyProcessed: boolean }> {
+  if (event.provider === "manual") {
+    throw new AuthError("Manual billing events cannot be processed via webhook.", 400);
+  }
+
   await connectToDatabase();
 
   const existing = await BillingEventModel.findOne({

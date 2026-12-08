@@ -8,7 +8,10 @@ import SiteHeader from "@/components/layout/SiteHeader";
 import { ChevronLeftIcon, ShieldCheckIcon } from "@/components/ui/Icons";
 import { sanitizeNextPath } from "@/lib/auth/safe-redirect";
 import { getCurrentUser } from "@/lib/auth/session";
-import { isManualActivationAllowed } from "@/services/billing/billing-provider";
+import {
+  isManualActivationAllowed,
+  isSelfServeBillingEnabled,
+} from "@/services/billing/billing-provider";
 import { PLAN_CATALOG } from "@/config/billing/plan-entitlements";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildPublicPageMetadata } from "@/lib/seo/metadata";
@@ -48,6 +51,7 @@ async function PricingLiveBody({
       initialWelcome={rawWelcome === "1"}
       returnTo={returnTo || undefined}
       manualActivationAllowed={isManualActivationAllowed()}
+      selfServeBillingEnabled={isSelfServeBillingEnabled()}
     />
   );
 }

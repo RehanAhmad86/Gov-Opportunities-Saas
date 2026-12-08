@@ -13,6 +13,7 @@ import {
 } from "@/lib/auth/entitlements";
 import { sanitizeNextPath } from "@/lib/auth/safe-redirect";
 import { getCurrentUser } from "@/lib/auth/session";
+import { isSelfServeBillingEnabled } from "@/services/billing/billing-provider";
 import { getActiveSubscriptionForUser } from "@/services/billing/subscription.service";
 import { buildPrivatePageMetadata } from "@/lib/seo/metadata";
 
@@ -52,6 +53,7 @@ async function BillingLiveBody({
       subscription={subscription}
       checkoutStatus={checkoutStatus}
       returnTo={returnTo || undefined}
+      selfServeBillingEnabled={isSelfServeBillingEnabled()}
     />
   );
 }

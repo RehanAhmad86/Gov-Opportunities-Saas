@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import {
   getActiveBillingProviderKind,
   isManualActivationAllowed,
+  isSelfServeBillingEnabled,
 } from "@/services/billing/billing-provider";
 import { getActiveSubscriptionForUser } from "@/services/billing/subscription.service";
 
@@ -26,6 +27,7 @@ export async function GET(request: NextRequest) {
         authenticated: Boolean(refreshed),
         providerKind: getActiveBillingProviderKind(),
         manualActivationAllowed: isManualActivationAllowed(),
+        selfServeBillingEnabled: isSelfServeBillingEnabled(),
         effectiveTier: summary.tier,
         entitlements: summary.entitlements,
         user: refreshed?.user ?? null,

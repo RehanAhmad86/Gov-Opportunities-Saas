@@ -17,6 +17,7 @@ interface BillingPortalPanelProps {
   subscription: SubscriptionSummaryDTO | null;
   checkoutStatus?: string;
   returnTo?: string;
+  selfServeBillingEnabled: boolean;
 }
 
 function MeterRow({
@@ -63,6 +64,7 @@ export default function BillingPortalPanel({
   subscription,
   checkoutStatus,
   returnTo,
+  selfServeBillingEnabled,
 }: BillingPortalPanelProps) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -192,13 +194,35 @@ export default function BillingPortalPanel({
           </div>
 
           <div className="mt-6 space-y-2.5 border-t border-[#f0e7da] pt-4">
-            <Link
-              href="/grants/pricing"
-              className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full bg-[#b3743c] px-4 py-2 text-xs font-semibold text-[#ffffff] hover:bg-[#9c612e]"
-            >
-              <span>{isPaid ? "Change / Upgrade Plan" : "Upgrade Plan"}</span>
-              <ArrowRightIcon size={14} />
-            </Link>
+            {selfServeBillingEnabled ? (
+              <Link
+                href="/grants/pricing"
+                className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full bg-[#b3743c] px-4 py-2 text-xs font-semibold text-[#ffffff] hover:bg-[#9c612e]"
+              >
+                <span>{isPaid ? "Change / Upgrade Plan" : "Upgrade Plan"}</span>
+                <ArrowRightIcon size={14} />
+              </Link>
+            ) : (
+              <div className="space-y-1.5">
+                <button
+                  type="button"
+                  disabled
+                  aria-disabled="true"
+                  className="inline-flex min-h-[40px] w-full cursor-not-allowed items-center justify-center rounded-full border border-[#d6c5af] bg-[#f3ece2] px-4 py-2 text-xs font-semibold text-[#6e5a49]"
+                >
+                  Online Upgrades Launching Soon
+                </button>
+                <p className="text-center text-[11px] text-[#594436]">
+                  Need plan help?{" "}
+                  <Link
+                    href="/grants/pricing"
+                    className="font-semibold text-[#5c371d] underline-offset-2 hover:underline"
+                  >
+                    View upcoming tiers
+                  </Link>
+                </p>
+              </div>
+            )}
 
             {isPaid ? (
               <div className="grid grid-cols-2 gap-2">

@@ -152,7 +152,7 @@ export default function UpgradeUnlockModal({
               className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#241811] px-4 py-2.5 text-sm font-semibold text-[#fbf7f2] transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#3c291d]"
             >
               <span>
-                {isGuest ? "Sign Up Now" : "Upgrade Now"}
+                {isGuest ? "Sign Up Now" : "View Membership Plans"}
               </span>
               <ArrowRightIcon
                 size={14}

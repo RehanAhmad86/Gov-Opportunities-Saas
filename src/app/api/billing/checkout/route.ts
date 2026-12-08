@@ -4,8 +4,9 @@ import {
   handleAuthRouteError,
   rejectCrossOriginMutation,
 } from "@/lib/auth/route-helpers";
-import { requireUser } from "@/lib/auth/session";
+import { requireUser, AuthError } from "@/lib/auth/session";
 import { CheckoutRequestSchema } from "@/lib/validation/billing-schemas";
+import { isSelfServeBillingEnabled } from "@/services/billing/billing-provider";
 import { startCheckoutOrActivatePlan } from "@/services/billing/subscription.service";
 
 export async function POST(request: NextRequest) {
@@ -13,6 +14,13 @@ export async function POST(request: NextRequest) {
   if (csrfRejection) return csrfRejection;
 
   try {
+    if (!isSelfServeBillingEnabled()) {
+      throw new AuthError(
+        "Paid memberships are launching soon. Online checkout is disabled.",
+        503
+      );
+    }
+
     const { user } = await requireUser(request);
     const ctx = buildAuthRequestContext(request);
     const body = await request.json();

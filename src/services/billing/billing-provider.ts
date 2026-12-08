@@ -51,10 +51,19 @@ export function getActiveBillingProviderKind(): BillingProviderKind {
 }
 
 export function isManualActivationAllowed(): boolean {
+  // Never allow self-serve $0 plan activation in production or when unset.
+  if (process.env.NODE_ENV === "production") return false;
   if (getActiveBillingProviderKind() !== "manual") return false;
-  const flag = process.env.ENABLE_MANUAL_PLAN_ACTIVATION?.toLowerCase();
-  if (flag === "false" || flag === "0") return false;
-  return true;
+  const flag = process.env.ENABLE_MANUAL_PLAN_ACTIVATION?.trim().toLowerCase();
+  return flag === "true" || flag === "1";
+}
+
+/**
+ * True only when a real payment gateway is wired OR explicit local-dev manual preview is enabled.
+ */
+export function isSelfServeBillingEnabled(): boolean {
+  // StripeGatewayStubAdapter is not wired for live payments yet; only explicit local dev manual mode is active.
+  return isManualActivationAllowed();
 }
 
 class ManualBillingAdapter implements BillingProvider {
@@ -63,7 +72,7 @@ class ManualBillingAdapter implements BillingProvider {
   async createCheckoutSession(): Promise<CheckoutSessionOutput> {
     if (!isManualActivationAllowed()) {
       throw new AuthError(
-        "Self-serve plan activation is disabled while live billing is unconfigured.",
+        "Paid memberships are launching soon. Online checkout is currently disabled.",
         503
       );
     }
