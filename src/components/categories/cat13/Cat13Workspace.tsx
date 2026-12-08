@@ -182,7 +182,7 @@ export default function Cat13Workspace({
 
       <div
         role="tablist"
-        aria-label="Category 13 Views"
+        aria-label="Agriculture & Rural Development Views"
         className="mb-6 flex flex-wrap gap-2 border-b border-[#e4d8c8] pb-4"
       >
         {tabs.map((tab) => {

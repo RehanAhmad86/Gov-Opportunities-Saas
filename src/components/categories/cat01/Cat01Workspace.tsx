@@ -150,7 +150,7 @@ export default function Cat01Workspace({
       {/* Sticky Subsection Tab Navigation */}
       <div
         role="tablist"
-        aria-label="Category 01 Tools & Views"
+        aria-label="Financial Assistance Tools & Views"
         className="mb-6 flex flex-wrap gap-2 border-b border-[#e4d8c8] pb-4"
       >
         {tabs.map((tab) => {

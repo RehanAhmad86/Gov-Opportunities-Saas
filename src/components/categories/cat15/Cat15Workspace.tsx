@@ -187,7 +187,7 @@ export default function Cat15Workspace({
 
       <div
         role="tablist"
-        aria-label="Category 15 Views"
+        aria-label="Seniors & Retirement Views"
         className="flex flex-wrap gap-2 border-b border-[#e4d8c8] pb-4"
       >
         {tabs.map((tab) => {

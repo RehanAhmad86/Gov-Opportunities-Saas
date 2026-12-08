@@ -161,7 +161,7 @@ export default function Cat03Workspace({
 
       <div
         role="tablist"
-        aria-label="Category 03 Tools & Views"
+        aria-label="Healthcare Assistance Tools & Views"
         className="mb-6 flex flex-wrap gap-2 border-b border-[#e4d8c8] pb-4"
       >
         {tabs.map((tab) => {

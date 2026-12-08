@@ -172,7 +172,7 @@ export default function Cat05Workspace({
 
       <div
         role="tablist"
-        aria-label="Category 05 Tools & Views"
+        aria-label="Energy & Utility Tools & Views"
         className="mb-6 flex flex-wrap gap-2 border-b border-[#e4d8c8] pb-4"
       >
         {tabs.map((tab) => {

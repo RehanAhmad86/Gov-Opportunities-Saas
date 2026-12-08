@@ -170,7 +170,7 @@ export default function Cat17Workspace({
 
       <div
         role="tablist"
-        aria-label="Category 17 Disaster, 211 and Community Resources Views"
+        aria-label="Disaster, 211 and Community Resources Views"
         className="flex flex-wrap gap-2 rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-2"
       >
         {tabs.map((tab) => {

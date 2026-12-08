@@ -138,7 +138,7 @@ export default function Cat02Workspace({
       />
       <div
         role="tablist"
-        aria-label="Category 02 Tools & Views"
+        aria-label="Housing Assistance Tools & Views"
         className="mb-6 flex flex-wrap gap-2 border-b border-[#e4d8c8] pb-4"
       >
         {tabs.map((tab) => {

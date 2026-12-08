@@ -174,7 +174,7 @@ export default function Cat11Workspace({
 
       <div
         role="tablist"
-        aria-label="Category 11 Views"
+        aria-label="Nonprofit & NGO Funding Views"
         className="mb-6 flex flex-wrap gap-2 border-b border-[#e4d8c8] pb-4"
       >
         {tabs.map((tab) => {

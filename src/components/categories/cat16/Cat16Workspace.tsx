@@ -186,7 +186,7 @@ export default function Cat16Workspace({
 
       <div
         role="tablist"
-        aria-label="Category 16 Views"
+        aria-label="Disability & Veterans Views"
         className="flex flex-wrap gap-2 border-b border-[#e4d8c8] pb-4"
       >
         {tabs.map((tab) => {

@@ -94,19 +94,27 @@ export function buildPublicPageMetadata(
       ? ` — Page ${classification.pageNumber}`
       : "";
 
-  const effectiveTitle = options.useAbsoluteTitle
-    ? truncateAtWord(`${rawCleanTitle}${pageSuffix}`, 65)
-    : truncateAtWord(`${rawCleanTitle}${pageSuffix}`, 48);
+  const maxBaseTitleLen = options.useAbsoluteTitle ? 65 : 48;
+  const effectiveTitle = pageSuffix
+    ? `${truncateAtWord(
+        rawCleanTitle,
+        Math.max(28, (options.useAbsoluteTitle ? 68 : 54) - pageSuffix.length)
+      )}${pageSuffix}`
+    : truncateAtWord(rawCleanTitle, maxBaseTitleLen);
 
   const normalizedDesc = stripInternalCategoryCodes(
     normalizeUsEnglish(options.description)
   );
-  const effectiveDescription = truncateAtWord(
+  const descPageSuffix =
     classification.state === "pagination"
-      ? `${normalizedDesc} (Page ${classification.pageNumber}).`
-      : normalizedDesc,
-    155
-  );
+      ? ` (Page ${classification.pageNumber}).`
+      : "";
+  const effectiveDescription = descPageSuffix
+    ? `${truncateAtWord(
+        normalizedDesc.replace(/\.+$/, ""),
+        Math.max(100, 155 - descPageSuffix.length)
+      )}${descPageSuffix}`
+    : truncateAtWord(normalizedDesc, 155);
 
   const robots: NonNullable<Metadata["robots"]> = options.forceNoIndex
     ? { index: false, follow: true }
