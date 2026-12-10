@@ -547,6 +547,18 @@ export default function SiteHeader() {
             </Link>
 
             <Link
+              href="/rfps"
+              onClick={closeAllMenus}
+              className={`whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d1975e] xl:px-3 xl:text-sm ${
+                pathname?.startsWith("/rfps")
+                  ? "bg-[#3c291d] text-[#fbf7f2]"
+                  : "text-[#decbb7] hover:bg-[#3c291d] hover:text-[#fbf7f2]"
+              }`}
+            >
+              RFPs
+            </Link>
+
+            <Link
               href="/grants/alerts"
               onClick={closeAllMenus}
               className="whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-medium text-[#decbb7] transition-colors hover:bg-[#3c291d] hover:text-[#fbf7f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d1975e] xl:px-3 xl:text-sm"
@@ -809,6 +821,17 @@ export default function SiteHeader() {
                   <span className="flex items-center gap-2">
                     <MapPinIcon size={14} className="shrink-0 text-[#e7ba8c]" />
                     <span>Local Assistance Offices</span>
+                  </span>
+                  <ArrowRightIcon size={13} className="shrink-0 text-[#d1975e]" />
+                </Link>
+                <Link
+                  href="/rfps"
+                  onClick={closeMobile}
+                  className="flex items-center justify-between rounded-xl px-2.5 py-2 text-[13px] font-medium text-[#fbf7f2] transition-colors hover:bg-[#3c291d]"
+                >
+                  <span className="flex items-center gap-2">
+                    <BriefcaseIcon size={14} className="shrink-0 text-[#e7ba8c]" />
+                    <span>Federal RFPs (SAM.gov)</span>
                   </span>
                   <ArrowRightIcon size={13} className="shrink-0 text-[#d1975e]" />
                 </Link>
