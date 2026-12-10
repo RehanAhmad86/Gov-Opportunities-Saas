@@ -17,9 +17,12 @@ import type { SearchTrialStatusDTO } from "@/lib/auth/search-gate";
 import type { AuthUserDTO } from "@/types/auth";
 
 interface AccessGateContextValue {
+  authResolved: boolean;
   isPaid: boolean;
   isGuest: boolean;
   searchTrial: SearchTrialStatusDTO;
+  savedOpportunityIds: Set<string>;
+  markOpportunitySaved: (opportunityId: string) => void;
   syncAccessState: (next: {
     isPaid?: boolean;
     isGuest?: boolean;
@@ -58,9 +61,12 @@ function isExcludedPath(pathname: string | null): boolean {
 }
 
 const AccessGateContext = createContext<AccessGateContextValue>({
+  authResolved: false,
   isPaid: false,
   isGuest: true,
   searchTrial: DEFAULT_TRIAL,
+  savedOpportunityIds: new Set<string>(),
+  markOpportunitySaved: () => {},
   syncAccessState: () => {},
   openUnlockModal: () => {},
   closeUnlockModal: () => {},
@@ -115,6 +121,9 @@ export function AccessGateProvider({ children }: { children: ReactNode }) {
   const [isGuest, setIsGuest] = useState(true);
   const [searchTrial, setSearchTrial] =
     useState<SearchTrialStatusDTO>(DEFAULT_TRIAL);
+  const [savedOpportunityIds, setSavedOpportunityIds] = useState<Set<string>>(
+    () => new Set()
+  );
   const [modalOpen, setModalOpen] = useState(false);
   const [modalCopy, setModalCopy] = useState<{
     headline?: string;
@@ -135,11 +144,35 @@ export function AccessGateProvider({ children }: { children: ReactNode }) {
             user?: AuthUserDTO | null;
           };
           const user = data.authenticated ? (data.user ?? null) : null;
+          const paid = isAuthUserPaid(user);
           setIsGuest(!user);
-          setIsPaid(isAuthUserPaid(user));
+          setIsPaid(paid);
+          if (user && paid) {
+            try {
+              const pipeRes = await fetch("/api/workspace/pipeline", {
+                cache: "no-store",
+              });
+              if (!active) return;
+              if (pipeRes.ok) {
+                const pipeJson = (await pipeRes.json()) as {
+                  items?: Array<{ opportunityId?: string | null }>;
+                };
+                const ids = new Set<string>();
+                for (const item of pipeJson.items ?? []) {
+                  if (item.opportunityId) ids.add(String(item.opportunityId));
+                }
+                setSavedOpportunityIds(ids);
+              }
+            } catch {
+              // Ignore transient pipeline sync errors
+            }
+          } else {
+            setSavedOpportunityIds(new Set());
+          }
         } else {
           setIsGuest(true);
           setIsPaid(false);
+          setSavedOpportunityIds(new Set());
         }
       } catch {
         // Ignore transient network errors
@@ -165,6 +198,15 @@ export function AccessGateProvider({ children }: { children: ReactNode }) {
     if (!isExcludedPath(window.location.pathname) && curr.startsWith("/")) {
       setReturnToPath(curr);
     }
+  }, []);
+
+  const markOpportunitySaved = useCallback((opportunityId: string) => {
+    setSavedOpportunityIds((prev) => {
+      if (prev.has(opportunityId)) return prev;
+      const next = new Set(prev);
+      next.add(opportunityId);
+      return next;
+    });
   }, []);
 
   const syncAccessState = useCallback(
@@ -208,17 +250,23 @@ export function AccessGateProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(
     () => ({
+      authResolved,
       isPaid,
       isGuest,
       searchTrial,
+      savedOpportunityIds,
+      markOpportunitySaved,
       syncAccessState,
       openUnlockModal,
       closeUnlockModal,
     }),
     [
+      authResolved,
       isPaid,
       isGuest,
       searchTrial,
+      savedOpportunityIds,
+      markOpportunitySaved,
       syncAccessState,
       openUnlockModal,
       closeUnlockModal,

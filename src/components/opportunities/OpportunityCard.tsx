@@ -212,7 +212,7 @@ export default function OpportunityCard({ item }: OpportunityCardProps) {
 
       {/* Slot 5: Pinned Bottom Footer */}
       <div className="mt-auto pt-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#f0e7da] pt-3">
+        <div className="border-t border-[#f0e7da] pt-3">
           <div className="flex min-w-0 flex-wrap items-center gap-1.5">
             <span
               className="inline-flex items-center gap-1 rounded-md border border-[#e4d8c8] bg-[#faf6f0] px-2 py-0.5 text-[11px] font-medium text-[#3f2d22]"
@@ -242,34 +242,42 @@ export default function OpportunityCard({ item }: OpportunityCardProps) {
             )}
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
-            <SaveToPipelineButton opportunityId={item.id} compact />
-            {item.isLockedPreview ? (
-              <UnlockTriggerButton
-                label="Official Site Locked"
-                headline="Unlock full program details & official link"
-                compact
-              />
-            ) : (
-              primaryPortalUrl &&
-              portalHost && (
-                <a
-                  href={primaryPortalUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[38px] items-center gap-1 rounded-full border border-[#d4c1aa] bg-[#ffffff] px-3 py-1.5 text-xs font-semibold text-[#3f2d22] transition-colors hover:border-[#b3743c] hover:bg-[#faf6f0]"
-                  title={`Apply / verify directly at ${portalHost}`}
-                >
-                  <span className="max-w-[7rem] truncate">{portalHost}</span>
-                  <ExternalLinkIcon size={12} className="shrink-0" />
-                </a>
-              )
-            )}
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              {!item.isLockedPreview ? (
+                <SaveToPipelineButton
+                  opportunityId={item.id}
+                  compact
+                  locked={false}
+                />
+              ) : null}
+              {item.isLockedPreview ? (
+                <UnlockTriggerButton
+                  label="Official Site Locked"
+                  headline="Unlock full program details & official link"
+                  compact
+                />
+              ) : (
+                primaryPortalUrl &&
+                portalHost && (
+                  <a
+                    href={primaryPortalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[36px] max-w-full items-center gap-1 rounded-full border border-[#d4c1aa] bg-[#ffffff] px-3 py-1.5 text-xs font-semibold text-[#3f2d22] transition-colors hover:border-[#b3743c] hover:bg-[#faf6f0]"
+                    title={`Apply / verify directly at ${portalHost}`}
+                  >
+                    <span className="max-w-[8rem] truncate">{portalHost}</span>
+                    <ExternalLinkIcon size={12} className="shrink-0" />
+                  </a>
+                )
+              )}
+            </div>
 
             <Link
               href={`/grants/${item.slug}`}
               aria-label={`View ${item.title} program details`}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#5c371d] px-3.5 py-1.5 text-xs font-semibold text-[#ffffff] transition-colors hover:bg-[#462915] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5c371d]"
+              className="ml-auto inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#5c371d] px-3.5 py-1.5 text-xs font-semibold text-[#ffffff] transition-colors hover:bg-[#462915] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5c371d]"
             >
               <span>View Program</span>
               <span className="sr-only"> — {item.title}</span>

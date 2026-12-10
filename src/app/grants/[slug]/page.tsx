@@ -700,17 +700,21 @@ async function OpportunityDetailContent({
               </>
             )}
 
-            <div className="mt-2.5 space-y-2">
-              <SaveToPipelineButton opportunityId={item.id} compact={false} />
-              {!item.isLockedPreview && (
+            {!item.isLockedPreview && (
+              <div className="mt-2.5 space-y-2">
+                <SaveToPipelineButton
+                  opportunityId={item.id}
+                  compact={false}
+                  locked={false}
+                />
                 <PdfDownloadButton
                   endpointUrl={`/api/exports/pdf/opportunity/${encodeURIComponent(item.slug)}`}
                   label="Download Readiness Packet (PDF)"
                   variant="outline"
                   fullWidth
                 />
-              )}
-            </div>
+              </div>
+            )}
 
             <p className="mt-3 text-xs leading-relaxed text-[#594436]">
               GrabGrant never charges application fees or collects sensitive SSN/bank

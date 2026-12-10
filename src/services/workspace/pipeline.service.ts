@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { Types } from "mongoose";
 import { getAppealGuideForCategory } from "@/config/compliance/appeal-windows";
+import { hasPaidPlanAccess } from "@/lib/auth/content-access";
 import { assertQuotaAllowance } from "@/lib/auth/entitlements";
 import { AuthError } from "@/lib/auth/session";
 import { connectToDatabase } from "@/lib/db/mongodb";
@@ -169,7 +170,6 @@ export async function createPipelineItem(
   appealNavigatorEnabled = true
 ): Promise<PipelineItemDTO> {
   await connectToDatabase();
-  assertQuotaAllowance(user, "pipeline", 1);
 
   if (input.opportunityId) {
     if (!Types.ObjectId.isValid(input.opportunityId)) {
@@ -191,6 +191,15 @@ export async function createPipelineItem(
         appealNavigatorEnabled
       );
     }
+
+    if (!hasPaidPlanAccess(user)) {
+      throw new AuthError(
+        "Upgrade to a paid plan to save catalog programs with official application links.",
+        403
+      );
+    }
+
+    assertQuotaAllowance(user, "pipeline", 1);
 
     const officialUrl =
       opp.officialApplicationUrl || opp.officialSourceUrl || "";
@@ -229,6 +238,8 @@ export async function createPipelineItem(
       appealNavigatorEnabled
     );
   }
+
+  assertQuotaAllowance(user, "pipeline", 1);
 
   const deadline = input.customDeadlineAt
     ? new Date(input.customDeadlineAt)
