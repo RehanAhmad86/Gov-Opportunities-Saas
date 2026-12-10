@@ -1,16 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import {
-  Suspense,
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import UpgradeUnlockModal from "@/components/auth/UpgradeUnlockModal";
 import { isAuthUserPaid } from "@/lib/auth/plan-status";
 import type { SearchTrialStatusDTO } from "@/lib/auth/search-gate";
@@ -40,8 +30,6 @@ const DEFAULT_TRIAL: SearchTrialStatusDTO = {
   exhausted: false,
 };
 
-const AUTO_MODAL_SESSION_KEY = "fga_auto_modal_seen";
-const AUTO_MODAL_DELAY_MS = 5000;
 const AUTO_MODAL_EXCLUDED_PREFIXES = [
   "/login",
   "/register",
@@ -71,49 +59,6 @@ const AccessGateContext = createContext<AccessGateContextValue>({
   openUnlockModal: () => {},
   closeUnlockModal: () => {},
 });
-
-function AutoModalScheduler({
-  authResolved,
-  isPaid,
-  modalOpen,
-  onTrigger,
-}: {
-  authResolved: boolean;
-  isPaid: boolean;
-  modalOpen: boolean;
-  onTrigger: () => void;
-}) {
-  const pathname = usePathname();
-
-  useEffect(() => {
-    if (!authResolved || isPaid || modalOpen || isExcludedPath(pathname)) {
-      return;
-    }
-    if (
-      typeof window !== "undefined" &&
-      window.sessionStorage.getItem(AUTO_MODAL_SESSION_KEY) === "1"
-    ) {
-      return;
-    }
-
-    const timer = window.setTimeout(() => {
-      if (
-        window.sessionStorage.getItem(AUTO_MODAL_SESSION_KEY) === "1" ||
-        isExcludedPath(window.location.pathname)
-      ) {
-        return;
-      }
-      window.sessionStorage.setItem(AUTO_MODAL_SESSION_KEY, "1");
-      onTrigger();
-    }, AUTO_MODAL_DELAY_MS);
-
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [authResolved, isPaid, modalOpen, pathname, onTrigger]);
-
-  return null;
-}
 
 export function AccessGateProvider({ children }: { children: ReactNode }) {
   const [authResolved, setAuthResolved] = useState(false);
@@ -225,9 +170,6 @@ export function AccessGateProvider({ children }: { children: ReactNode }) {
 
   const openUnlockModal = useCallback(
     (opts?: { headline?: string; subline?: string }) => {
-      if (typeof window !== "undefined") {
-        window.sessionStorage.setItem(AUTO_MODAL_SESSION_KEY, "1");
-      }
       captureReturnTo();
       setModalCopy(opts ?? {});
       setModalOpen(true);
@@ -236,17 +178,8 @@ export function AccessGateProvider({ children }: { children: ReactNode }) {
   );
 
   const closeUnlockModal = useCallback(() => {
-    if (typeof window !== "undefined") {
-      window.sessionStorage.setItem(AUTO_MODAL_SESSION_KEY, "1");
-    }
     setModalOpen(false);
   }, []);
-
-  const handleAutoTrigger = useCallback(() => {
-    captureReturnTo();
-    setModalCopy({});
-    setModalOpen(true);
-  }, [captureReturnTo]);
 
   const value = useMemo(
     () => ({
@@ -276,14 +209,6 @@ export function AccessGateProvider({ children }: { children: ReactNode }) {
   return (
     <AccessGateContext.Provider value={value}>
       {children}
-      <Suspense fallback={null}>
-        <AutoModalScheduler
-          authResolved={authResolved}
-          isPaid={isPaid}
-          modalOpen={modalOpen}
-          onTrigger={handleAutoTrigger}
-        />
-      </Suspense>
       <UpgradeUnlockModal
         open={modalOpen}
         onClose={closeUnlockModal}
@@ -304,32 +229,17 @@ export function AccessGateHydrator({
   isPaid,
   isGuest,
   searchTrial,
-  searchBlocked,
 }: {
   isPaid: boolean;
   isGuest: boolean;
   searchTrial?: SearchTrialStatusDTO;
   searchBlocked?: boolean;
 }) {
-  const { syncAccessState, openUnlockModal } = useAccessGate();
+  const { syncAccessState } = useAccessGate();
 
   useEffect(() => {
     syncAccessState({ isPaid, isGuest, searchTrial });
-    if (searchBlocked && !isPaid) {
-      openUnlockModal({
-        headline: "Your 1 free trial search has been used",
-        subline:
-          "Unlock unlimited keyword searches, full state filters, and direct application sites.",
-      });
-    }
-  }, [
-    isPaid,
-    isGuest,
-    searchTrial,
-    searchBlocked,
-    syncAccessState,
-    openUnlockModal,
-  ]);
+  }, [isPaid, isGuest, searchTrial, syncAccessState]);
 
   return null;
 }

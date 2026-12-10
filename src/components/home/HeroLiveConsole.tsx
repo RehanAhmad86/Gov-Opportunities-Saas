@@ -61,7 +61,7 @@ export default function HeroLiveConsole() {
         </div>
 
         <span className="hidden truncate font-mono text-[10px] uppercase tracking-widest text-[#decbb7] min-[380px]:inline">
-          GRABGRANT · LIVE DIRECTORY
+          GRABGRANT · ELIGIBILITY WORKSPACE
         </span>
 
         <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#5c3e2a] bg-[#2f2016] px-2.5 py-0.5 text-[10px] font-semibold text-[#e7ba8c]">

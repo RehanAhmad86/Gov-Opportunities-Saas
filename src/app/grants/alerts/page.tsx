@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { cookies, headers } from "next/headers";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -11,16 +10,8 @@ import {
   ChevronLeftIcon,
   ShieldCheckIcon,
 } from "@/components/ui/Icons";
-import {
-  FREE_PREVIEW_LIMIT,
-  hasPaidPlanAccess,
-  redactOpportunityListItem,
-  sanitizeDiscoveryParamsForTier,
-} from "@/lib/auth/content-access";
-import {
-  checkAndConsumeTrialSearch,
-  GUEST_SEARCH_COOKIE_NAME,
-} from "@/lib/auth/search-gate";
+import { hasPaidPlanAccess } from "@/lib/auth/content-access";
+import { getSearchTrialStatus } from "@/lib/auth/search-gate";
 import { getCurrentUser } from "@/lib/auth/session";
 import { AlertsHubQuerySchema } from "@/lib/validation/platform-query-params";
 import { queryAllAlertsDeadlinesAndFunding } from "@/services/platform/discovery-hub.service";
@@ -64,88 +55,36 @@ async function AlertsLiveBody({
   const session = await getCurrentUser();
   const user = session?.user ?? null;
   const isPaid = hasPaidPlanAccess(user);
-  const cookieStore = await cookies();
-  const headerStore = await headers();
 
   const raw: Record<string, string | undefined> = {};
   for (const [k, v] of Object.entries(sp)) {
     raw[k] = Array.isArray(v) ? v[0] : v;
   }
-  const parsed = AlertsHubQuerySchema.safeParse(
-    sanitizeDiscoveryParamsForTier(raw, user)
-  );
+  const parsed = AlertsHubQuerySchema.safeParse(raw);
 
-  const baseFilters = parsed.success
+  const effectiveFilters = parsed.success
     ? parsed.data
     : { category: "", agencySlug: "", q: "", page: 1, limit: 12 };
 
-  const effectiveFilters = isPaid
-    ? baseFilters
-    : {
-        category: "",
-        agencySlug: "",
-        q: baseFilters.q,
-        page: 1,
-        limit: FREE_PREVIEW_LIMIT,
-      };
-
-  const searchGate = await checkAndConsumeTrialSearch({
-    query: effectiveFilters.q,
-    user,
-    guestCookieValue: cookieStore.get(GUEST_SEARCH_COOKIE_NAME)?.value,
-    headerSource: headerStore,
-  });
-
-  const searchBlocked = Boolean(effectiveFilters.q && !searchGate.allowed);
-  if (searchBlocked) {
-    effectiveFilters.q = "";
-  }
+  const searchTrial = await getSearchTrialStatus();
 
   const data = await queryAllAlertsDeadlinesAndFunding(effectiveFilters);
-  const upcomingDeadlines = isPaid
-    ? data.upcomingDeadlines
-    : data.upcomingDeadlines
-        .slice(0, FREE_PREVIEW_LIMIT)
-        .map((item) => redactOpportunityListItem(item, user));
-
-  const alerts = isPaid
-    ? data.alerts
-    : data.alerts.slice(0, FREE_PREVIEW_LIMIT).map((a) => ({
-        ...a,
-        abstractText: null,
-        htmlUrl: "",
-      }));
-
-  const topAlnFunding = isPaid
-    ? data.topAlnFunding
-    : data.topAlnFunding.slice(0, FREE_PREVIEW_LIMIT);
 
   return (
     <AlertsWorkspace
-      initialDeadlines={upcomingDeadlines}
-      initialAlerts={alerts}
-      initialPagination={
-        isPaid
-          ? data.pagination
-          : {
-              ...data.pagination,
-              page: 1,
-              limit: FREE_PREVIEW_LIMIT,
-              totalPages: data.pagination.total > 0 ? 1 : 0,
-              hasNextPage: false,
-              hasPrevPage: false,
-              isLockedPreview: true,
-            }
-      }
+      initialDeadlines={data.upcomingDeadlines}
+      initialAlerts={data.alerts}
+      initialPagination={{ ...data.pagination, isLockedPreview: false }}
       agencies={data.agencies}
       categories={data.categories}
-      topAlnFunding={topAlnFunding}
+      topAlnFunding={data.topAlnFunding}
       totalAlnUsd={data.totalAlnUsd}
       totalAlnRows={data.totalAlnRows}
-      initialLockedPreview={!isPaid}
+      initialLockedPreview={false}
+      initialIsPaid={isPaid}
       initialIsGuest={!user}
-      initialSearchTrial={searchGate.status}
-      initialSearchBlocked={searchBlocked}
+      initialSearchTrial={searchTrial}
+      initialSearchBlocked={false}
     />
   );
 }

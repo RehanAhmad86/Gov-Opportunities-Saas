@@ -1,6 +1,5 @@
 import Link from "next/link";
 import SaveToPipelineButton from "@/components/opportunities/SaveToPipelineButton";
-import UnlockTriggerButton from "@/components/auth/UnlockTriggerButton";
 import {
   ArrowRightIcon,
   CalendarIcon,
@@ -187,27 +186,11 @@ export default function OpportunityCard({ item }: OpportunityCardProps) {
         </div>
       )}
 
-      {/* Slot 4: Optional Clamped Summary or Blurred Teaser */}
-      {item.isLockedPreview ? (
-        <div className="mt-3 rounded-xl border border-[#eee2d2] bg-[#faf6f0] p-3">
-          <p
-            aria-hidden="true"
-            className="select-none text-xs leading-relaxed text-[#594436] blur-[4px] opacity-70 pointer-events-none"
-          >
-            Income rules, required verification documents, and step-by-step official portal submission details apply.
-          </p>
-          <div className="mt-2 flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold text-[#764827]">
-              Requirements &amp; apply link locked
-            </span>
-          </div>
-        </div>
-      ) : (
-        item.summary && (
-          <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-[#594436]">
-            {item.summary}
-          </p>
-        )
+      {/* Slot 4: Optional Clamped Summary */}
+      {item.summary && (
+        <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-[#594436]">
+          {item.summary}
+        </p>
       )}
 
       {/* Slot 5: Pinned Bottom Footer */}
@@ -244,33 +227,22 @@ export default function OpportunityCard({ item }: OpportunityCardProps) {
 
           <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
             <div className="flex min-w-0 flex-wrap items-center gap-2">
-              {!item.isLockedPreview ? (
-                <SaveToPipelineButton
-                  opportunityId={item.id}
-                  compact
-                  locked={false}
-                />
-              ) : null}
-              {item.isLockedPreview ? (
-                <UnlockTriggerButton
-                  label="Official Site Locked"
-                  headline="Unlock full program details & official link"
-                  compact
-                />
-              ) : (
-                primaryPortalUrl &&
-                portalHost && (
-                  <a
-                    href={primaryPortalUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[36px] max-w-full items-center gap-1 rounded-full border border-[#d4c1aa] bg-[#ffffff] px-3 py-1.5 text-xs font-semibold text-[#3f2d22] transition-colors hover:border-[#b3743c] hover:bg-[#faf6f0]"
-                    title={`Apply / verify directly at ${portalHost}`}
-                  >
-                    <span className="max-w-[8rem] truncate">{portalHost}</span>
-                    <ExternalLinkIcon size={12} className="shrink-0" />
-                  </a>
-                )
+              <SaveToPipelineButton
+                opportunityId={item.id}
+                compact
+                locked={false}
+              />
+              {primaryPortalUrl && portalHost && (
+                <a
+                  href={primaryPortalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[36px] max-w-full items-center gap-1 rounded-full border border-[#d4c1aa] bg-[#ffffff] px-3 py-1.5 text-xs font-semibold text-[#3f2d22] transition-colors hover:border-[#b3743c] hover:bg-[#faf6f0]"
+                  title={`Apply / verify directly at ${portalHost}`}
+                >
+                  <span className="max-w-[8rem] truncate">{portalHost}</span>
+                  <ExternalLinkIcon size={12} className="shrink-0" />
+                </a>
               )}
             </div>
 

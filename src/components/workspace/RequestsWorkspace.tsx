@@ -212,7 +212,7 @@ export default function RequestsWorkspace({
             Monthly Custom Missing-Grant Research Quota
           </p>
           <p className="mt-1 text-2xl font-bold text-[#1f140e]">
-            {isLocked ? "Locked (Basic+)" : `${quotaUsed} / ${quotaLimit}`}
+            {isLocked ? "Included in Basic+" : `${quotaUsed} / ${quotaLimit}`}
           </p>
         </div>
 
@@ -222,7 +222,7 @@ export default function RequestsWorkspace({
             className="inline-flex items-center gap-1.5 rounded-full bg-[#b3743c] px-5 py-2.5 text-xs font-semibold text-[#ffffff] hover:bg-[#9c612e]"
           >
             <span>
-              {isLocked ? "Unlock Concierge Sourcing (Basic+)" : "Upgrade Quota"}
+              {isLocked ? "Enable Research Requests (Basic+)" : "Upgrade Quota"}
             </span>
             <ArrowRightIcon size={13} />
           </Link>

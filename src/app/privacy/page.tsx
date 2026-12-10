@@ -76,7 +76,7 @@ export default function PrivacyPolicyPage() {
           </h2>
           <p className="mt-2.5 text-sm leading-relaxed text-[#3f2d22]">
             GrabGrant uses strictly necessary HTTP-only session cookies to keep you
-            signed in securely and enforce trial-search fairness. Every digest email
+            signed in securely. Every digest email
             includes a one-click unsubscribe link. You can request account data export
             or deletion anytime by emailing{" "}
             <a

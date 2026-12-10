@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "GrabGrant — US Grants & Public Aid Directory",
+    name: "GrabGrant — US Public Aid Workspace & Calculators",
     short_name: "GrabGrant",
     description:
       "Search US federal, state, and local grants, public assistance programs, eligibility calculators, and official application portals.",

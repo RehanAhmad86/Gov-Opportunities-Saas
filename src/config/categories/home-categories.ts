@@ -62,7 +62,7 @@ export const HOME_CATEGORIES: HomeCategoryItem[] = [
     subsections: ["Rental & Eviction Relief", "Housing Choice Vouchers", "Public & Affordable Housing", "First-Time Homebuyer Grants", "Homelessness & Shelter"],
     levels: { federal: "HUD Section 8, HOME, FHA, Continuum of Care", state: "State Housing Finance Agencies (HFAs)", local: "Local PHA waitlists & municipal shelters" },
     audiences: ["individual", "family", "homeowner", "senior", "veteran_disability"],
-    sources: ["HUD ArcGIS", "PHA Directory", "HUD Exchange"],
+    sources: ["HUD ArcGIS", "PHA Portal", "HUD Exchange"],
   },
   {
     code: "03",

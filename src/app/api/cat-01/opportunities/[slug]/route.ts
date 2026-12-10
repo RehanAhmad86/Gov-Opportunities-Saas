@@ -32,8 +32,9 @@ export async function GET(
     const isPaid = hasPaidPlanAccess(user);
     return NextResponse.json({
       ok: true,
-      item: redactOpportunityDetail(detail, user),
-      isLockedPreview: !isPaid,
+      item: redactOpportunityDetail(detail),
+      isLockedPreview: false,
+      isPaid,
     });
   } catch (error) {
     console.error("[GET /api/cat-01/opportunities/[slug]]", error);

@@ -18,7 +18,7 @@ const TOP_CATEGORIES = [
 const TOOLS_AND_LINKS = [
   { label: "Aid & Grant Matcher", href: "/grants/finder" },
   { label: "2026–27 Calculators Hub", href: "/grants/calculators" },
-  { label: "Local Help Directory", href: "/grants/local-help" },
+  { label: "Local Assistance Offices", href: "/grants/local-help" },
   { label: "Deadlines & Policy Alerts", href: "/grants/alerts" },
   { label: "Use-Case Playbooks", href: "/grants/use-cases" },
   { label: "All Services & Benefits", href: "/benefits" },
@@ -54,7 +54,7 @@ export default function SiteFooter() {
               className="h-8 w-auto sm:h-9"
             />
             <span className="mt-1.5 text-[11px] font-medium tracking-wide text-[#decbb7]">
-              US Public Aid &amp; Grant Directory
+              US Public Aid Workspace, Calculators &amp; Alerts
             </span>
           </Link>
 
@@ -101,10 +101,10 @@ export default function SiteFooter() {
           </Link>
         </div>
 
-        {/* Tools & Directory */}
+        {/* Tools & Workspace */}
         <div className="min-w-0 lg:col-span-3">
           <h2 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#e7ba8c]">
-            Tools &amp; Directory
+            Tools &amp; Workspace
           </h2>
           <ul className="mt-3.5 space-y-2.5 text-[13px]">
             {TOOLS_AND_LINKS.map((link) => (

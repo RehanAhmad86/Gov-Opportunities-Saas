@@ -643,18 +643,18 @@ export async function evaluateCat16GidsAndScreener(params: {
   const stateCode = normalizeUsStateFilter(params.state) || "TX";
   const ableEligibleUnder46 = params.disabilityOnsetAge < 46;
   const ableNote = ableEligibleUnder46
-    ? `Eligible (onset age ${params.disabilityOnsetAge} < 46 per ABLE Age Adjustment Act eff. Jan 1, 2026): $20,000/yr cap, $100,000 SSI resource disregard.`
-    : `Not ABLE eligible (onset age ${params.disabilityOnsetAge} >= 46); consider Supplemental Needs Trust, SSI PASS, or VR (84.126).`;
+    ? `Rule-based reference: onset age ${params.disabilityOnsetAge} < 46 falls within the §529A ABLE Age Adjustment Act threshold (eff. Jan 1, 2026: $20,000/yr cap, $100,000 SSI resource rule). Verify directly with SSA/program administrator.`
+    : `Rule-based reference: onset age ${params.disabilityOnsetAge} >= 46 falls outside the §529A <46 age threshold. Consult SSA or an accredited benefits counselor regarding statutory rules.`;
 
   const vaUnlockBadges: string[] = [];
   if (params.vaRatingPct >= 10) {
-    vaUnlockBadges.push("VR&E (Ch. 31) Eligible", "$0 VA Home Loan Funding Fee");
+    vaUnlockBadges.push("VR&E (Ch. 31) Rating Threshold Met", "$0 VA Home Loan Funding Fee");
   }
   if (params.vaRatingPct >= 50) {
-    vaUnlockBadges.push("VHA Priority Group 1", "$6,800 HISA Housing Grant");
+    vaUnlockBadges.push("VHA Priority Group 1 Reference", "$6,800 HISA Housing Grant Threshold");
   }
   if (params.vaRatingPct >= 70) {
-    vaUnlockBadges.push("PCAFC Family Caregiver Eligibility");
+    vaUnlockBadges.push("PCAFC Family Caregiver Tier Reference");
   }
   if (params.vaRatingPct === 100) {
     vaUnlockBadges.push(

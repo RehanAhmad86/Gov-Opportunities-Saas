@@ -313,7 +313,7 @@ export function SeniorBenefitsPanel({
                   : "bg-[#e4d8c8] text-[#594436]"
               }`}
             >
-              SCSEP (55+, ≤125%): {result.scsepIncomeEligible ? "Eligible" : "No"}
+              SCSEP (55+, ≤125%): {result.scsepIncomeEligible ? "Within Cap" : "Over Cap"}
             </span>
             <span
               className={`rounded-md px-2 py-0.5 font-semibold ${
@@ -322,7 +322,7 @@ export function SeniorBenefitsPanel({
                   : "bg-[#e4d8c8] text-[#594436]"
               }`}
             >
-              Nutrition (60+, ≤185%): {result.sfmnpIncomeEligible ? "Eligible" : "No"}
+              Nutrition (60+, ≤185%): {result.sfmnpIncomeEligible ? "Within Cap" : "Over Cap"}
             </span>
           </div>
           {result.stateAgingPortal &&
@@ -428,7 +428,7 @@ export function DisabilityVeteransPanel({
           href="/grants/categories/disability-and-veterans-support"
           className="inline-flex items-center gap-1 text-xs font-semibold text-[#5c371d] hover:underline"
         >
-          <span>Full Disability &amp; Veterans Directory</span>
+          <span>Explore Disability &amp; Veterans Programs</span>
           <ArrowRightIcon size={12} />
         </Link>
       </div>
@@ -583,7 +583,7 @@ export function DisabilityVeteransPanel({
             §529A ABLE Account (&lt;46 Rule)
           </p>
           <p className="mt-1 text-base font-bold text-[#1f140e]">
-            {result.ableEligibleUnder46 ? "Eligible for ABLE (<46)" : "Not Eligible (>=46)"}
+            {result.ableEligibleUnder46 ? "Meets Age <46 Rule" : "Outside Age <46 Rule"}
           </p>
           <p className="mt-1 text-xs leading-relaxed text-[#594436]">
             {result.ableNote}
@@ -610,7 +610,7 @@ export function DisabilityVeteransPanel({
 
         <div className="rounded-xl border border-[#e4d8c8] bg-[#faf6f0] p-4">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[#764827]">
-            VA Rating Unlocks ({result.vaRatingPct}%)
+            Published VA Rating Thresholds ({result.vaRatingPct}%)
           </p>
           <ul className="mt-1.5 space-y-1">
             {result.vaUnlockBadges.map((b) => (

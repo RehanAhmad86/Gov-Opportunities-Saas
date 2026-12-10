@@ -20,14 +20,14 @@ export default function OpportunityNotFound() {
       <SiteHeader />
       <main className="mx-auto flex max-w-3xl flex-1 flex-col items-center justify-center px-4 py-16 text-center">
         <span className="rounded-full bg-[#f3ece2] px-3 py-1 font-mono text-xs font-bold text-[#764827]">
-          404 · LISTING NOT FOUND
+          404 · PROGRAM NOT FOUND
         </span>
         <h1 className="mt-4 text-2xl font-semibold text-[#1f140e] sm:text-3xl">
-          We couldn&apos;t find that assistance listing
+          We couldn&apos;t find that assistance program
         </h1>
         <p className="mt-2 max-w-md text-sm leading-relaxed text-[#594436]">
-          The program slug may have changed or is not currently listed in our
-          directory. Browse active programs or search nationwide below.
+          The program slug may have changed or is not currently in our public
+          reference catalog. Browse active programs or search nationwide below.
         </p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <Link

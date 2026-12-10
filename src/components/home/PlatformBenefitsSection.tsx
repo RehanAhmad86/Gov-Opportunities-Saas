@@ -58,8 +58,8 @@ export default function PlatformBenefitsSection() {
               Everything included to find, track, and apply cleanly.
             </h2>
             <p className="mt-1.5 text-xs leading-relaxed text-[#594436] sm:text-sm">
-              Browse free previews anytime, or unlock all 50 states, official portal links,
-              checklists, calculators, PDFs, and deadline alerts with a paid plan.
+              Browse all public programs and official portals free, or upgrade for
+              automated pipeline tracking, higher calculator runs, PDFs, and deadline alerts.
             </p>
           </div>
 
@@ -134,8 +134,8 @@ export default function PlatformBenefitsSection() {
               </span>
             </div>
             <p className="mt-1.5 text-sm font-medium text-[#fbf7f2]">
-              Unlock every official application portal, full document checklists, PDF exports,
-              deadline alerts, and custom grant lookup requests.
+              Upgrade for Grant Pipeline tracking, higher calculator quotas, PDF exports,
+              deadline alerts, and custom research requests.
             </p>
           </div>
 

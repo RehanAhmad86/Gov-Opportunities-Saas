@@ -234,9 +234,10 @@ export default function Cat01FplCalculator({
             Program Income Thresholds for Household of {householdSize}
           </h3>
           <p className="mt-1 text-xs leading-relaxed text-[#594436]">
-            Benchmarks are calculated from live 2026 HHS Poverty Guidelines. Official
-            eligibility also depends on state deductions, household composition, and
-            broad-based categorical eligibility (BBCE) rules.
+            Informational rule-based estimate only (non-government, non-advisory):
+            benchmarks reflect 2026 HHS Poverty Guidelines. Official eligibility is
+            determined solely by administering agencies using state deductions,
+            household composition, and categorical rules.
           </p>
 
           <div className="mt-4 space-y-3">

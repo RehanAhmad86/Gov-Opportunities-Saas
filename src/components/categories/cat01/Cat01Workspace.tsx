@@ -1,8 +1,6 @@
 "use client";
 
 import { AccessGateHydrator } from "@/components/auth/AccessGateContext";
-import GatedCategoryPreviewBrowser from "@/components/categories/GatedCategoryPreviewBrowser";
-import GatedCategoryProvidersPreview from "@/components/categories/GatedCategoryProvidersPreview";
 import type { SearchTrialStatusDTO } from "@/lib/auth/search-gate";
 
 import { useCallback, useState } from "react";
@@ -51,6 +49,7 @@ interface Cat01WorkspaceProps {
     alnFunding: AlnFundingDTO[];
   };
   initialLockedPreview?: boolean;
+  initialIsPaid?: boolean;
   initialIsGuest?: boolean;
   initialSearchTrial?: SearchTrialStatusDTO;
   initialSearchBlocked?: boolean;
@@ -63,12 +62,11 @@ export default function Cat01Workspace({
   initialFpl,
   initialProviders,
   initialAlerts,
-  initialLockedPreview = false,
+  initialIsPaid = false,
   initialIsGuest = true,
   initialSearchTrial,
   initialSearchBlocked = false,
 }: Cat01WorkspaceProps) {
-  const isLocked = Boolean(initialLockedPreview || initialOpportunities.pagination.isLockedPreview);
   const [activeTab, setActiveTab] = useState<Cat01Tab>(initialTab);
 
   const syncUrl = useCallback((tab: Cat01Tab, filters?: Cat01QueryFilters) => {
@@ -142,7 +140,7 @@ export default function Cat01Workspace({
   return (
     <section className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <AccessGateHydrator
-        isPaid={!isLocked}
+        isPaid={initialIsPaid}
         isGuest={initialIsGuest}
         searchTrial={initialSearchTrial}
         searchBlocked={initialSearchBlocked}
@@ -186,16 +184,6 @@ export default function Cat01Workspace({
       </div>
 
       {activeTab === "programmes" && (
-        isLocked ? (
-        <GatedCategoryPreviewBrowser
-          endpoint="/api/cat-01/opportunities"
-          currentPath="/grants/categories/financial-assistance"
-          resourceLabel="programs & official portals"
-          initialItems={initialOpportunities.items}
-          initialPagination={initialOpportunities.pagination}
-          initialQuery={initialOpportunities.filters?.q ?? ""}
-        />
-      ) : (
         <Cat01ProgrammesBrowser
           initialItems={initialOpportunities.items}
           initialPagination={initialOpportunities.pagination}
@@ -203,7 +191,6 @@ export default function Cat01Workspace({
           initialFilters={initialOpportunities.filters}
           onSyncUrlParams={handleOpportunitiesSync}
         />
-      )
       )}
 
       {activeTab === "calculator" && (
@@ -211,21 +198,11 @@ export default function Cat01Workspace({
       )}
 
       {activeTab === "providers" && (
-        isLocked ? (
-        <GatedCategoryProvidersPreview
-          endpoint="/api/cat-01/providers"
-          currentPath="/grants/categories/financial-assistance"
-          resourceLabel="local offices & agencies"
-          initialItems={initialProviders.items}
-          initialPagination={initialProviders.pagination}
-        />
-      ) : (
         <Cat01ProvidersDirectory
           initialItems={initialProviders.items}
           initialPagination={initialProviders.pagination}
           initialFacets={initialProviders.facets}
         />
-      )
       )}
 
       {activeTab === "alerts" && (

@@ -16,25 +16,25 @@ export interface CliffWarningItem {
 export const SAFE_STACK_BUNDLES: StackingRecommendation[] = [
   {
     id: "household-core-stack",
-    title: "SNAP + LIHEAP + Lifeline + IRS EITC Safe Stack",
+    title: "SNAP, LIHEAP, Lifeline & IRS EITC Statutory Rule Reference",
     summary:
-      "IRS EITC & Child Tax Credit refunds are generally excluded from federal means-tested resource limits for 12 months. Receiving SNAP or Medicaid also commonly unlocks categorical Lifeline and LIHEAP eligibility.",
+      "Under published federal statute, IRS EITC and Child Tax Credit refunds are excluded from federal means-tested resource limits for 12 months. State agencies determine separate categorical eligibility rules for Lifeline and LIHEAP.",
     categories: ["01", "03", "05"],
     href: "/grants/finder?goal=cash_food&grantsOnly=true",
   },
   {
     id: "education-workforce-stack",
-    title: "Federal Pell ($7,395) + State Promise + WIOA Training Stack",
+    title: "Federal Pell, State Aid & WIOA Co-Enrollment Rule Reference",
     summary:
-      "Stack tuition-free WIOA Individual Training Accounts (ITAs) with Pell grants and state scholarships—keep scholarship amounts matched cleanly to qualified tuition/fees so refundable surpluses aren't unexpectedly taxed.",
+      "Federal guidance permits concurrent participation in WIOA Individual Training Accounts (ITAs) and Federal Pell Grants depending on local workforce board rules; IRS rules govern whether non-tuition scholarships are taxable.",
     categories: ["07", "08", "12"],
     href: "/grants/finder?goal=education_jobs&grantsOnly=true",
   },
   {
     id: "disability-veteran-stack",
-    title: "SSI/SSDI + §529A ABLE (<46 Onset) + QMB Medicare Savings",
+    title: "SSI/SSDI, §529A ABLE & Medicare Savings Resource Rules",
     summary:
-      "Savings inside an ABLE account (first $100,000) are excluded from SSI's $2,000 resource limit, and QMB/SLMB Medicare Savings Programs eliminate or reduce the monthly Medicare Part B premium.",
+      "Under federal §529A rules, the first $100,000 inside an ABLE account is excluded from the SSI $2,000 resource test, and state QMB/SLMB Medicare Savings Programs address Part B premiums per statutory income caps.",
     categories: ["03", "15", "16"],
     href: "/grants/use-cases/veterans-and-disability",
   },

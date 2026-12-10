@@ -40,8 +40,8 @@ export default function RegisterPage({
   return (
     <AuthShell
       badge="Free Account"
-      title="Unlock grants, rules & official links."
-      subtitle="Create your account with your email and password in seconds."
+      title="Track applications, save checks & manage alerts."
+      subtitle="Public program browsing is free. Create an account in seconds for calculators, saved alerts, and pipeline tools."
     >
       <Suspense
         fallback={

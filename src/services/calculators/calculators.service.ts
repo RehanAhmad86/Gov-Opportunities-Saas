@@ -16,13 +16,13 @@ export interface EitcCalculationResult {
   completedPhaseoutUsd: number;
   estimatedEitcUsd: number;
   phaseStatus:
-    | "Eligible · Max Plateau"
-    | "Eligible · Phase-In"
-    | "Eligible · Phase-Out"
-    | "Ineligible · Income Above Cutoff"
-    | "Ineligible · Investment Income > $12,200"
-    | "Ineligible · MFS Excluded"
-    | "Ineligible · Zero Earned Income";
+    | "Est. Within Max Plateau"
+    | "Est. Within Phase-In"
+    | "Est. Within Phase-Out"
+    | "Est. Outside Threshold · Income Above Cutoff"
+    | "Est. Outside Threshold · Investment Income > $12,200"
+    | "Est. Outside Threshold · MFS Excluded"
+    | "Est. Outside Threshold · Zero Earned Income";
   explanation: string;
   allRows2026: Array<{
     children: number;
@@ -112,9 +112,9 @@ export function evaluate2026Eitc(params: {
       phaseoutStartUsd: phaseoutStart,
       completedPhaseoutUsd: completedPhaseout,
       estimatedEitcUsd: 0,
-      phaseStatus: "Ineligible · MFS Excluded",
+      phaseStatus: "Est. Outside Threshold · MFS Excluded",
       explanation:
-        "Married Filing Separately (MFS) taxpayers do not qualify for EITC unless meeting special IRS separated-spouse rules (living apart for the last 6 months of the year with a qualifying child).",
+        "Informational rule reference: under published IRS rules, Married Filing Separately (MFS) returns generally do not qualify for EITC unless special IRS separated-spouse rules apply. Confirm status with IRS Form 1040 Schedule EIC.",
       allRows2026: EITC_2026_TABLE,
     };
   }
@@ -133,8 +133,8 @@ export function evaluate2026Eitc(params: {
       phaseoutStartUsd: phaseoutStart,
       completedPhaseoutUsd: completedPhaseout,
       estimatedEitcUsd: 0,
-      phaseStatus: "Ineligible · Investment Income > $12,200",
-      explanation: `For tax year 2026, IRS Rev. Proc. 2025-32 disqualifies EITC when aggregate investment income exceeds $${investmentCapUsd.toLocaleString("en-US")}.`,
+      phaseStatus: "Est. Outside Threshold · Investment Income > $12,200",
+      explanation: `Informational rule reference: for tax year 2026, IRS Rev. Proc. 2025-32 sets a $${investmentCapUsd.toLocaleString("en-US")} aggregate investment income ceiling for EITC.`,
       allRows2026: EITC_2026_TABLE,
     };
   }
@@ -153,8 +153,8 @@ export function evaluate2026Eitc(params: {
       phaseoutStartUsd: phaseoutStart,
       completedPhaseoutUsd: completedPhaseout,
       estimatedEitcUsd: 0,
-      phaseStatus: "Ineligible · Zero Earned Income",
-      explanation: "EITC requires positive earned income (wages, salary, tips, or net self-employment income).",
+      phaseStatus: "Est. Outside Threshold · Zero Earned Income",
+      explanation: "Informational rule reference: IRS EITC requires positive earned income (wages, salary, tips, or net self-employment income).",
       allRows2026: EITC_2026_TABLE,
     };
   }
@@ -174,8 +174,8 @@ export function evaluate2026Eitc(params: {
       phaseoutStartUsd: phaseoutStart,
       completedPhaseoutUsd: completedPhaseout,
       estimatedEitcUsd: 0,
-      phaseStatus: "Ineligible · Income Above Cutoff",
-      explanation: `Earned income/AGI ($${incomeForPhaseout.toLocaleString("en-US")}) equals or exceeds the 2026 completed phaseout limit of $${completedPhaseout.toLocaleString("en-US")}.`,
+      phaseStatus: "Est. Outside Threshold · Income Above Cutoff",
+      explanation: `Informational rule reference: entered earned income/AGI ($${incomeForPhaseout.toLocaleString("en-US")}) equals or exceeds the 2026 completed phaseout threshold of $${completedPhaseout.toLocaleString("en-US")}.`,
       allRows2026: EITC_2026_TABLE,
     };
   }
@@ -197,15 +197,15 @@ export function evaluate2026Eitc(params: {
         );
   const estimatedEitcUsd = Math.min(phaseInCredit, phaseOutCredit);
 
-  let phaseStatus: EitcCalculationResult["phaseStatus"] = "Eligible · Max Plateau";
-  let explanation = `Estimated inside the 2026 maximum EITC plateau ($${row.maxCredit.toLocaleString("en-US")}). Free tax filing help is available through IRS VITA sites.`;
+  let phaseStatus: EitcCalculationResult["phaseStatus"] = "Est. Within Max Plateau";
+  let explanation = `Rule-based reference: inputs fall inside the 2026 maximum EITC plateau ($${row.maxCredit.toLocaleString("en-US")}). Free filing assistance is available through official IRS VITA sites; verify final figures on IRS Form 1040 Schedule EIC.`;
 
   if (incomeForPhaseout > phaseoutStart) {
-    phaseStatus = "Eligible · Phase-Out";
-    explanation = `In the phaseout range ($${phaseoutStart.toLocaleString("en-US")} – $${completedPhaseout.toLocaleString("en-US")}). Remember many states also match 10%–50%+ via State EITC.`;
+    phaseStatus = "Est. Within Phase-Out";
+    explanation = `Rule-based reference: inputs fall inside the 2026 phase-out schedule ($${phaseoutStart.toLocaleString("en-US")} – $${completedPhaseout.toLocaleString("en-US")}). Some states publish separate state EITC schedules; confirm official rules with the IRS or state tax agency.`;
   } else if (earned < row.earnedIncomePlateau) {
-    phaseStatus = "Eligible · Phase-In";
-    explanation = `In the phase-in range below the $${row.earnedIncomePlateau.toLocaleString("en-US")} plateau threshold. Check your State EITC match too.`;
+    phaseStatus = "Est. Within Phase-In";
+    explanation = `Rule-based reference: inputs fall below the $${row.earnedIncomePlateau.toLocaleString("en-US")} plateau threshold on the 2026 IRS phase-in schedule. Confirm final eligibility on IRS Schedule EIC.`;
   }
 
   return {

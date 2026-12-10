@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { cookies, headers } from "next/headers";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -11,18 +10,8 @@ import {
   MapPinIcon,
   ShieldCheckIcon,
 } from "@/components/ui/Icons";
-import {
-  buildLockedPreviewPagination,
-  FREE_PREVIEW_LIMIT,
-  hasPaidPlanAccess,
-  redactServiceProvider,
-  resolvePreviewWindow,
-  sanitizeDiscoveryParamsForTier,
-} from "@/lib/auth/content-access";
-import {
-  checkAndConsumeTrialSearch,
-  GUEST_SEARCH_COOKIE_NAME,
-} from "@/lib/auth/search-gate";
+import { hasPaidPlanAccess } from "@/lib/auth/content-access";
+import { getSearchTrialStatus } from "@/lib/auth/search-gate";
 import { getCurrentUser } from "@/lib/auth/session";
 import { LocalHelpQuerySchema } from "@/lib/validation/platform-query-params";
 import { queryAllServiceProviders } from "@/services/platform/discovery-hub.service";
@@ -66,18 +55,14 @@ async function LocalHelpLiveBody({
   const session = await getCurrentUser();
   const user = session?.user ?? null;
   const isPaid = hasPaidPlanAccess(user);
-  const cookieStore = await cookies();
-  const headerStore = await headers();
 
   const raw: Record<string, string | undefined> = {};
   for (const [k, v] of Object.entries(sp)) {
     raw[k] = Array.isArray(v) ? v[0] : v;
   }
-  const parsed = LocalHelpQuerySchema.safeParse(
-    sanitizeDiscoveryParamsForTier(raw, user)
-  );
+  const parsed = LocalHelpQuerySchema.safeParse(raw);
 
-  const baseFilters = parsed.success
+  const effectiveFilters = parsed.success
     ? parsed.data
     : {
         state: "",
@@ -89,60 +74,21 @@ async function LocalHelpLiveBody({
         limit: 18,
       };
 
-  const win = resolvePreviewWindow({
-    requestedPage: baseFilters.page,
-    requestedLimit: baseFilters.limit,
-    user,
-    kind: "localHelp",
-  });
-
-  const effectiveFilters = isPaid
-    ? { ...baseFilters, page: win.page, limit: win.limit }
-    : {
-        state: "",
-        category: "",
-        sourceClassification: "" as const,
-        openOnly: false,
-        q: baseFilters.q,
-        page: 1,
-        limit: FREE_PREVIEW_LIMIT,
-      };
-
-  const searchGate = await checkAndConsumeTrialSearch({
-    query: effectiveFilters.q,
-    user,
-    guestCookieValue: cookieStore.get(GUEST_SEARCH_COOKIE_NAME)?.value,
-    headerSource: headerStore,
-  });
-
-  const searchBlocked = Boolean(effectiveFilters.q && !searchGate.allowed);
-  if (searchBlocked) {
-    effectiveFilters.q = "";
-  }
+  const searchTrial = await getSearchTrialStatus();
 
   const data = await queryAllServiceProviders(effectiveFilters);
-  const visibleItems = data.items
-    .slice(0, isPaid ? data.items.length : FREE_PREVIEW_LIMIT)
-    .map((item) => redactServiceProvider(item, user));
-
-  const pagination = buildLockedPreviewPagination({
-    page: effectiveFilters.page,
-    limit: effectiveFilters.limit,
-    total: data.pagination.total,
-    totalPages: data.pagination.totalPages,
-    user,
-  });
 
   return (
     <LocalHelpDirectory
-      initialItems={visibleItems}
-      initialPagination={pagination}
+      initialItems={data.items}
+      initialPagination={{ ...data.pagination, isLockedPreview: false }}
       initialFacets={data.facets}
       initialCategory={effectiveFilters.category}
-      initialGuestLimited={!isPaid}
+      initialGuestLimited={false}
+      initialIsPaid={isPaid}
       initialIsGuest={!user}
-      initialSearchTrial={searchGate.status}
-      initialSearchBlocked={searchBlocked}
+      initialSearchTrial={searchTrial}
+      initialSearchBlocked={false}
     />
   );
 }
@@ -163,7 +109,7 @@ export default function LocalHelpPage({
             "Find verified US state agencies, public housing authorities, legal aid clinics, SBDCs, American Job Centers, and local 211 helplines near you.",
           breadcrumbs: [
             { name: "Home", pathname: "/" },
-            { name: "Local Help Directory", pathname: "/grants/local-help" },
+            { name: "Local Assistance Offices", pathname: "/grants/local-help" },
           ],
         })}
       />
@@ -205,7 +151,7 @@ export default function LocalHelpPage({
               <span>Verified Intake Offices &amp; Free Advocacy</span>
             </div>
             <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#fbf7f2] sm:text-4xl">
-              Local Help Directory
+              Local Assistance Offices
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-[#decbb7] sm:text-base">
               Locate verified state benefits agencies, county Housing Authorities, Legal

@@ -40,10 +40,10 @@ export interface BenefitComparisonRow {
 
 export const TOP_BANNER_SLIDES: TopBannerSlide[] = [
   {
-    id: "full-directory",
-    badge: "50-State Directory",
+    id: "workspace-tools",
+    badge: "Workspace Tools",
     message:
-      "Unlock all 50 states, direct .gov apply links, and full required-document checklists across 17 categories.",
+      "Save grants to your pipeline, export clean PDF packets, and automate deadline reminders across all 17 categories.",
     ctaLabel: "See Paid Plans",
     ctaHref: "/grants/pricing",
   },
@@ -65,9 +65,9 @@ export const TOP_BANNER_SLIDES: TopBannerSlide[] = [
   },
   {
     id: "stacking",
-    badge: "Cliff Alerts",
+    badge: "Threshold Rules",
     message:
-      "Protect your benefits with our Benefit Stacking Guide and automated FPL, MAGI, and SGA threshold warnings.",
+      "Track saved inputs against published FPL, MAGI, and SGA statutory thresholds in your workspace.",
     ctaLabel: "Unlock Pro",
     ctaHref: "/grants/pricing",
   },
@@ -99,13 +99,13 @@ export const TOP_BANNER_SLIDES: TopBannerSlide[] = [
 
 export const PLATFORM_SERVICES: PlatformServiceItem[] = [
   {
-    id: "verified-directory",
-    title: "All 50 States & Official Links",
+    id: "aid-matcher-presets",
+    title: "Unified Aid Matcher & Presets",
     summary:
-      "Search federal, state, and local grants with plain-English rules, document checklists, and direct .gov portals—with loans labeled separately.",
-    tierLabel: "Paid Plans ($19+)",
+      "Browse and filter all 50 states free with direct .gov portals, and save custom search presets to power email match alerts.",
+    tierLabel: "Free + Saved Presets",
     href: "/grants/finder",
-    ctaLabel: "Try Aid Matcher",
+    ctaLabel: "Open Aid Matcher",
     iconKey: "search",
   },
   {
@@ -140,12 +140,12 @@ export const PLATFORM_SERVICES: PlatformServiceItem[] = [
   },
   {
     id: "stacking-guide",
-    title: "Benefit Stacking & Cliff Guide",
+    title: "Statutory Threshold & Rule Watch",
     summary:
-      "Review safe program combinations and get automated warnings when saved income approaches Medicaid, IRMAA, or SGA phase-outs.",
+      "Review published federal statutory interactions and automated alerts when saved inputs approach FPL, MAGI, or SGA cutoffs (informational reference only).",
     tierLabel: "Basic · Pro · Premium",
     href: "/dashboard/calculators",
-    ctaLabel: "See Stacking Guide",
+    ctaLabel: "View Rule Reference",
     iconKey: "stacking",
   },
   {
@@ -160,10 +160,10 @@ export const PLATFORM_SERVICES: PlatformServiceItem[] = [
   },
   {
     id: "local-offices",
-    title: "Local Help Office Directory",
+    title: "Local Help Offices & Contacts",
     summary:
-      "Find verified county, city, and community intake offices with phone numbers, addresses, and local waitlist status.",
-    tierLabel: "Paid Plans ($19+)",
+      "Locate verified county, city, and community intake offices with phone numbers, addresses, and local waitlist status.",
+    tierLabel: "Free Access",
     href: "/grants/local-help",
     ctaLabel: "Find Local Help",
     iconKey: "local",
@@ -221,18 +221,18 @@ export const BENEFIT_USE_CASES: BenefitUseCaseSummary[] = [
 
 export const BENEFIT_COMPARISON_ROWS: BenefitComparisonRow[] = [
   {
-    feature: "Full 50-state listings & direct .gov apply links",
-    free: "5 preview items (links locked)",
-    basic: "Full access (24/page)",
-    professional: "Full access (36/page)",
-    premium: "Full access (36/page)",
+    feature: "Browse all 50 states, official .gov links & checklists",
+    free: "Free & unlimited",
+    basic: "Free & unlimited",
+    professional: "Free & unlimited",
+    premium: "Free & unlimited",
   },
   {
-    feature: "Keyword & state/city search filters",
-    free: "1 trial search",
-    basic: "Unlimited",
-    professional: "Unlimited",
-    premium: "Unlimited",
+    feature: "Saved search filter presets",
+    free: "1 saved preset",
+    basic: "3 saved presets",
+    professional: "15 saved presets",
+    premium: "Unlimited presets",
   },
   {
     feature: "Live eligibility & tax calculators",
@@ -263,11 +263,11 @@ export const BENEFIT_COMPARISON_ROWS: BenefitComparisonRow[] = [
     premium: "Unlimited all PDFs",
   },
   {
-    feature: "Benefit Stacking & Cliff Guide",
+    feature: "Statutory threshold watch & rule reference",
     free: "—",
-    basic: "Starter stacking notes",
-    professional: "Full guide + cliff alerts",
-    premium: "Full cross-program guide",
+    basic: "Starter statutory rule notes",
+    professional: "Rule references + FPL/MAGI/SGA watches",
+    premium: "Cross-program rule references + watches",
   },
   {
     feature: "Email deadline alerts & calendar sync",

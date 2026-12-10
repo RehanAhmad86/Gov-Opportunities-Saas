@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { cookies, headers } from "next/headers";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -11,18 +10,8 @@ import {
   SearchIcon,
   ShieldCheckIcon,
 } from "@/components/ui/Icons";
-import {
-  buildLockedPreviewPagination,
-  FREE_PREVIEW_LIMIT,
-  hasPaidPlanAccess,
-  redactOpportunityListItem,
-  resolvePreviewWindow,
-  sanitizeDiscoveryParamsForTier,
-} from "@/lib/auth/content-access";
-import {
-  checkAndConsumeTrialSearch,
-  GUEST_SEARCH_COOKIE_NAME,
-} from "@/lib/auth/search-gate";
+import { hasPaidPlanAccess } from "@/lib/auth/content-access";
+import { getSearchTrialStatus } from "@/lib/auth/search-gate";
 import { getCurrentUser } from "@/lib/auth/session";
 import { parseFinderQuery } from "@/lib/validation/platform-query-params";
 import { queryCrossCategoryFinder } from "@/services/platform/discovery-hub.service";
@@ -66,71 +55,27 @@ async function FinderLiveBody({
   const session = await getCurrentUser();
   const user = session?.user ?? null;
   const isPaid = hasPaidPlanAccess(user);
-  const cookieStore = await cookies();
-  const headerStore = await headers();
 
   const raw: Record<string, string | undefined> = {};
   for (const [k, v] of Object.entries(sp)) {
     raw[k] = Array.isArray(v) ? v[0] : v;
   }
-  const parsedFilters = parseFinderQuery(sanitizeDiscoveryParamsForTier(raw, user));
-  const win = resolvePreviewWindow({
-    requestedPage: parsedFilters.page,
-    requestedLimit: parsedFilters.limit,
-    user,
-    kind: "finder",
-  });
-
-  const initialFilters = isPaid
-    ? { ...parsedFilters, page: win.page, limit: win.limit }
-    : {
-        q: parsedFilters.q,
-        state: "",
-        stateOnly: false,
-        audience: "" as const,
-        goal: "all" as const,
-        level: "" as const,
-        grantsOnly: false,
-        govOnly: false,
-        page: 1,
-        limit: FREE_PREVIEW_LIMIT,
-      };
-
-  const searchGate = await checkAndConsumeTrialSearch({
-    query: initialFilters.q,
-    user,
-    guestCookieValue: cookieStore.get(GUEST_SEARCH_COOKIE_NAME)?.value,
-    headerSource: headerStore,
-  });
-
-  const searchBlocked = Boolean(initialFilters.q && !searchGate.allowed);
-  if (searchBlocked) {
-    initialFilters.q = "";
-  }
+  const initialFilters = parseFinderQuery(raw);
+  const searchTrial = await getSearchTrialStatus();
 
   const data = await queryCrossCategoryFinder(initialFilters);
-  const visibleItems = data.items
-    .slice(0, isPaid ? data.items.length : FREE_PREVIEW_LIMIT)
-    .map((item) => redactOpportunityListItem(item, user));
-
-  const pagination = buildLockedPreviewPagination({
-    page: initialFilters.page,
-    limit: initialFilters.limit,
-    total: data.pagination.total,
-    totalPages: data.pagination.totalPages,
-    user,
-  });
 
   return (
     <FinderWorkspace
       initialFilters={initialFilters}
-      initialItems={visibleItems}
-      initialPagination={pagination}
+      initialItems={data.items}
+      initialPagination={{ ...data.pagination, isLockedPreview: false }}
       initialCategoryCounts={data.categoryCounts}
-      initialGuestLimited={!isPaid}
+      initialGuestLimited={false}
+      initialIsPaid={isPaid}
       initialIsGuest={!user}
-      initialSearchTrial={searchGate.status}
-      initialSearchBlocked={searchBlocked}
+      initialSearchTrial={searchTrial}
+      initialSearchBlocked={false}
     />
   );
 }
@@ -182,7 +127,7 @@ export default function FinderPage({
                 href="/grants/local-help"
                 className="font-medium text-[#e7ba8c] hover:underline"
               >
-                Local Help Directory →
+                Local Assistance Offices →
               </Link>
             </div>
           </div>

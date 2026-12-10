@@ -259,7 +259,7 @@ export default function Cat16ScreenerAndGidsPanel({
 
         <div className="rounded-xl border border-[#e4d8c8] bg-[#faf6f0] p-3.5">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[#764827]">
-            Live VA GIDS Schools ({result.gidsLive ? "Live 200" : "Directory Tab"})
+            Live VA GIDS Schools ({result.gidsLive ? "Live 200" : "Support Offices Tab"})
           </p>
           {result.gidsSchools.length > 0 ? (
             <ul className="mt-1.5 space-y-1.5 text-xs">

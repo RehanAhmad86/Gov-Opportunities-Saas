@@ -90,15 +90,15 @@ export default function PricingPage({
           <div className="mt-4 max-w-3xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#563d2b] bg-[#241811] px-3 py-1 text-xs font-medium text-[#e7ba8c]">
               <ShieldCheckIcon size={13} />
-              <span>Membership Plans &amp; Full Access</span>
+              <span>Workspace Tools &amp; Automation Plans</span>
             </div>
             <h1 className="mt-2.5 text-2xl font-semibold tracking-tight text-[#fbf7f2] sm:text-4xl">
-              Unlock every grant, local office, calculator &amp; official portal.
+              Upgrade your grant pipeline, calculators, alerts &amp; PDF exports.
             </h1>
             <p className="mt-2 text-sm text-[#decbb7] sm:text-base">
-              Choose the plan that fits your goals—get all categories, exact
-              rules and document checklists, unlimited search, tracking tools, and
-              clean printable PDFs.
+              Public grant browsing and official .gov portals are free for everyone.
+              Paid plans fund workflow software—higher calculator runs, pipeline tracking,
+              deadline digests, statutory threshold references, and printable PDF packets.
             </p>
           </div>
         </div>

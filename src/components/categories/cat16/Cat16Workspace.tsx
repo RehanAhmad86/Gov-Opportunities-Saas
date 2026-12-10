@@ -1,8 +1,6 @@
 "use client";
 
 import { AccessGateHydrator } from "@/components/auth/AccessGateContext";
-import GatedCategoryPreviewBrowser from "@/components/categories/GatedCategoryPreviewBrowser";
-import GatedCategoryProvidersPreview from "@/components/categories/GatedCategoryProvidersPreview";
 import type { SearchTrialStatusDTO } from "@/lib/auth/search-gate";
 
 import Link from "next/link";
@@ -52,6 +50,7 @@ interface Cat16WorkspaceProps {
     alnFunding: AlnFundingDTO[];
   };
   initialLockedPreview?: boolean;
+  initialIsPaid?: boolean;
   initialIsGuest?: boolean;
   initialSearchTrial?: SearchTrialStatusDTO;
   initialSearchBlocked?: boolean;
@@ -64,12 +63,11 @@ export default function Cat16Workspace({
   initialOpportunities,
   initialProviders,
   initialAlerts,
-  initialLockedPreview = false,
+  initialIsPaid = false,
   initialIsGuest = true,
   initialSearchTrial,
   initialSearchBlocked = false,
 }: Cat16WorkspaceProps) {
-  const isLocked = Boolean(initialLockedPreview || initialOpportunities.pagination.isLockedPreview);
   const [activeTab, setActiveTab] = useState<Cat16Tab>(initialTab);
 
   const syncUrl = useCallback((tab: Cat16Tab, filters?: Cat16QueryFilters) => {
@@ -142,7 +140,7 @@ export default function Cat16Workspace({
   return (
     <section className="mx-auto w-full max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       <AccessGateHydrator
-        isPaid={!isLocked}
+        isPaid={initialIsPaid}
         isGuest={initialIsGuest}
         searchTrial={initialSearchTrial}
         searchBlocked={initialSearchBlocked}
@@ -222,16 +220,6 @@ export default function Cat16Workspace({
       </div>
 
       {activeTab === "programmes" && (
-        isLocked ? (
-        <GatedCategoryPreviewBrowser
-          endpoint="/api/cat-16/opportunities"
-          currentPath="/grants/categories/disability-and-veterans-support"
-          resourceLabel="programs & official portals"
-          initialItems={initialOpportunities.items}
-          initialPagination={initialOpportunities.pagination}
-          initialQuery={initialOpportunities.filters?.q ?? ""}
-        />
-      ) : (
         <Cat16ProgrammesBrowser
           initialItems={initialOpportunities.items}
           initialPagination={initialOpportunities.pagination}
@@ -239,25 +227,14 @@ export default function Cat16Workspace({
           initialFilters={initialOpportunities.filters}
           onSyncUrlParams={handleOpportunitiesSync}
         />
-      )
       )}
 
       {activeTab === "providers" && (
-        isLocked ? (
-        <GatedCategoryProvidersPreview
-          endpoint="/api/cat-16/providers"
-          currentPath="/grants/categories/disability-and-veterans-support"
-          resourceLabel="local offices & agencies"
-          initialItems={initialProviders.items}
-          initialPagination={initialProviders.pagination}
-        />
-      ) : (
         <Cat16ProvidersDirectory
           initialItems={initialProviders.items}
           initialPagination={initialProviders.pagination}
           initialFacets={initialProviders.facets}
         />
-      )
       )}
 
       {activeTab === "alerts" && (

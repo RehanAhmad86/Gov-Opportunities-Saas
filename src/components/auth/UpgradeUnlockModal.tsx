@@ -19,14 +19,14 @@ interface UpgradeUnlockModalProps {
 }
 
 const SELLING_POINTS = [
-  "Direct official apply links",
-  "All grants across every category",
-  "Clear income & eligibility rules",
-  "Required document checklists",
-  "Unlimited search & state filters",
-  "Personal Grant Pipeline & PDF briefs",
-  "Deadline email alerts & calendar sync",
-  "Missing-grant research requests",
+  "Personal Grant Pipeline & stage tracker",
+  "Higher monthly calculator run quotas",
+  "Printable PDF briefs & comparison reports",
+  "Weekly, daily, or instant email alerts",
+  "Live auto-updating .ics calendar sync",
+  "Statutory threshold & rule-interaction notes",
+  "Document readiness & renewal reminders",
+  "Custom grant lookup research requests",
 ];
 
 export default function UpgradeUnlockModal({
@@ -93,14 +93,14 @@ export default function UpgradeUnlockModal({
               >
                 {headline ||
                   (isGuest
-                    ? "Sign up to unlock full grants & official links"
-                    : "Upgrade to unlock full grant details & search")}
+                    ? "Sign up to save checks & use workspace tools"
+                    : "Upgrade your GrabGrant workspace & tool limits")}
               </h2>
               <p className="mt-0.5 text-xs text-[#decbb7]">
                 {subline ||
                   (isGuest
-                    ? "Create a free account in seconds to access full listings, tools & plans."
-                    : "Unlock every program, full filters, checklists, and direct official portals.")}
+                    ? "Public browsing is free. Create an account to save eligibility checks, track deadlines, and choose workspace plans."
+                    : "Get higher calculator quotas, pipeline tracking, PDF exports, benefit stacking guides, and deadline alerts.")}
               </p>
             </div>
             <button
@@ -140,7 +140,7 @@ export default function UpgradeUnlockModal({
             ))}
           </ol>
           <p className="mt-2.5 text-center text-[11px] font-medium text-[#6e5a49]">
-            Includes eligibility calculators, local help offices &amp; many more tools.
+            Public grant browsing and official .gov links remain free on every tier.
           </p>
         </div>
 
@@ -177,7 +177,7 @@ export default function UpgradeUnlockModal({
                 onClick={onClose}
                 className="w-full py-0.5 text-xs font-medium text-[#6e5a49] transition-colors hover:text-[#241811]"
               >
-                Continue preview
+                Continue browsing free
               </button>
             )}
           </div>

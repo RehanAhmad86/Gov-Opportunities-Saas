@@ -208,7 +208,7 @@ export function FplCalculatorPanel({
           <div className="flex flex-col justify-between rounded-xl border border-[#e4d8c8] bg-[#faf6f0] p-4">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[#764827]">
-                Programs Within Reach
+                Statutory Thresholds Matched
               </p>
               <p className="mt-1 font-mono text-xl font-bold text-emerald-800">
                 {
@@ -555,8 +555,9 @@ export function EitcCalculatorPanel({
         <p className="mt-3 flex items-center gap-1.5 text-[11px] text-[#594436]">
           <AlertCircleIcon size={13} className="shrink-0 text-[#764827]" />
           <span>
-            Piecewise IRS linear estimate for planning only. Age 25–64 rules apply if claiming
-            with 0 children. Verify final credit on IRS Schedule EIC / Form 1040 or at free IRS VITA sites.
+            Informational rule-based estimate only (not tax, legal, or financial advice, and not a
+            recommendation to claim). Age 25–64 rules apply with 0 qualifying children; confirm final
+            figures on IRS Schedule EIC / Form 1040 or at official IRS VITA sites.
           </span>
         </p>
       </div>

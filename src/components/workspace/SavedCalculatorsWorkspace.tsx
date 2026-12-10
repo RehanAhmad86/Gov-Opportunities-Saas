@@ -99,15 +99,15 @@ export default function SavedCalculatorsWorkspace({
 
   return (
     <div className="space-y-8">
-      {/* 1. Benefit Stacking & Cliff Effect Advisory */}
+      {/* 1. Statutory Program Interaction & Threshold Reference */}
       <section className="rounded-2xl border border-[#d6c5af] bg-[#ffffff] p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-[#8a572a]">
-              Benefit Stacking &amp; &ldquo;Cliff Effect&rdquo; Guide
+              Informational Rule &amp; Threshold Reference
             </p>
             <h2 className="mt-1 text-xl font-semibold text-[#1f140e]">
-              Safe Stacking Combos &amp; Phase-Out Warnings
+              Published Statutory Interactions &amp; Phase-Out Thresholds
             </h2>
           </div>
           <span className="rounded-full bg-[#faf6f0] px-3 py-1 text-xs font-semibold text-[#5c371d]">
@@ -119,10 +119,11 @@ export default function SavedCalculatorsWorkspace({
         <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950">
           <AlertCircleIcon size={15} className="mt-0.5 shrink-0 text-amber-800" />
           <span>
-            <strong>Informational Reference Only:</strong> Stacking notes and threshold
-            watches summarize published federal rules for planning and are not tax,
-            legal, or financial advice. Always confirm final eligibility and program
-            interactions with each administering agency or an IRS VITA / certified
+            <strong>Non-Government, Non-Advisory Reference Only:</strong> GrabGrant
+            does not tell users what to claim or which benefits to combine. Notes below
+            summarize published federal statutory thresholds strictly for informational
+            reference—not tax, legal, financial, or benefits advice. Always verify
+            eligibility directly with administering agencies or an IRS VITA / accredited
             benefits counselor.
           </span>
         </div>
@@ -130,9 +131,9 @@ export default function SavedCalculatorsWorkspace({
         {initialStackingReport.accessLevel === "locked" ? (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#2b1d14] p-4 text-xs text-[#fbf7f2]">
             <span>
-              Upgrade to <strong>Basic ($19)</strong> for stacking notes or{" "}
-              <strong>Professional ($29)</strong> for automated FPL/MAGI/SGA cliff
-              warnings.
+              <strong>Basic ($19)</strong> includes statutory rule summaries and{" "}
+              <strong>Professional ($29)</strong> adds automated FPL, MAGI, and SGA
+              threshold watches on your saved checks.
             </span>
             <Link
               href="/grants/pricing"
@@ -171,9 +172,9 @@ export default function SavedCalculatorsWorkspace({
                   className="flex flex-col justify-between rounded-xl border border-[#e4d8c8] bg-[#faf6f0] p-4"
                 >
                   <div>
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-800">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[#764827]">
                       <CheckCircleIcon size={14} />
-                      <span>Safe Stack</span>
+                      <span>Published Rule Reference</span>
                     </div>
                     <h3 className="mt-1.5 text-sm font-semibold text-[#1f140e]">
                       {rec.title}

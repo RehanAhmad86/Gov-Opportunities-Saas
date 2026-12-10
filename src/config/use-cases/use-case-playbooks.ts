@@ -31,7 +31,7 @@ export const USE_CASE_PLAYBOOKS: UseCasePlaybook[] = [
     shortTitle: "Families & Households",
     subtitle: "Food aid, cash support, childcare subsidies & utility relief",
     heroSummary:
-      "Stack federal SNAP, WIC, EITC, TANF, CCDF childcare subsidies, and LIHEAP utility relief alongside state EITC matches and county Community Action Agencies.",
+      "Explore published federal rules and income benchmarks for SNAP, WIC, EITC, TANF, CCDF childcare subsidies, LIHEAP utility relief, and county Community Action Agencies.",
     finderFilters: { audience: "family", goal: "cash_food" },
     calculatorHref: "/grants/calculators?tool=fpl",
     calculatorLabel: "Check 2026 FPL & EITC",
@@ -55,7 +55,7 @@ export const USE_CASE_PLAYBOOKS: UseCasePlaybook[] = [
     shortTitle: "Students & Learners",
     subtitle: "2026–27 Pell Grants, state scholarships, WIOA training & UI",
     heroSummary:
-      "Combine the 2026–27 Federal Pell Grant ($7,395 max) with state promise scholarships, WIOA no-cost job training, registered apprenticeships, and state Unemployment Insurance.",
+      "Compare published rules for the 2026–27 Federal Pell Grant ($7,395 max), state promise scholarships, WIOA training, registered apprenticeships, and state Unemployment Insurance.",
     finderFilters: { audience: "student", goal: "education_jobs" },
     calculatorHref: "/grants/calculators?tool=education",
     calculatorLabel: "Estimate 2026–27 Pell & Net Price",

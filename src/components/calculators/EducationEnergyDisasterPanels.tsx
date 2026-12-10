@@ -650,7 +650,7 @@ export function DisasterRecallUiPanel({
           href="/grants/categories/other-government-community"
           className="inline-flex items-center gap-1 text-xs font-semibold text-[#5c371d] hover:underline"
         >
-          <span>Full Disaster &amp; 211 Directory</span>
+          <span>Explore Disaster &amp; 211 Programs</span>
           <ArrowRightIcon size={12} />
         </Link>
       </div>
@@ -794,7 +794,7 @@ export function DisasterRecallUiPanel({
               </p>
               <p className="mt-1 text-xs text-[#594436]">
                 {disaster.statePortal.specialInitiativeNote ??
-                  "Claim forgotten bank/utility deposits directly at $0 cost."}
+                  "Search forgotten bank/utility funds directly at $0 cost."}
               </p>
               {isSafeHttpUrl(disaster.statePortal.unclaimedUrl) && (
                 <a

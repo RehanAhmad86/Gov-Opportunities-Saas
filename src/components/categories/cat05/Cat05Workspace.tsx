@@ -1,8 +1,6 @@
 "use client";
 
 import { AccessGateHydrator } from "@/components/auth/AccessGateContext";
-import GatedCategoryPreviewBrowser from "@/components/categories/GatedCategoryPreviewBrowser";
-import GatedCategoryProvidersPreview from "@/components/categories/GatedCategoryProvidersPreview";
 import type { SearchTrialStatusDTO } from "@/lib/auth/search-gate";
 
 import Link from "next/link";
@@ -49,6 +47,7 @@ interface Cat05WorkspaceProps {
     alnFunding: AlnFundingDTO[];
   };
   initialLockedPreview?: boolean;
+  initialIsPaid?: boolean;
   initialIsGuest?: boolean;
   initialSearchTrial?: SearchTrialStatusDTO;
   initialSearchBlocked?: boolean;
@@ -60,12 +59,11 @@ export default function Cat05Workspace({
   initialOpportunities,
   initialProviders,
   initialAlerts,
-  initialLockedPreview = false,
+  initialIsPaid = false,
   initialIsGuest = true,
   initialSearchTrial,
   initialSearchBlocked = false,
 }: Cat05WorkspaceProps) {
-  const isLocked = Boolean(initialLockedPreview || initialOpportunities.pagination.isLockedPreview);
   const [activeTab, setActiveTab] = useState<Cat05Tab>(initialTab);
 
   const syncUrl = useCallback((tab: Cat05Tab, filters?: Cat05QueryFilters) => {
@@ -144,7 +142,7 @@ export default function Cat05Workspace({
   return (
     <section className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <AccessGateHydrator
-        isPaid={!isLocked}
+        isPaid={initialIsPaid}
         isGuest={initialIsGuest}
         searchTrial={initialSearchTrial}
         searchBlocked={initialSearchBlocked}
@@ -208,16 +206,6 @@ export default function Cat05Workspace({
       </div>
 
       {activeTab === "programmes" && (
-        isLocked ? (
-        <GatedCategoryPreviewBrowser
-          endpoint="/api/cat-05/opportunities"
-          currentPath="/grants/categories/energy-and-utility-assistance"
-          resourceLabel="programs & official portals"
-          initialItems={initialOpportunities.items}
-          initialPagination={initialOpportunities.pagination}
-          initialQuery={initialOpportunities.filters?.q ?? ""}
-        />
-      ) : (
         <Cat05ProgrammesBrowser
           initialItems={initialOpportunities.items}
           initialPagination={initialOpportunities.pagination}
@@ -225,25 +213,14 @@ export default function Cat05Workspace({
           initialFilters={initialOpportunities.filters}
           onSyncUrlParams={handleOpportunitiesSync}
         />
-      )
       )}
 
       {activeTab === "providers" && (
-        isLocked ? (
-        <GatedCategoryProvidersPreview
-          endpoint="/api/cat-05/providers"
-          currentPath="/grants/categories/energy-and-utility-assistance"
-          resourceLabel="local offices & agencies"
-          initialItems={initialProviders.items}
-          initialPagination={initialProviders.pagination}
-        />
-      ) : (
         <Cat05ProvidersDirectory
           initialItems={initialProviders.items}
           initialPagination={initialProviders.pagination}
           initialFacets={initialProviders.facets}
         />
-      )
       )}
 
       {activeTab === "utility" && <Cat05UtilityLookup />}

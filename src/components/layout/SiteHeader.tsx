@@ -294,7 +294,7 @@ export default function SiteHeader() {
           >
             <Image
               src="/brand/grabgrant-lockup-light-on-dark.png"
-              alt="GrabGrant — US Public Aid & Grant Directory"
+              alt="GrabGrant — US Public Aid Workspace & Calculators"
               width={552}
               height={144}
               priority
@@ -350,7 +350,7 @@ export default function SiteHeader() {
                         onClick={closeAllMenus}
                         className="inline-flex items-center gap-1 text-xs font-semibold text-[#decbb7] hover:text-[#fbf7f2]"
                       >
-                        <span>Directory Overview</span>
+                        <span>All Categories Overview</span>
                         <ArrowRightIcon size={12} />
                       </Link>
                     </div>
@@ -808,7 +808,7 @@ export default function SiteHeader() {
                 >
                   <span className="flex items-center gap-2">
                     <MapPinIcon size={14} className="shrink-0 text-[#e7ba8c]" />
-                    <span>Local Help Directory</span>
+                    <span>Local Assistance Offices</span>
                   </span>
                   <ArrowRightIcon size={13} className="shrink-0 text-[#d1975e]" />
                 </Link>

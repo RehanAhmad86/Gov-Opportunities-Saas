@@ -149,7 +149,7 @@ export default function Cat15ProgrammesBrowser({
         setFacets(data.facets);
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
-        setErrorMsg(err instanceof Error ? err.message : "Failed to load listings.");
+        setErrorMsg(err instanceof Error ? err.message : "Failed to load programs.");
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }

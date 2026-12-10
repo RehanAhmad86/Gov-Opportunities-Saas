@@ -88,7 +88,7 @@ const HOUSEHOLD_STAGES: LifecycleStage[] = [
     pitfall:
       "Missing one proof document is the top reason applications get delayed or returned.",
     impactStat: "Clear document checklist included per grant",
-    ctaLabel: "Preview Aid Categories",
+    ctaLabel: "Explore Aid Categories",
     ctaHref: "/grants/categories/financial-assistance",
     icon: FileListIcon,
     angleDeg: 90,

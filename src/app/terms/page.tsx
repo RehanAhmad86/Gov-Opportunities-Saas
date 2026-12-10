@@ -7,7 +7,7 @@ import { buildPublicPageMetadata } from "@/lib/seo/metadata";
 import { buildWebOrCollectionPageJsonLd } from "@/lib/seo/schema";
 
 const TERMS_DESCRIPTION =
-  "Read the GrabGrant Terms of Use covering independent grant discovery, recurring subscriptions, cancellations, our 7-day refund policy, and acceptable use.";
+  "Read the GrabGrant Terms of Use covering independent eligibility-estimation software, grant-readiness workspace subscriptions, cancellations, our 7-day refund policy, and acceptable use.";
 
 export const metadata: Metadata = buildPublicPageMetadata({
   pathname: "/terms",
@@ -41,8 +41,9 @@ export default function TermsOfUsePage() {
             Terms of Use
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-[#decbb7]">
-            Terms governing access to GrabGrant U.S. grant discovery directories,
-            calculators, workspace tools, subscriptions, cancellations, and refunds.
+            Terms governing access to GrabGrant U.S. eligibility-estimation
+            calculators, grant-readiness workspace tools, alerts, subscriptions,
+            cancellations, and refunds.
           </p>
         </div>
       </section>
@@ -137,9 +138,9 @@ export default function TermsOfUsePage() {
           </h2>
           <p className="mt-2.5 text-sm leading-relaxed text-[#3f2d22]">
             Memberships grant personal or single-organization access to GrabGrant
-            search, application tracking, alerts, and PDF export tools subject to
+            eligibility estimators, readiness tracking, alerts, and PDF export tools subject to
             applicable plan quotas. Automated bulk scraping, unauthorized credential
-            sharing, or reselling GrabGrant database records or PDF exports as a
+            sharing, or reselling GrabGrant software outputs or PDF exports as a
             competing service is strictly prohibited.
           </p>
         </section>

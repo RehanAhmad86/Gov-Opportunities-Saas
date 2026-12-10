@@ -475,7 +475,7 @@ export default function PreferencesWorkspace({
                   href="/grants/pricing"
                   className="text-xs font-semibold text-[#8a572a] hover:underline"
                 >
-                  Unlock all categories →
+                  Follow all 17 categories on Pro ($29) →
                 </Link>
               ) : null}
             </div>

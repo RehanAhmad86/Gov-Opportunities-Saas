@@ -5,10 +5,6 @@ import {
   AccessGateHydrator,
   useAccessGate,
 } from "@/components/auth/AccessGateContext";
-import BlurredMoreResultsGrid from "@/components/auth/BlurredMoreResultsGrid";
-import GuestPreviewBanner from "@/components/auth/GuestPreviewBanner";
-import LockedSearchAndFilterBar from "@/components/auth/LockedSearchAndFilterBar";
-import UnlockTriggerButton from "@/components/auth/UnlockTriggerButton";
 import {
   BuildingIcon,
   ChevronLeftIcon,
@@ -35,6 +31,7 @@ interface LocalHelpDirectoryProps {
   };
   initialCategory?: string;
   initialGuestLimited?: boolean;
+  initialIsPaid?: boolean;
   initialIsGuest?: boolean;
   initialSearchTrial?: SearchTrialStatusDTO;
   initialSearchBlocked?: boolean;
@@ -46,14 +43,14 @@ export default function LocalHelpDirectory({
   initialFacets,
   initialCategory = "",
   initialGuestLimited = false,
+  initialIsPaid = false,
   initialIsGuest = true,
   initialSearchTrial,
   initialSearchBlocked = false,
 }: LocalHelpDirectoryProps) {
-  const { syncAccessState, openUnlockModal } = useAccessGate();
+  const { syncAccessState } = useAccessGate();
   const [items, setItems] = useState(initialItems);
   const [pagination, setPagination] = useState(initialPagination);
-  const [guestLimited, setGuestLimited] = useState(initialGuestLimited);
   const [stateFilter, setStateFilter] = useState("");
   const [catFilter, setCatFilter] = useState(initialCategory);
   const [sourceClass, setSourceClass] = useState<"" | "government" | "nonprofit_community">("");
@@ -69,7 +66,6 @@ export default function LocalHelpDirectory({
   );
 
   useEffect(() => {
-    if (guestLimited) return;
     const t = setTimeout(() => {
       setQ((prev) => {
         if (prev === searchInput) return prev;
@@ -78,7 +74,7 @@ export default function LocalHelpDirectory({
       });
     }, 280);
     return () => clearTimeout(t);
-  }, [searchInput, guestLimited]);
+  }, [searchInput]);
 
   useEffect(() => {
     if (isFirst.current) {
@@ -114,21 +110,9 @@ export default function LocalHelpDirectory({
         if (json.searchTrial) {
           syncAccessState({ searchTrial: json.searchTrial });
         }
-        if (res.status === 403 && json.code === "SEARCH_TRIAL_USED") {
-          openUnlockModal({
-            headline: "Your 1 free trial search has been used",
-            subline:
-              json.error ||
-              "Unlock unlimited local office lookups and full state filters.",
-          });
-          return;
-        }
         if (res.ok && json.ok && json.items && json.pagination) {
           setItems(json.items);
           setPagination(json.pagination);
-          setGuestLimited(
-            Boolean(json.isLockedPreview ?? json.pagination.isLockedPreview)
-          );
         }
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
@@ -139,33 +123,18 @@ export default function LocalHelpDirectory({
 
     void load();
     return () => ctrl.abort();
-  }, [stateFilter, catFilter, sourceClass, openOnly, q, page, openUnlockModal, syncAccessState]);
+  }, [stateFilter, catFilter, sourceClass, openOnly, q, page, syncAccessState]);
 
   return (
     <section className="mx-auto w-full max-w-7xl space-y-5 px-4 py-7 sm:px-6 lg:px-8">
       <AccessGateHydrator
-        isPaid={!initialGuestLimited}
+        isPaid={initialIsPaid || !initialGuestLimited}
         isGuest={initialIsGuest}
         searchTrial={initialSearchTrial}
         searchBlocked={initialSearchBlocked}
       />
 
-      {guestLimited ? (
-        <LockedSearchAndFilterBar
-          searchInput={searchInput}
-          onSearchInputChange={setSearchInput}
-          onSubmitSearch={() => {
-            setPage(1);
-            setQ(searchInput.trim());
-          }}
-          loading={loading}
-          placeholder="Try 1 free search for local offices by city or state..."
-          lockedFilterChips={["State", "Category", "Gov vs Nonprofit", "Open Intake Only"]}
-          totalCount={pagination.total}
-          shownCount={items.length}
-        />
-      ) : (
-        <div className="rounded-2xl border border-[#d6c5af] bg-[#ffffff] p-4 sm:p-5">
+      <div className="rounded-2xl border border-[#d6c5af] bg-[#ffffff] p-4 sm:p-5">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="relative">
             <label htmlFor="lh-q" className="sr-only">
@@ -256,8 +225,7 @@ export default function LocalHelpDirectory({
             <strong>{pagination.total}</strong> local offices
           </span>
         </div>
-        </div>
-      )}
+      </div>
 
       {loading ? (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -310,27 +278,11 @@ export default function LocalHelpDirectory({
                     {p.name}
                   </h3>
 
-                  {p.isLockedPreview ? (
-                    <div className="mt-3 space-y-2 border-t border-[#f0e7da] pt-3">
-                      <p
-                        aria-hidden="true"
-                        className="select-none text-xs text-[#594436] blur-[4px] opacity-70 pointer-events-none"
-                      >
-                        124 Main St, Suite 200 · (555) 014-8200
-                      </p>
-                      <UnlockTriggerButton
-                        label="Unlock Address & Website"
-                        headline={`Unlock local office details for ${p.name}`}
-                        compact
-                        fullWidth
-                      />
-                    </div>
-                  ) : (
-                    (p.geography.address || p.geography.city || p.geography.zip) && (
-                      <p className="mt-1.5 flex items-start gap-1.5 text-xs text-[#594436]">
-                        <MapPinIcon size={13} className="mt-0.5 shrink-0 text-[#764827]" />
-                        <span>
-                          {[
+                  {(p.geography.address || p.geography.city || p.geography.zip) && (
+                    <p className="mt-1.5 flex items-start gap-1.5 text-xs text-[#594436]">
+                      <MapPinIcon size={13} className="mt-0.5 shrink-0 text-[#764827]" />
+                      <span>
+                        {[
                           p.geography.address,
                           p.geography.city,
                           p.geography.state,
@@ -340,7 +292,7 @@ export default function LocalHelpDirectory({
                           .join(", ")}
                       </span>
                     </p>
-                  ))}
+                  )}
 
                   {p.notes && (
                     <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-[#594436]">
@@ -375,22 +327,7 @@ export default function LocalHelpDirectory({
         </div>
       )}
 
-      {guestLimited && !loading ? (
-        <>
-          <BlurredMoreResultsGrid
-            hiddenCount={Math.max(0, pagination.total - items.length)}
-            resourceLabel="verified local offices & contacts"
-          />
-          <GuestPreviewBanner
-            shownCount={items.length}
-            totalMatched={pagination.total}
-            resourceLabel="verified local offices"
-            currentPath="/grants/local-help"
-          />
-        </>
-      ) : null}
-
-      {pagination.totalPages > 1 && !guestLimited && (
+      {pagination.totalPages > 1 && (
         <div className="flex items-center justify-between rounded-2xl border border-[#e4d8c8] bg-[#ffffff] px-4 py-3 text-sm">
           <span className="text-xs text-[#594436]">
             Page <strong>{pagination.page}</strong> of{" "}

@@ -20,11 +20,7 @@ import {
   USE_CASE_PLAYBOOKS,
   type UseCasePlaybook,
 } from "@/config/use-cases/use-case-playbooks";
-import {
-  FREE_PREVIEW_LIMIT,
-  hasPaidPlanAccess,
-  redactOpportunityListItem,
-} from "@/lib/auth/content-access";
+import { redactOpportunityListItem } from "@/lib/auth/content-access";
 import { getCurrentUser } from "@/lib/auth/session";
 import { queryCrossCategoryFinder } from "@/services/platform/discovery-hub.service";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -65,17 +61,16 @@ function PlaybookMatchesSkeleton() {
 async function PlaybookLiveMatches({ playbook }: { playbook: UseCasePlaybook }) {
   await connection();
   const user = (await getCurrentUser())?.user ?? null;
-  const isPaid = hasPaidPlanAccess(user);
   const data = await queryCrossCategoryFinder({
     audience: playbook.finderFilters.audience ?? "",
     goal: playbook.finderFilters.goal,
     page: 1,
-    limit: isPaid ? 9 : FREE_PREVIEW_LIMIT,
+    limit: 9,
   });
 
   const visibleItems = data.items
-    .slice(0, isPaid ? 9 : FREE_PREVIEW_LIMIT)
-    .map((item) => redactOpportunityListItem(item, user));
+    .slice(0, 9)
+    .map((item) => redactOpportunityListItem(item));
 
   const finderParams = new URLSearchParams();
   if (playbook.finderFilters.goal) {

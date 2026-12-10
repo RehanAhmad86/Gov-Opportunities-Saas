@@ -216,7 +216,7 @@ export default function Cat05ProvidersDirectory({
             }}
             className="mt-4 rounded-full bg-[#5c371d] px-4 py-2 text-xs font-semibold text-[#ffffff]"
           >
-            Reset Directory Filters
+            Reset Office Filters
           </button>
         </div>
       ) : (

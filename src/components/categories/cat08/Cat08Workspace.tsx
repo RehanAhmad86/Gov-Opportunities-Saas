@@ -1,8 +1,6 @@
 "use client";
 
 import { AccessGateHydrator } from "@/components/auth/AccessGateContext";
-import GatedCategoryPreviewBrowser from "@/components/categories/GatedCategoryPreviewBrowser";
-import GatedCategoryProvidersPreview from "@/components/categories/GatedCategoryProvidersPreview";
 import type { SearchTrialStatusDTO } from "@/lib/auth/search-gate";
 
 import Link from "next/link";
@@ -47,6 +45,7 @@ interface Cat08WorkspaceProps {
     alnFunding: AlnFundingDTO[];
   };
   initialLockedPreview?: boolean;
+  initialIsPaid?: boolean;
   initialIsGuest?: boolean;
   initialSearchTrial?: SearchTrialStatusDTO;
   initialSearchBlocked?: boolean;
@@ -58,12 +57,11 @@ export default function Cat08Workspace({
   initialOpportunities,
   initialProviders,
   initialAlerts,
-  initialLockedPreview = false,
+  initialIsPaid = false,
   initialIsGuest = true,
   initialSearchTrial,
   initialSearchBlocked = false,
 }: Cat08WorkspaceProps) {
-  const isLocked = Boolean(initialLockedPreview || initialOpportunities.pagination.isLockedPreview);
   const [activeTab, setActiveTab] = useState<Cat08Tab>(initialTab);
 
   const syncUrl = useCallback((tab: Cat08Tab, filters?: Cat08QueryFilters) => {
@@ -140,7 +138,7 @@ export default function Cat08Workspace({
   return (
     <section className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <AccessGateHydrator
-        isPaid={!isLocked}
+        isPaid={initialIsPaid}
         isGuest={initialIsGuest}
         searchTrial={initialSearchTrial}
         searchBlocked={initialSearchBlocked}
@@ -200,16 +198,6 @@ export default function Cat08Workspace({
       </div>
 
       {activeTab === "programmes" && (
-        isLocked ? (
-        <GatedCategoryPreviewBrowser
-          endpoint="/api/cat-08/opportunities"
-          currentPath="/grants/categories/free-training-and-skill-dev"
-          resourceLabel="programs & official portals"
-          initialItems={initialOpportunities.items}
-          initialPagination={initialOpportunities.pagination}
-          initialQuery={initialOpportunities.filters?.q ?? ""}
-        />
-      ) : (
         <Cat08ProgrammesBrowser
           initialItems={initialOpportunities.items}
           initialPagination={initialOpportunities.pagination}
@@ -217,25 +205,14 @@ export default function Cat08Workspace({
           initialFilters={initialOpportunities.filters}
           onSyncUrlParams={handleOpportunitiesSync}
         />
-      )
       )}
 
       {activeTab === "providers" && (
-        isLocked ? (
-        <GatedCategoryProvidersPreview
-          endpoint="/api/cat-08/providers"
-          currentPath="/grants/categories/free-training-and-skill-dev"
-          resourceLabel="local offices & agencies"
-          initialItems={initialProviders.items}
-          initialPagination={initialProviders.pagination}
-        />
-      ) : (
         <Cat08ProvidersDirectory
           initialItems={initialProviders.items}
           initialPagination={initialProviders.pagination}
           initialFacets={initialProviders.facets}
         />
-      )
       )}
 
       {activeTab === "alerts" && (

@@ -87,7 +87,7 @@ async function DashboardOverviewBody() {
           <p className="text-xs font-medium text-[#594436]">Document Readiness</p>
           <p className="mt-1 text-lg font-bold capitalize text-[#1f140e]">
             {entitlements.readinessTrackerLevel === "none"
-              ? "Locked (Basic+)"
+              ? "Basic+ Workspace"
               : entitlements.readinessTrackerLevel.replace(/_/g, " ")}
           </p>
           <p className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#8a572a]">

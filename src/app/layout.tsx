@@ -23,9 +23,9 @@ const geistMono = localFont({
 });
 
 const DEFAULT_TITLE =
-  "GrabGrant — Find US Grants, Public Aid & Eligibility Rules";
+  "GrabGrant — US Eligibility Estimation & Grant-Readiness SaaS";
 const DEFAULT_DESCRIPTION =
-  "Explore verified US federal, state, and local grants, public aid programs, and eligibility tools with direct official .gov application links.";
+  "Independent US eligibility-estimation calculators, grant-readiness checklists, pipeline tracking, deadline alerts, and verified official .gov program references.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),

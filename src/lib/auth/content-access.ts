@@ -8,7 +8,9 @@ import type {
   ServiceProviderDTO,
 } from "@/types/cat01-discovery";
 
-export const FREE_PREVIEW_LIMIT = 5;
+export const DEFAULT_DISCOVERY_LIMIT = 18;
+export const MAX_DISCOVERY_LIMIT = 36;
+export const MAX_DISCOVERY_PAGES = 500;
 
 export function hasPaidPlanAccess(user: AuthUserDTO | null): boolean {
   const tier = getEffectivePlanTier(user);
@@ -22,13 +24,16 @@ export interface PreviewWindowResult {
   maxPages: number;
 }
 
+/**
+ * Public opportunity & local help discovery is completely unrestricted across
+ * all tiers; page size adapts cleanly within safe query bounds.
+ */
 export function resolvePreviewWindow(params: {
   requestedPage: number;
   requestedLimit: number;
   user: AuthUserDTO | null;
   kind?: "finder" | "localHelp";
 }): PreviewWindowResult {
-  const isPaid = hasPaidPlanAccess(params.user);
   const entitlements = getPlanEntitlements(getEffectivePlanTier(params.user));
 
   const configuredMaxPerPage =
@@ -40,27 +45,16 @@ export function resolvePreviewWindow(params: {
       ? entitlements.localHelpMaxPages
       : entitlements.finderMaxPages;
 
-  if (!isPaid) {
-    return {
-      page: 1,
-      limit: FREE_PREVIEW_LIMIT,
-      isLockedPreview: true,
-      maxPages: 1,
-    };
-  }
-
-  const maxPerPage = Math.max(1, configuredMaxPerPage);
+  const maxPerPage = Math.max(DEFAULT_DISCOVERY_LIMIT, configuredMaxPerPage, MAX_DISCOVERY_LIMIT);
+  const maxPages = Math.max(configuredMaxPages, MAX_DISCOVERY_PAGES);
   const safeLimit = Math.min(Math.max(1, params.requestedLimit), maxPerPage);
-  const safePage =
-    configuredMaxPages > 0
-      ? Math.min(Math.max(1, params.requestedPage), configuredMaxPages)
-      : Math.max(1, params.requestedPage);
+  const safePage = Math.min(Math.max(1, params.requestedPage), maxPages);
 
   return {
     page: safePage,
     limit: safeLimit,
     isLockedPreview: false,
-    maxPages: configuredMaxPages,
+    maxPages,
   };
 }
 
@@ -71,139 +65,45 @@ export function buildLockedPreviewPagination(params: {
   totalPages: number;
   user: AuthUserDTO | null;
 }) {
-  const isLocked = !hasPaidPlanAccess(params.user);
-  const effectiveTotalPages = isLocked ? Math.min(1, params.totalPages) : params.totalPages;
-  const shownCount = isLocked
-    ? Math.min(FREE_PREVIEW_LIMIT, params.total)
-    : params.total;
-
+  const effectiveTotalPages = Math.max(0, params.totalPages);
   return {
-    page: isLocked ? 1 : params.page,
-    limit: isLocked ? FREE_PREVIEW_LIMIT : params.limit,
+    page: params.page,
+    limit: params.limit,
     total: params.total,
     totalPages: effectiveTotalPages,
-    shownCount,
-    hiddenCount: Math.max(0, params.total - shownCount),
-    hasNextPage: !isLocked && params.page < effectiveTotalPages,
-    hasPrevPage: !isLocked && params.page > 1,
+    shownCount: params.total,
+    hiddenCount: 0,
+    hasNextPage: params.page < effectiveTotalPages,
+    hasPrevPage: params.page > 1,
     isGuestPreview: !params.user,
-    isLockedPreview: isLocked,
+    isLockedPreview: false,
   };
 }
 
-/**
- * Strips comprehensive filter parameters on the server for guests and unpaid
- * free users so hand-crafted URLs or API requests cannot bypass the locked
- * filter bar. Only `q` (which passes through the 1-time trial search gate) is preserved.
- */
 export function sanitizeDiscoveryParamsForTier(
-  raw: Record<string, string | undefined>,
-  user: AuthUserDTO | null
+  raw: Record<string, string | undefined>
 ): Record<string, string | undefined> {
-  if (hasPaidPlanAccess(user)) {
-    return raw;
-  }
-
-  const sanitized: Record<string, string | undefined> = {
-    page: "1",
-    limit: String(FREE_PREVIEW_LIMIT),
-  };
-
-  if (typeof raw.q === "string" && raw.q.trim().length > 0) {
-    sanitized.q = raw.q.trim().slice(0, 120);
-  }
-
-  return sanitized;
+  return raw;
 }
 
 export function redactOpportunityListItem<T extends OpportunityListItemDTO>(
-  item: T,
-  user: AuthUserDTO | null
+  item: T
 ): T {
-  if (hasPaidPlanAccess(user)) {
-    return item;
-  }
-
-  return {
-    ...item,
-    summary: null,
-    officialApplicationUrl: null,
-    officialSourceUrl: "",
-    keyFacts: [],
-    tags: [],
-    isLockedPreview: true,
-  };
+  return item.isLockedPreview ? { ...item, isLockedPreview: false } : item;
 }
 
 export function redactServiceProvider<T extends ServiceProviderDTO>(
-  provider: T,
-  user: AuthUserDTO | null
+  provider: T
 ): T {
-  if (hasPaidPlanAccess(user)) {
-    return provider;
-  }
-
-  return {
-    ...provider,
-    geography: {
-      state: provider.geography.state,
-      county: provider.geography.county,
-      city: null,
-      zip: null,
-      address: null,
-    },
-    phone: null,
-    notes: null,
-    officialUrl: "",
-    isLockedPreview: true,
-  };
+  return provider.isLockedPreview
+    ? { ...provider, isLockedPreview: false }
+    : provider;
 }
 
 export function redactOpportunityDetail(
-  detail: OpportunityDetailDTO,
-  user: AuthUserDTO | null
+  detail: OpportunityDetailDTO
 ): OpportunityDetailDTO {
-  if (hasPaidPlanAccess(user)) {
-    return detail;
-  }
-
-  const eligibilityRulesCount =
-    (detail.eligibility?.criteria?.length ?? 0) +
-    (detail.eligibility?.incomeRequirements ? 1 : 0) +
-    (detail.eligibility?.summary ? 1 : 0);
-
-  return {
-    ...detail,
-    summary: detail.summary,
-    description: null,
-    eligibility: detail.eligibility?.summary
-      ? {
-          summary: detail.eligibility.summary,
-          criteria: [],
-          incomeRequirements: null,
-        }
-      : null,
-    requiredDocuments: [],
-    applicationProcedure: [],
-    structuredTables: [],
-    notices: [],
-    categorySpecificData: null,
-    officialApplicationUrl: null,
-    officialSourceUrl: "",
-    keyFacts: [],
-    tags: detail.tags ?? [],
-    linkedProviders: [],
-    alnFunding: [],
-    relatedAlerts: [],
-    isLockedPreview: true,
-    lockedCounts: {
-      docsCount: detail.requiredDocuments.length,
-      stepsCount: detail.applicationProcedure.length,
-      rulesCount: eligibilityRulesCount,
-      tablesCount: detail.structuredTables.length,
-      providersCount: detail.linkedProviders.length,
-    },
-  };
+  return detail.isLockedPreview ? { ...detail, isLockedPreview: false } : detail;
 }
 
 export function redactCategoryListingData<
@@ -212,39 +112,12 @@ export function redactCategoryListingData<
     items: TItem[];
     pagination: PaginationMeta;
   }
->(data: TData, user: AuthUserDTO | null): TData {
-  if (hasPaidPlanAccess(user)) {
-    return data;
-  }
-
-  const cappedItems = data.items
-    .slice(0, FREE_PREVIEW_LIMIT)
-    .map((item) => redactOpportunityListItem(item, user));
-
-  const realTotalPages = Math.max(
-    1,
-    data.pagination.totalPages ||
-      Math.ceil(data.pagination.total / FREE_PREVIEW_LIMIT)
-  );
-  const currentPage = Math.min(
-    Math.max(1, data.pagination.page),
-    realTotalPages
-  );
-
+>(data: TData): TData {
   return {
     ...data,
-    items: cappedItems,
     pagination: {
-      page: currentPage,
-      limit: FREE_PREVIEW_LIMIT,
-      total: data.pagination.total,
-      totalPages: realTotalPages,
-      shownCount: cappedItems.length,
-      hiddenCount: Math.max(0, data.pagination.total - cappedItems.length),
-      hasNextPage: currentPage < realTotalPages,
-      hasPrevPage: currentPage > 1,
-      isGuestPreview: !user,
-      isLockedPreview: true,
+      ...data.pagination,
+      isLockedPreview: false,
     },
   };
 }
@@ -255,24 +128,12 @@ export function redactProviderListingData<
     items: TProvider[];
     pagination: PaginationMeta;
   }
->(data: TData, user: AuthUserDTO | null): TData {
-  if (hasPaidPlanAccess(user)) {
-    return data;
-  }
-
-  const cappedItems = data.items
-    .slice(0, FREE_PREVIEW_LIMIT)
-    .map((provider) => redactServiceProvider(provider, user));
-
+>(data: TData): TData {
   return {
     ...data,
-    items: cappedItems,
-    pagination: buildLockedPreviewPagination({
-      page: 1,
-      limit: FREE_PREVIEW_LIMIT,
-      total: data.pagination.total,
-      totalPages: data.pagination.totalPages,
-      user,
-    }),
+    pagination: {
+      ...data.pagination,
+      isLockedPreview: false,
+    },
   };
 }

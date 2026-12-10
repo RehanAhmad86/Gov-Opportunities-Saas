@@ -27,7 +27,7 @@ const TABS: Array<{ id: DashboardTabKey; label: string; href: string }> = [
   { id: "pipeline", label: "My Pipeline", href: "/dashboard/pipeline" },
   {
     id: "calculators",
-    label: "Saved Checks & Stacking",
+    label: "Saved Checks & Rules",
     href: "/dashboard/calculators",
   },
   { id: "readiness", label: "Doc Readiness & UEI", href: "/dashboard/readiness" },

@@ -1,8 +1,6 @@
 "use client";
 
 import { AccessGateHydrator, useAccessGate } from "@/components/auth/AccessGateContext";
-import GatedCategoryPreviewBrowser from "@/components/categories/GatedCategoryPreviewBrowser";
-import GatedCategoryProvidersPreview from "@/components/categories/GatedCategoryProvidersPreview";
 import type { SearchTrialStatusDTO } from "@/lib/auth/search-gate";
 
 import Link from "next/link";
@@ -53,6 +51,7 @@ interface Cat12WorkspaceProps {
     alnFunding: AlnFundingDTO[];
   };
   initialLockedPreview?: boolean;
+  initialIsPaid?: boolean;
   initialIsGuest?: boolean;
   initialSearchTrial?: SearchTrialStatusDTO;
   initialSearchBlocked?: boolean;
@@ -65,12 +64,11 @@ export default function Cat12Workspace({
   initialOpportunities,
   initialProviders,
   initialAlerts,
-  initialLockedPreview = false,
+  initialIsPaid = false,
   initialIsGuest = true,
   initialSearchTrial,
   initialSearchBlocked = false,
 }: Cat12WorkspaceProps) {
-  const isLocked = Boolean(initialLockedPreview || initialOpportunities.pagination.isLockedPreview);
   const [activeTab, setActiveTab] = useState<Cat12Tab>(initialTab);
   const [blsSnapshot, setBlsSnapshot] =
     useState<BlsStateUiSnapshot>(initialBlsSnapshot);
@@ -178,7 +176,7 @@ export default function Cat12Workspace({
   return (
     <section className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <AccessGateHydrator
-        isPaid={!isLocked}
+        isPaid={initialIsPaid}
         isGuest={initialIsGuest}
         searchTrial={initialSearchTrial}
         searchBlocked={initialSearchBlocked}
@@ -308,16 +306,6 @@ export default function Cat12Workspace({
       </div>
 
       {activeTab === "programmes" && (
-        isLocked ? (
-        <GatedCategoryPreviewBrowser
-          endpoint="/api/cat-12/opportunities"
-          currentPath="/grants/categories/employment-and-unemployment"
-          resourceLabel="programs & official portals"
-          initialItems={initialOpportunities.items}
-          initialPagination={initialOpportunities.pagination}
-          initialQuery={initialOpportunities.filters?.q ?? ""}
-        />
-      ) : (
         <Cat12ProgrammesBrowser
           initialItems={initialOpportunities.items}
           initialPagination={initialOpportunities.pagination}
@@ -325,25 +313,14 @@ export default function Cat12Workspace({
           initialFilters={initialOpportunities.filters}
           onSyncUrlParams={handleOpportunitiesSync}
         />
-      )
       )}
 
       {activeTab === "providers" && (
-        isLocked ? (
-        <GatedCategoryProvidersPreview
-          endpoint="/api/cat-12/providers"
-          currentPath="/grants/categories/employment-and-unemployment"
-          resourceLabel="local offices & agencies"
-          initialItems={initialProviders.items}
-          initialPagination={initialProviders.pagination}
-        />
-      ) : (
         <Cat12ProvidersDirectory
           initialItems={initialProviders.items}
           initialPagination={initialProviders.pagination}
           initialFacets={initialProviders.facets}
         />
-      )
       )}
 
       {activeTab === "alerts" && (

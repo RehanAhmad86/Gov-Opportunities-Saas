@@ -44,7 +44,7 @@ export default function LoginPage({
     <AuthShell
       badge="Member Sign-In"
       title="Welcome back to GrabGrant."
-      subtitle="Sign in with your email or phone to view saved grants, checklists, and official portals."
+      subtitle="Sign in with your email or phone to view your saved pipeline, eligibility checks, and alert settings."
     >
       <Suspense
         fallback={

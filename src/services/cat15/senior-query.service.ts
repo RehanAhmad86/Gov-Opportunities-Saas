@@ -711,7 +711,7 @@ export async function evaluateSeniorQuickCheck(params: {
   if (params.age < 65) {
     deductionNote = "Enhanced $6,000 Senior Deduction requires age 65+ by Dec 31 of the tax year.";
   } else if (params.filingStatus === "mfs") {
-    deductionNote = "Not eligible: Married Filing Separately (MFS) returns are excluded under OBBBA Schedule 1-A.";
+    deductionNote = "Outside statutory rule: Married Filing Separately (MFS) returns are excluded under OBBBA Schedule 1-A.";
   } else {
     const mfjMax = params.bothSpouses65Plus === false ? 6000 : 12000;
     const baseMax = params.filingStatus === "mfj" ? mfjMax : 6000;
@@ -722,7 +722,7 @@ export async function evaluateSeniorQuickCheck(params: {
     const fullPhaseoutAt = threshold + Math.ceil(baseMax / 0.06);
     deductionNote =
       deduction === baseMax
-        ? `Full $${baseMax.toLocaleString("en-US")} OBBBA Schedule 1-A Senior Deduction eligible (stacks on top of regular & age-65+ standard deductions).`
+        ? `Within full $${baseMax.toLocaleString("en-US")} OBBBA Schedule 1-A Senior Deduction bracket per published IRS rule (separate from standard age-65+ deductions; confirm with IRS guidance).`
         : deduction > 0
           ? `Phased-down OBBBA Senior Deduction estimated at $${deduction.toLocaleString("en-US")} (6% phaseout above $${threshold.toLocaleString("en-US")} MAGI).`
           : `Phased out at MAGI above $${fullPhaseoutAt.toLocaleString("en-US")}.`;

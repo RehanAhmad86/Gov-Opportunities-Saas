@@ -156,14 +156,14 @@ export default function Cat09ProgrammesBrowser({
           error?: string;
         };
         if (!res.ok || !data.ok || !data.items || !data.pagination || !data.facets) {
-          throw new Error(data.error ?? "Failed to fetch legal aid listings.");
+          throw new Error(data.error ?? "Failed to fetch legal aid programs.");
         }
         setItems(data.items);
         setPagination(data.pagination);
         setFacets(data.facets);
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
-        setErrorMsg(err instanceof Error ? err.message : "Failed to load listings.");
+        setErrorMsg(err instanceof Error ? err.message : "Failed to load programs.");
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }
@@ -508,7 +508,7 @@ export default function Cat09ProgrammesBrowser({
             }
             className="w-full rounded-xl border border-[#d4c1aa] bg-[#faf6f0] px-2.5 py-1.5 text-xs text-[#1f140e]"
           >
-            <option value="">All Listings</option>
+            <option value="">All Record Types</option>
             {Object.entries(CAT09_ENTITY_LABELS).map(([k, lbl]) => (
               <option key={k} value={k}>
                 {lbl}

@@ -139,14 +139,14 @@ export default function Cat16ProgrammesBrowser({
           error?: string;
         };
         if (!res.ok || !data.ok || !data.items || !data.pagination || !data.facets) {
-          throw new Error(data.error ?? "Failed to fetch disability & veteran listings.");
+          throw new Error(data.error ?? "Failed to fetch disability & veteran programs.");
         }
         setItems(data.items);
         setPagination(data.pagination);
         setFacets(data.facets);
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
-        setErrorMsg(err instanceof Error ? err.message : "Failed to load listings.");
+        setErrorMsg(err instanceof Error ? err.message : "Failed to load programs.");
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }

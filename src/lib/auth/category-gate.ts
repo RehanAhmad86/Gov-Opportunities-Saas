@@ -1,16 +1,7 @@
-import { cookies, headers } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
+import { hasPaidPlanAccess } from "@/lib/auth/content-access";
 import {
-  FREE_PREVIEW_LIMIT,
-  hasPaidPlanAccess,
-  redactCategoryListingData,
-  redactProviderListingData,
-  sanitizeDiscoveryParamsForTier,
-} from "@/lib/auth/content-access";
-import {
-  attachGuestSearchCookie,
   checkAndConsumeTrialSearch,
-  GUEST_SEARCH_COOKIE_NAME,
   type SearchTrialStatusDTO,
 } from "@/lib/auth/search-gate";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -58,68 +49,18 @@ export async function handleGatedCategoryOpportunitiesRequest<
   errorLabel: string;
 }): Promise<NextResponse> {
   try {
-    const user = (await getCurrentUser(params.request))?.user ?? null;
-    const isPaid = hasPaidPlanAccess(user);
     const raw = searchParamsToRecord(params.request.nextUrl.searchParams);
-    const effectiveRaw = sanitizeDiscoveryParamsForTier(raw, user);
-    if (!isPaid && raw.page) {
-      const parsedPage = Number.parseInt(raw.page, 10);
-      if (Number.isFinite(parsedPage) && parsedPage > 1) {
-        effectiveRaw.page = String(Math.min(parsedPage, 500));
-      }
-    }
-    const filters = params.parseFilters(effectiveRaw);
+    const filters = params.parseFilters(raw);
+    const searchGate = await checkAndConsumeTrialSearch();
+    const result = await params.queryFn(filters);
 
-    if (!isPaid) {
-      filters.limit = FREE_PREVIEW_LIMIT;
-      filters.page = Math.min(Math.max(1, filters.page), 500);
-    }
-
-    const searchGate = await checkAndConsumeTrialSearch({
-      query: filters.q ?? "",
-      user,
-      guestCookieValue: params.request.cookies.get(GUEST_SEARCH_COOKIE_NAME)?.value,
-      headerSource: params.request.headers,
-    });
-
-    if (!searchGate.allowed) {
-      const blockedRes = NextResponse.json(
-        {
-          ok: false,
-          code: "SEARCH_TRIAL_USED",
-          error:
-            "Your 1 free trial search has already been used. Unlock a plan for unlimited searches and full program filters.",
-          searchTrial: searchGate.status,
-          isLockedPreview: true,
-        },
-        { status: 403 }
-      );
-      if (!user) {
-        attachGuestSearchCookie(
-          blockedRes,
-          searchGate.status.used,
-          params.request
-        );
-      }
-      return blockedRes;
-    }
-
-    const rawResult = await params.queryFn(filters);
-    const result = redactCategoryListingData(rawResult, user);
-
-    const response = NextResponse.json({
+    return NextResponse.json({
       ok: true,
       filters,
       ...result,
-      isLockedPreview: !isPaid,
+      isLockedPreview: false,
       searchTrial: searchGate.status,
     });
-
-    if (!user && searchGate.consumedNow) {
-      attachGuestSearchCookie(response, searchGate.status.used, params.request);
-    }
-
-    return response;
   } catch (err) {
     console.error(`[GET ${params.errorLabel}]`, err);
     return NextResponse.json(
@@ -143,61 +84,17 @@ export async function handleGatedCategoryProvidersRequest<
   errorLabel: string;
 }): Promise<NextResponse> {
   try {
-    const user = (await getCurrentUser(params.request))?.user ?? null;
-    const isPaid = hasPaidPlanAccess(user);
     const raw = searchParamsToRecord(params.request.nextUrl.searchParams);
-    const effectiveRaw = sanitizeDiscoveryParamsForTier(raw, user);
-    const parsed = params.parseQuery(effectiveRaw);
+    const parsed = params.parseQuery(raw);
+    const searchGate = await checkAndConsumeTrialSearch();
+    const result = await params.queryFn(parsed);
 
-    if (!isPaid) {
-      parsed.page = 1;
-      parsed.limit = FREE_PREVIEW_LIMIT;
-    }
-
-    const searchGate = await checkAndConsumeTrialSearch({
-      query: parsed.q ?? "",
-      user,
-      guestCookieValue: params.request.cookies.get(GUEST_SEARCH_COOKIE_NAME)?.value,
-      headerSource: params.request.headers,
-    });
-
-    if (!searchGate.allowed) {
-      const blockedRes = NextResponse.json(
-        {
-          ok: false,
-          code: "SEARCH_TRIAL_USED",
-          error:
-            "Your 1 free trial search has already been used. Unlock a plan for unlimited local help directory searches.",
-          searchTrial: searchGate.status,
-          isLockedPreview: true,
-        },
-        { status: 403 }
-      );
-      if (!user) {
-        attachGuestSearchCookie(
-          blockedRes,
-          searchGate.status.used,
-          params.request
-        );
-      }
-      return blockedRes;
-    }
-
-    const rawResult = await params.queryFn(parsed);
-    const result = redactProviderListingData(rawResult, user);
-
-    const response = NextResponse.json({
+    return NextResponse.json({
       ok: true,
       ...result,
-      isLockedPreview: !isPaid,
+      isLockedPreview: false,
       searchTrial: searchGate.status,
     });
-
-    if (!user && searchGate.consumedNow) {
-      attachGuestSearchCookie(response, searchGate.status.used, params.request);
-    }
-
-    return response;
   } catch (err) {
     console.error(`[GET ${params.errorLabel}]`, err);
     return NextResponse.json(
@@ -223,43 +120,17 @@ export async function prepareGatedCategorySsrContext<
 }> {
   const user = (await getCurrentUser())?.user ?? null;
   const isPaid = hasPaidPlanAccess(user);
-  const cookieStore = await cookies();
-  const headerStore = await headers();
-
   const raw = searchParamsToRecord(params.searchParams);
-  const effectiveRaw = sanitizeDiscoveryParamsForTier(raw, user);
-  if (!isPaid && raw.page) {
-    const parsedPage = Number.parseInt(raw.page, 10);
-    if (Number.isFinite(parsedPage) && parsedPage > 1) {
-      effectiveRaw.page = String(Math.min(parsedPage, 500));
-    }
-  }
-  const filters = params.parseFilters(effectiveRaw);
-
-  if (!isPaid) {
-    filters.limit = FREE_PREVIEW_LIMIT;
-    filters.page = Math.min(Math.max(1, filters.page), 500);
-  }
-
-  const searchGate = await checkAndConsumeTrialSearch({
-    query: filters.q ?? "",
-    user,
-    guestCookieValue: cookieStore.get(GUEST_SEARCH_COOKIE_NAME)?.value,
-    headerSource: headerStore,
-  });
-
-  const searchBlocked = Boolean(filters.q && !searchGate.allowed);
-  if (searchBlocked) {
-    filters.q = "";
-  }
+  const filters = params.parseFilters(raw);
+  const searchGate = await checkAndConsumeTrialSearch();
 
   return {
     user,
     isPaid,
     isGuest: !user,
     filters,
-    providerLimit: isPaid ? 18 : FREE_PREVIEW_LIMIT,
+    providerLimit: 18,
     searchTrial: searchGate.status,
-    searchBlocked,
+    searchBlocked: false,
   };
 }

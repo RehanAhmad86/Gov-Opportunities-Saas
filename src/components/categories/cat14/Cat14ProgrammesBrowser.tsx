@@ -137,14 +137,14 @@ export default function Cat14ProgrammesBrowser({
           error?: string;
         };
         if (!res.ok || !data.ok || !data.items || !data.pagination || !data.facets) {
-          throw new Error(data.error ?? "Failed to fetch environmental listings.");
+          throw new Error(data.error ?? "Failed to fetch environmental programs.");
         }
         setItems(data.items);
         setPagination(data.pagination);
         setFacets(data.facets);
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
-        setErrorMsg(err instanceof Error ? err.message : "Failed to load listings.");
+        setErrorMsg(err instanceof Error ? err.message : "Failed to load programs.");
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }
@@ -682,7 +682,7 @@ export default function Cat14ProgrammesBrowser({
             <span>
               Showing <strong>{items.length}</strong> of{" "}
               <strong>{pagination.total}</strong> verified EPA, Conservation &amp; Water
-              listings
+              programs
             </span>
             {loading && (
               <span className="font-medium text-[#764827]">Refreshing...</span>
@@ -692,7 +692,7 @@ export default function Cat14ProgrammesBrowser({
           {items.length === 0 ? (
             <div className="rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-10 text-center">
               <p className="text-base font-semibold text-[#1f140e]">
-                No environmental or water-rebate listings match those filters
+                No environmental or water-rebate programs match those filters
               </p>
               <p className="mt-1 text-xs text-[#645042]">
                 Try clearing state-only mode or domain constraints.

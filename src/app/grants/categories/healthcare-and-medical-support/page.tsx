@@ -140,12 +140,13 @@ async function Cat03LiveBody({
           initialTab={initialTab}
           stats={stats}
           initialOpportunities={{
-            ...redactCategoryListingData(initialOpportunities, gateCtx.user),
+            ...redactCategoryListingData(initialOpportunities),
             filters: initialFilters,
           }}
-          initialProviders={redactProviderListingData(initialProviders, gateCtx.user)}
+          initialProviders={redactProviderListingData(initialProviders)}
           initialAlerts={initialAlerts}
-          initialLockedPreview={!gateCtx.isPaid}
+          initialLockedPreview={false}
+          initialIsPaid={gateCtx.isPaid}
           initialIsGuest={gateCtx.isGuest}
           initialSearchTrial={gateCtx.searchTrial}
           initialSearchBlocked={gateCtx.searchBlocked}
@@ -176,7 +177,7 @@ export default function HealthcareMedicalPage(
 
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-950/60 px-3 py-1 text-[11px] font-semibold text-emerald-200">
                 <ShieldCheckIcon size={13} />
-                <span>Verified US Agency Directory</span>
+                <span>Verified Official Programs</span>
               </span>
             </div>
 
@@ -186,7 +187,7 @@ export default function HealthcareMedicalPage(
                 <span>Medicaid · CHIP · ACA · HRSA Clinics · Dental · Mental Health</span>
               </div>
               <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#fbf7f2] sm:text-4xl">
-                Healthcare &amp; Medical Support Directory
+                Healthcare &amp; Medical Support Programs
               </h1>
               <p className="mt-2 text-sm leading-relaxed text-[#decbb7] sm:text-base">
                 Explore 50-state + DC Medicaid &amp; CHIP % FPL limits, Medicare Extra

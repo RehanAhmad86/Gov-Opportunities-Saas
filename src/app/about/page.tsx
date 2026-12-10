@@ -14,9 +14,9 @@ import {
 
 export const metadata: Metadata = buildPublicPageMetadata({
   pathname: "/about",
-  title: "About GrabGrant & Our Data Standards",
+  title: "About GrabGrant — Eligibility & Grant-Readiness SaaS",
   description:
-    "Learn how GrabGrant organizes US federal, state, and local grant and aid programs with verified .gov links and transparent labeling.",
+    "Learn how GrabGrant builds independent US eligibility-estimation calculators, grant-readiness checklists, pipeline trackers, and verified official .gov program references.",
 });
 
 export default function AboutPage() {
@@ -26,9 +26,9 @@ export default function AboutPage() {
         data={buildWebOrCollectionPageJsonLd({
           pageType: "WebPage",
           pathname: "/about",
-          name: "About GrabGrant & Our Data Standards",
+          name: "About GrabGrant — Eligibility & Grant-Readiness SaaS",
           description:
-            "Learn how GrabGrant organizes US federal, state, and local grant and aid programs with verified .gov links and transparent labeling.",
+            "Learn how GrabGrant builds independent US eligibility-estimation calculators, grant-readiness checklists, pipeline trackers, and verified official .gov program references.",
           breadcrumbs: [
             { name: "Home", pathname: "/" },
             { name: "About GrabGrant", pathname: "/about" },
@@ -41,15 +41,16 @@ export default function AboutPage() {
         <div className="mx-auto max-w-4xl">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-[#5c3e2a] bg-[#332217] px-3 py-1 text-xs font-semibold text-[#e7ba8c]">
             <ShieldCheckIcon size={13} />
-            <span>Independent US Discovery Platform</span>
+            <span>Independent Eligibility &amp; Grant-Readiness SaaS</span>
           </div>
           <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#fbf7f2] sm:text-4xl">
             About GrabGrant
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#decbb7] sm:text-base">
-            GrabGrant helps US households, students, seniors, veterans, small
-            businesses, and nonprofits navigate federal, state, and local grants
-            and public assistance programs in plain English.
+            GrabGrant is an independent eligibility-estimation and grant-readiness
+            SaaS workflow platform helping US households, students, seniors, veterans,
+            small businesses, and nonprofits calculate published thresholds, prepare
+            documents, and track official deadlines.
           </p>
         </div>
       </section>

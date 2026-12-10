@@ -228,8 +228,8 @@ function PipelineItemEditor({
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span>
-                Unlock Appeal Windows &amp; Free Legal Aid routing for denied
-                grants.
+                Basic ($19+) workspace plans add Denial Appeal Window timelines and
+                Free Legal Aid links for tracked programs.
               </span>
               <Link href="/grants/pricing" className="font-semibold text-[#8a572a] underline">
                 View Plans →

@@ -42,7 +42,7 @@ export default function EditorialPolicyPage() {
             Editorial Policy &amp; Source Verification
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#decbb7] sm:text-base">
-            Every assistance listing, eligibility calculator, and deadline alert on
+            Every program reference, eligibility estimator, and deadline alert on
             GrabGrant follows strict source-provenance and US regulatory
             accuracy rules.
           </p>
@@ -57,7 +57,7 @@ export default function EditorialPolicyPage() {
           <p className="mt-2.5 text-sm leading-relaxed text-[#3f2d22]">
             We prioritize official US federal domains (<span className="font-mono">.gov</span>),
             state government portals, municipal housing and workforce agencies, and
-            vetted nonprofit directories (such as 211 networks, LSC legal aid, and IRS
+            vetted nonprofit resources (such as 211 networks, LSC legal aid, and IRS
             Form 990 records). Core ingestion feeds draw from Grants.gov,
             FederalRegister.gov, USAspending.gov, SAM.gov, OpenFEMA, ASPE Poverty
             Guidelines, and NREL/DOE datasets.
@@ -95,11 +95,13 @@ export default function EditorialPolicyPage() {
             4. No Legal or Tax Advice &amp; Independence Disclosure
           </h2>
           <p className="mt-2.5 text-sm leading-relaxed text-[#3f2d22]">
-            GrabGrant is an independent private platform and is not affiliated with
-            any U.S. government agency. Content is provided for informational guidance
-            only; official administering agencies retain sole authority over
-            eligibility determinations and funding awards. To request a correction,
-            write to{" "}
+            GrabGrant is an independent private SaaS platform and is not affiliated with
+            any U.S. government agency. Content and rule-based calculator estimates are
+            provided strictly for informational reference and grant-readiness workflow
+            organization—not as tax, legal, or financial advice, nor as recommendations
+            on what to claim or combine. Official administering agencies retain sole
+            authority over eligibility determinations and funding awards. To request a
+            correction, write to{" "}
             <a
               href="mailto:support@grabgrant.com"
               className="font-semibold text-[#5c371d] underline underline-offset-2"

@@ -200,7 +200,7 @@ export default function ReadinessWorkspace({
               href="/grants/pricing?plan=premium"
               className="rounded-full bg-[#b3743c] px-4 py-1.5 text-xs font-semibold text-[#ffffff]"
             >
-              Unlock on Premium ($49) →
+              Included on Premium ($49) →
             </Link>
           ) : null}
         </div>

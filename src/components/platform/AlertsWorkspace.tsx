@@ -5,8 +5,6 @@ import {
   AccessGateHydrator,
   useAccessGate,
 } from "@/components/auth/AccessGateContext";
-import BlurredMoreResultsGrid from "@/components/auth/BlurredMoreResultsGrid";
-import LockedSearchAndFilterBar from "@/components/auth/LockedSearchAndFilterBar";
 import OpportunityCard from "@/components/opportunities/OpportunityCard";
 import {
   CalendarIcon,
@@ -40,6 +38,7 @@ interface AlertsWorkspaceProps {
   totalAlnUsd: number;
   totalAlnRows: number;
   initialLockedPreview?: boolean;
+  initialIsPaid?: boolean;
   initialIsGuest?: boolean;
   initialSearchTrial?: SearchTrialStatusDTO;
   initialSearchBlocked?: boolean;
@@ -55,12 +54,12 @@ export default function AlertsWorkspace({
   totalAlnUsd,
   totalAlnRows,
   initialLockedPreview = false,
+  initialIsPaid = false,
   initialIsGuest = true,
   initialSearchTrial,
   initialSearchBlocked = false,
 }: AlertsWorkspaceProps) {
-  const { syncAccessState, openUnlockModal } = useAccessGate();
-  const [lockedPreview, setLockedPreview] = useState(initialLockedPreview);
+  const { syncAccessState } = useAccessGate();
   const [tab, setTab] = useState<"deadlines" | "notices" | "funding">("deadlines");
   const [deadlines, setDeadlines] = useState(initialDeadlines);
   const [alerts, setAlerts] = useState(initialAlerts);
@@ -79,7 +78,6 @@ export default function AlertsWorkspace({
   );
 
   useEffect(() => {
-    if (lockedPreview) return;
     const t = setTimeout(() => {
       setQ((prev) => {
         if (prev === searchInput) return prev;
@@ -88,7 +86,7 @@ export default function AlertsWorkspace({
       });
     }, 280);
     return () => clearTimeout(t);
-  }, [searchInput, lockedPreview]);
+  }, [searchInput]);
 
   useEffect(() => {
     if (isFirst.current) {
@@ -123,23 +121,11 @@ export default function AlertsWorkspace({
         if (json.searchTrial) {
           syncAccessState({ searchTrial: json.searchTrial });
         }
-        if (res.status === 403 && json.code === "SEARCH_TRIAL_USED") {
-          openUnlockModal({
-            headline: "Your 1 free trial search has been used",
-            subline:
-              json.error ||
-              "Unlock unlimited deadline and policy notice searches.",
-          });
-          return;
-        }
         if (res.ok && json.ok) {
           if (json.upcomingDeadlines) setDeadlines(json.upcomingDeadlines);
           if (json.alerts) setAlerts(json.alerts);
           if (json.pagination) setPagination(json.pagination);
           if (json.topAlnFunding) setAlns(json.topAlnFunding);
-          if (typeof json.isLockedPreview === "boolean") {
-            setLockedPreview(json.isLockedPreview);
-          }
         }
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
@@ -150,12 +136,12 @@ export default function AlertsWorkspace({
 
     void load();
     return () => ctrl.abort();
-  }, [catFilter, agencyFilter, q, page, openUnlockModal, syncAccessState]);
+  }, [catFilter, agencyFilter, q, page, syncAccessState]);
 
   return (
     <section className="mx-auto w-full max-w-7xl space-y-5 px-4 py-7 sm:px-6 lg:px-8">
       <AccessGateHydrator
-        isPaid={!initialLockedPreview}
+        isPaid={initialIsPaid || !initialLockedPreview}
         isGuest={initialIsGuest}
         searchTrial={initialSearchTrial}
         searchBlocked={initialSearchBlocked}
@@ -208,22 +194,7 @@ export default function AlertsWorkspace({
       </div>
 
       {/* Shared Filters */}
-      {lockedPreview ? (
-        <LockedSearchAndFilterBar
-          searchInput={searchInput}
-          onSearchInputChange={setSearchInput}
-          onSubmitSearch={() => {
-            setPage(1);
-            setQ(searchInput.trim());
-          }}
-          loading={loading}
-          placeholder="Try 1 free search across upcoming deadlines and Federal notices..."
-          lockedFilterChips={["Category Domain", "Federal Agency", "Full Notice Links"]}
-          totalCount={pagination.total}
-          shownCount={alerts.length}
-        />
-      ) : (
-        <div className="rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-4">
+      <div className="rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-4">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           <div className="relative">
             <SearchIcon
@@ -271,8 +242,7 @@ export default function AlertsWorkspace({
             ))}
           </select>
         </div>
-        </div>
-      )}
+      </div>
 
       {tab === "deadlines" && (
         <div className="space-y-5">
@@ -281,12 +251,6 @@ export default function AlertsWorkspace({
               <OpportunityCard key={item.id} item={item} />
             ))}
           </div>
-          {lockedPreview && (
-            <BlurredMoreResultsGrid
-              hiddenCount={Math.max(12, pagination.total - deadlines.length)}
-              resourceLabel="upcoming deadlines & official links"
-            />
-          )}
         </div>
       )}
 

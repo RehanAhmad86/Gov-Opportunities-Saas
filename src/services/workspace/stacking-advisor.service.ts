@@ -37,10 +37,10 @@ export function evaluateUserStackingReport(
   if (loanCountInPipeline > 0) {
     warnings.push({
       id: "loan-vs-grant-mix",
-      severity: "warning",
-      title: `${loanCountInPipeline} repayable loan program(s) in your active pipeline`,
+      severity: "info",
+      title: `${loanCountInPipeline} repayable loan program(s) tracked in your pipeline`,
       detail:
-        "Ensure you exhaust non-repayable grants, rebates, and tax credits first before committing to SBA or student loan debt.",
+        "Informational notice: programs marked as Loans require repayment with interest and follow lender terms rather than non-repayable grant rules.",
     });
   }
 
@@ -52,9 +52,9 @@ export function evaluateUserStackingReport(
           warnings.push({
             id: `fpl-cliff-${calc.id}`,
             severity: "warning",
-            title: `Close to 138% FPL Medicaid / 135% Lifeline boundary (${fplPct}% FPL)`,
+            title: `Saved input sits near 135%–138% FPL statutory thresholds (${fplPct}% FPL)`,
             detail:
-              "Small gross income increases near 135%–138% FPL can affect ACA Medicaid expansion and Lifeline eligibility. Ask about pre-tax retirement or child-care deductions.",
+              "Rule-based threshold reference: federal benchmarks for ACA Medicaid expansion (138% FPL) and FCC Lifeline (135% FPL) lie in this range. Confirm countable income rules directly with the administering state agency.",
           });
         }
       }
@@ -65,9 +65,9 @@ export function evaluateUserStackingReport(
           warnings.push({
             id: `senior-magi-${calc.id}`,
             severity: "info",
-            title: "OBBBA $6,000 Senior Deduction & Medicare IRMAA Watch",
+            title: "Saved input near OBBBA Senior Deduction & Medicare IRMAA thresholds",
             detail:
-              "The $6,000 Schedule 1-A senior bonus phases out above $75,000 single ($150,000 MFJ), and Medicare Part B IRMAA surcharges step up sharply at $109,000 (single) / $218,000 (MFJ) in 2026.",
+              "Rule-based statutory reference: Schedule 1-A ($6,000 bonus) begins phasing out above $75,000 single ($150,000 MFJ), and 2026 Medicare Part B IRMAA brackets begin above $109,000 single ($218,000 MFJ). Confirm tax and Medicare determinations with the IRS or SSA.",
           });
         }
       }
@@ -79,9 +79,9 @@ export function evaluateUserStackingReport(
           warnings.push({
             id: `sga-cliff-${calc.id}`,
             severity: "warning",
-            title: `Monthly earnings exceed 2026 SGA cap ($${sgaLimit}/mo)`,
+            title: `Entered earnings exceed 2026 SGA statutory benchmark ($${sgaLimit}/mo)`,
             detail:
-              "Verify SSA Trial Work Period (TWP) months remaining and Impairment-Related Work Expenses (IRWE) before losing cash SSDI.",
+              "Rule-based threshold reference: entered monthly earnings sit above the 2026 non-blind/blind SGA limit. Official SSA work-incentive determinations (such as Trial Work Period or IRWE) are made solely by the Social Security Administration.",
           });
         }
       }

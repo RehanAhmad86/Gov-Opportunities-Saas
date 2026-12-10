@@ -20,21 +20,21 @@ export default function HeroSection() {
             <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#5c3e2a] bg-[#332217] px-3 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-[#e7ba8c] sm:text-[11px]">
               <LayersIcon size={12} className="shrink-0" />
               <span className="truncate">
-                Federal · All 50 States · County &amp; City
+                Eligibility Estimators · Readiness Checklists · All 50 States
               </span>
             </div>
 
             <h1 className="mt-3 text-[1.65rem] font-semibold leading-[1.18] tracking-tight text-[#fbf7f2] sm:text-4xl sm:leading-[1.12] lg:text-[42px]">
-              Public aid, grants &amp; rebates —{" "}
+              Benefit eligibility &amp; grant readiness —{" "}
               <span className="italic font-normal text-[#e7ba8c]">
-                verified in one place.
+                organized in one workspace.
               </span>
             </h1>
 
             <p className="mt-2.5 max-w-xl text-xs leading-relaxed text-[#decbb7] sm:text-sm md:text-base">
-              Find grants, household assistance, and rebates across all 50 states
-              with simple rules, checklists, and official portals — zero middleman
-              fees.
+              Run 2026–2027 threshold calculators, build document checklists,
+              track application pipelines, and open official .gov portals across
+              all 50 states — zero middleman fees.
             </p>
 
             {/* Clickable Pill CTAs */}

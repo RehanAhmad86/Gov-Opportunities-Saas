@@ -27,7 +27,7 @@ import { buildPublicPageMetadata } from "@/lib/seo/metadata";
 import { buildWebOrCollectionPageJsonLd } from "@/lib/seo/schema";
 
 const BENEFITS_DESCRIPTION =
-  "Explore all GrabGrant services and member benefits: 50-state grant discovery, direct .gov links, 7 eligibility calculators, Grant Pipeline, PDF reports, Benefit Stacking Guide, and deadline alerts.";
+  "Explore all GrabGrant SaaS tools and member benefits: 7 eligibility calculators, Grant Pipeline tracking, printable PDF reports, statutory threshold references, deadline alerts, and custom research requests.";
 
 export const metadata: Metadata = buildPublicPageMetadata({
   pathname: "/benefits",
@@ -229,13 +229,13 @@ export default function BenefitsPage() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-[#764827]">
-                Free Preview vs. Paid Plans
+                Free Access vs. Paid Workspace Plans
               </p>
               <h2
                 id="plan-comparison-heading"
                 className="mt-1 text-xl font-semibold text-[#1f140e]"
               >
-                What Unlocks When You Upgrade
+                Workspace Tools &amp; Automation by Tier
               </h2>
             </div>
             <Link

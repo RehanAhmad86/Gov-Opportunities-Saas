@@ -7,9 +7,6 @@ import {
   AccessGateHydrator,
   useAccessGate,
 } from "@/components/auth/AccessGateContext";
-import BlurredMoreResultsGrid from "@/components/auth/BlurredMoreResultsGrid";
-import GuestPreviewBanner from "@/components/auth/GuestPreviewBanner";
-import LockedSearchAndFilterBar from "@/components/auth/LockedSearchAndFilterBar";
 import OpportunityCard from "@/components/opportunities/OpportunityCard";
 import {
   ChevronLeftIcon,
@@ -34,6 +31,7 @@ interface FinderWorkspaceProps {
   initialPagination: PaginationMeta;
   initialCategoryCounts: Array<{ category: string; count: number }>;
   initialGuestLimited?: boolean;
+  initialIsPaid?: boolean;
   initialIsGuest?: boolean;
   initialSearchTrial?: SearchTrialStatusDTO;
   initialSearchBlocked?: boolean;
@@ -70,18 +68,18 @@ export default function FinderWorkspace({
   initialPagination,
   initialCategoryCounts,
   initialGuestLimited = false,
+  initialIsPaid = false,
   initialIsGuest = true,
   initialSearchTrial,
   initialSearchBlocked = false,
 }: FinderWorkspaceProps) {
   const router = useRouter();
-  const { syncAccessState, openUnlockModal } = useAccessGate();
+  const { syncAccessState } = useAccessGate();
   const [filters, setFilters] = useState<FinderQueryFilters>(initialFilters);
   const [searchInput, setSearchInput] = useState(initialFilters.q);
   const [items, setItems] = useState(initialItems);
   const [pagination, setPagination] = useState(initialPagination);
   const [categoryCounts, setCategoryCounts] = useState(initialCategoryCounts);
-  const [guestLimited, setGuestLimited] = useState(initialGuestLimited);
   const [loading, setLoading] = useState(false);
   const [presetMsg, setPresetMsg] = useState<string | null>(null);
 
@@ -109,15 +107,13 @@ export default function FinderWorkspace({
   }, []);
 
   useEffect(() => {
-    // Unpaid preview users submit search explicitly so typing doesn't burn their 1 trial search
-    if (guestLimited) return;
     const t = setTimeout(() => {
       setFilters((prev) =>
         prev.q === searchInput ? prev : { ...prev, q: searchInput, page: 1 }
       );
     }, 280);
     return () => clearTimeout(t);
-  }, [searchInput, guestLimited]);
+  }, [searchInput]);
 
   useEffect(() => {
     syncUrl(filters);
@@ -161,20 +157,10 @@ export default function FinderWorkspace({
         if (json.searchTrial) {
           syncAccessState({ searchTrial: json.searchTrial });
         }
-        if (res.status === 403 && json.code === "SEARCH_TRIAL_USED") {
-          openUnlockModal({
-            headline: "Your 1 free trial search has been used",
-            subline:
-              json.error ||
-              "Sign up and choose a plan to unlock unlimited searches across all categories.",
-          });
-          return;
-        }
         if (res.ok && json.ok && json.items && json.pagination) {
           setItems(json.items);
           setPagination(json.pagination);
           if (json.categoryCounts) setCategoryCounts(json.categoryCounts);
-          setGuestLimited(Boolean(json.isLockedPreview ?? json.pagination.isLockedPreview));
         }
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
@@ -185,7 +171,7 @@ export default function FinderWorkspace({
 
     void load();
     return () => ctrl.abort();
-  }, [filters, syncUrl, openUnlockModal, syncAccessState]);
+  }, [filters, syncUrl, syncAccessState]);
 
   const categoryNameMap = new Map(
     CATEGORY_REGISTRY.map((c) => [c.code, c])
@@ -194,26 +180,13 @@ export default function FinderWorkspace({
   return (
     <section className="mx-auto w-full max-w-7xl space-y-6 px-4 py-7 sm:px-6 lg:px-8">
       <AccessGateHydrator
-        isPaid={!initialGuestLimited}
+        isPaid={initialIsPaid || !initialGuestLimited}
         isGuest={initialIsGuest}
         searchTrial={initialSearchTrial}
         searchBlocked={initialSearchBlocked}
       />
 
-      {guestLimited ? (
-        <LockedSearchAndFilterBar
-          searchInput={searchInput}
-          onSearchInputChange={setSearchInput}
-          onSubmitSearch={() =>
-            setFilters((prev) => ({ ...prev, q: searchInput.trim(), page: 1 }))
-          }
-          loading={loading}
-          placeholder="Try your 1 free search across all categories (e.g., SNAP, rent, Pell)..."
-          totalCount={pagination.total}
-          shownCount={items.length}
-        />
-      ) : (
-        <div className="rounded-2xl border border-[#d6c5af] bg-[#ffffff] p-5 shadow-xs">
+      <div className="rounded-2xl border border-[#d6c5af] bg-[#ffffff] p-5 shadow-xs">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <div>
             <label
@@ -448,7 +421,6 @@ export default function FinderWorkspace({
           </p>
         ) : null}
         </div>
-      )}
 
       {/* Category Distribution Bar */}
       {categoryCounts.length > 0 && (
@@ -503,22 +475,7 @@ export default function FinderWorkspace({
         </div>
       )}
 
-      {guestLimited && !loading ? (
-        <>
-          <BlurredMoreResultsGrid
-            hiddenCount={Math.max(0, pagination.total - items.length)}
-            resourceLabel="matching programs & official portals"
-          />
-          <GuestPreviewBanner
-            shownCount={items.length}
-            totalMatched={pagination.total}
-            resourceLabel="matching programs"
-            currentPath="/grants/finder"
-          />
-        </>
-      ) : null}
-
-      {pagination.totalPages > 1 && !guestLimited && (
+      {pagination.totalPages > 1 && (
         <div className="flex items-center justify-between rounded-2xl border border-[#e4d8c8] bg-[#ffffff] px-4 py-3 text-sm">
           <span className="text-xs text-[#594436]">
             Page <strong>{pagination.page}</strong> of{" "}

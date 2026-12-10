@@ -117,29 +117,29 @@ export default function PricingWorkspace({
                   ? "Welcome! Your Account Is Ready"
                   : "Unlock Full Member Access"}
               </span>
-              <h2 className="mt-2.5 text-lg font-semibold text-[#fbf7f2] sm:text-xl">
-                Go beyond the 5-program limit and unlock all grants, rules, calculators &amp; portals.
-              </h2>
-              <p className="mt-1 text-xs leading-relaxed text-[#e6d6c3] sm:text-sm">
-                {selfServeBillingEnabled
-                  ? "Pick a plan below to reveal all 50-state listings, local office contacts, pipeline tools, alerts, and clean PDFs right away."
-                  : "Paid memberships are launching soon. Browse upcoming tiers below—free discovery, calculators, and public listings remain available now."}
-              </p>
-            </div>
-            <div className="grid shrink-0 grid-cols-3 gap-2.5 text-center">
-              <div className="rounded-xl border border-[#65452e] bg-[#241811]/70 px-3 py-2">
-                <p className="text-base font-bold text-[#f3cfa4] sm:text-lg">All</p>
-                <p className="text-[11px] text-[#decbb7]">Categories</p>
+                <h2 className="mt-2.5 text-lg font-semibold text-[#fbf7f2] sm:text-xl">
+                  Automate deadline tracking, eligibility math, and application readiness.
+                </h2>
+                <p className="mt-1 text-xs leading-relaxed text-[#e6d6c3] sm:text-sm">
+                  {selfServeBillingEnabled
+                    ? "Browsing public grants and official links is always free. Pick a workspace plan for Grant Pipeline tracking, higher calculator limits, deadline alerts, statutory threshold checks, and printable PDFs."
+                    : "Paid workspace memberships are launching soon. Browse upcoming tiers below—public program browsing and starter calculators remain free now."}
+                </p>
               </div>
-              <div className="rounded-xl border border-[#65452e] bg-[#241811]/70 px-3 py-2">
-                <p className="text-base font-bold text-[#f3cfa4] sm:text-lg">50+</p>
-                <p className="text-[11px] text-[#decbb7]">States &amp; DC</p>
+              <div className="grid shrink-0 grid-cols-3 gap-2.5 text-center">
+                <div className="rounded-xl border border-[#65452e] bg-[#241811]/70 px-3 py-2">
+                  <p className="text-base font-bold text-[#f3cfa4] sm:text-lg">7</p>
+                  <p className="text-[11px] text-[#decbb7]">Calculators</p>
+                </div>
+                <div className="rounded-xl border border-[#65452e] bg-[#241811]/70 px-3 py-2">
+                  <p className="text-base font-bold text-[#f3cfa4] sm:text-lg">PDFs</p>
+                  <p className="text-[11px] text-[#decbb7]">Exports</p>
+                </div>
+                <div className="rounded-xl border border-[#65452e] bg-[#241811]/70 px-3 py-2">
+                  <p className="text-base font-bold text-[#f3cfa4] sm:text-lg">Alerts</p>
+                  <p className="text-[11px] text-[#decbb7]">Calendar Sync</p>
+                </div>
               </div>
-              <div className="rounded-xl border border-[#65452e] bg-[#241811]/70 px-3 py-2">
-                <p className="text-base font-bold text-[#f3cfa4] sm:text-lg">$0</p>
-                <p className="text-[11px] text-[#decbb7]">Broker Fees</p>
-              </div>
-            </div>
           </div>
         </div>
       )}

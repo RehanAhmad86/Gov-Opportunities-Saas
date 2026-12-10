@@ -204,11 +204,11 @@ export default function CalculatorsWorkspace({
         break;
       case "senior": {
         const mspTier = liveSenior.mspQmb100Eligible
-          ? "QMB Eligible (<=100% FPL)"
+          ? "Within QMB Threshold (<=100% FPL)"
           : liveSenior.mspSlmb120Eligible
-            ? "SLMB Eligible (<=120% FPL)"
+            ? "Within SLMB Threshold (<=120% FPL)"
             : liveSenior.mspQi135Eligible
-              ? "QI Eligible (<=135% FPL)"
+              ? "Within QI Threshold (<=135% FPL)"
               : "Above MSP Income Guideline";
         payload = {
           toolId: "senior",
@@ -381,10 +381,12 @@ export default function CalculatorsWorkspace({
         <div className="flex items-start gap-2.5">
           <AlertCircleIcon size={16} className="mt-0.5 shrink-0 text-amber-800" />
           <span>
-            <strong>Official Estimates Only:</strong> Thresholds reflect verified 2026–2027
-            federal guidelines (HHS ASPE, IRS Rev. Proc. 2025-32, SSA, CMS, Dept. of
-            Education <code className="font-mono">GEN-26-01</code>, FEMA, NREL). Always confirm
-            final eligibility on the official <code className="font-mono">.gov</code> portal.
+            <strong>Non-Government, Informational Reference Only:</strong> Estimates apply published
+            2026–2027 statutory schedules (HHS ASPE, IRS Rev. Proc. 2025-32, SSA, CMS, Dept. of
+            Education <code className="font-mono">GEN-26-01</code>, FEMA, NREL) to your inputs.
+            Results are not tax, legal, financial, or benefits advice and do not recommend what to
+            claim or combine. Always confirm eligibility directly on the official{" "}
+            <code className="font-mono">.gov</code> portal.
           </span>
         </div>
 
@@ -557,9 +559,9 @@ export default function CalculatorsWorkspace({
       {/* Save Check & Benefit Stacking Action Bar */}
       <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#d6c5af] bg-[#ffffff] p-4 sm:flex-row sm:items-center">
         <div className="text-xs text-[#594436]">
-          <strong className="text-[#1f140e]">Track Eligibility &amp; Cliff Effects:</strong>{" "}
-          Save a snapshot of this tool to unlock the Benefit Stacking Guide and annual
-          threshold checks.
+          <strong className="text-[#1f140e]">Track Rules &amp; Threshold Snapshots:</strong>{" "}
+          Save a snapshot to track threshold rules and review published statutory
+          interaction notes in your workspace.
           {saveMessage ? (
             <span
               className={`ml-2 font-semibold ${
@@ -583,7 +585,7 @@ export default function CalculatorsWorkspace({
             href="/dashboard/calculators"
             className="rounded-full border border-[#cbb8a0] px-4 py-2 text-xs font-semibold text-[#3f2d22] hover:bg-[#faf6f0]"
           >
-            Saved Checks &amp; Stacking →
+            Saved Checks &amp; Rules →
           </Link>
         </div>
       </div>
