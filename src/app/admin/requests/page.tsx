@@ -7,7 +7,7 @@ import AdminRequestsWorkspace from "@/components/admin/AdminRequestsWorkspace";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
 import { ShieldCheckIcon } from "@/components/ui/Icons";
-import { getCurrentUser } from "@/lib/auth/session";
+import { getCurrentUser, isAuthorizedAdminUser } from "@/lib/auth/session";
 import { listAdminMissingGrantRequests } from "@/services/concierge/missing-grant-request.service";
 import { listAdminPublicFeedback } from "@/services/concierge/public-feedback.service";
 import { buildPrivatePageMetadata } from "@/lib/seo/metadata";
@@ -25,12 +25,12 @@ async function AdminLiveBody() {
     redirect("/login?next=/admin/requests");
   }
 
-  if (session.user.role !== "admin") {
+  if (!isAuthorizedAdminUser(session.user)) {
     return (
       <div className="rounded-2xl border border-amber-300 bg-amber-50 p-6 text-sm text-amber-950">
         <p className="font-semibold">Administrator Access Required</p>
         <p className="mt-1 text-xs">
-          Your account is not assigned staff/admin privileges. Return to your{" "}
+          Access is strictly restricted to authorized @grabgrant.com admin accounts. Return to your{" "}
           <Link href="/dashboard" className="font-semibold underline">
             Member Workspace
           </Link>
@@ -60,13 +60,28 @@ export default function AdminRequestsPage() {
 
       <section className="bg-[#2b1d14] text-[#fbf7f2]">
         <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#563d2b] bg-[#241811] px-3 py-1 text-xs font-medium text-[#e7ba8c]">
-            <ShieldCheckIcon size={13} />
-            <span>Staff Operations Console</span>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#563d2b] bg-[#241811] px-3 py-1 text-xs font-medium text-[#e7ba8c]">
+                <ShieldCheckIcon size={13} />
+                <span>Staff Operations Console</span>
+              </div>
+              <h1 className="mt-2.5 text-2xl font-semibold tracking-tight sm:text-3xl">
+                Concierge Research &amp; Public Feedback Queue
+              </h1>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/admin"
+                className="rounded-full border border-[#563d2b] bg-[#241811] px-3.5 py-1.5 text-xs font-semibold text-[#decbb7] hover:bg-[#3c291d] hover:text-[#fbf7f2]"
+              >
+                Data Sync Console
+              </Link>
+              <span className="rounded-full bg-[#b3743c] px-3.5 py-1.5 text-xs font-semibold text-[#ffffff]">
+                Concierge Queue
+              </span>
+            </div>
           </div>
-          <h1 className="mt-2.5 text-2xl font-semibold tracking-tight sm:text-3xl">
-            Concierge Research &amp; Public Feedback Queue
-          </h1>
         </div>
       </section>
 

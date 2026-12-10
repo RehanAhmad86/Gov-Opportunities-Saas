@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { type NextRequest, type NextResponse } from "next/server";
 import { AUTH_COOKIE_NAME } from "@/config/auth/security-policy";
+import { isGrabGrantDomainEmail } from "@/lib/auth/admin-policy";
 import { sha256Hex } from "@/lib/auth/crypto";
 import { serializeAuthUser } from "@/lib/auth/serialize-user";
 import { connectToDatabase } from "@/lib/db/mongodb";
@@ -138,13 +139,43 @@ export async function requireUser(request?: NextRequest): Promise<{
   return resolved;
 }
 
+function matchesAdminAllowlist(email: string | null | undefined): boolean {
+  const allowlistRaw = process.env.ADMIN_EMAIL_ALLOWLIST?.trim();
+  if (!allowlistRaw) return true;
+  if (!email) return false;
+  const normalized = email.trim().toLowerCase();
+  const allowed = allowlistRaw
+    .split(",")
+    .map((entry) => entry.trim().toLowerCase())
+    .filter(Boolean);
+  return allowed.length === 0 || allowed.includes(normalized);
+}
+
+/**
+ * Enforces strict multi-layer admin authorization:
+ * 1) Active authenticated user with role === "admin"
+ * 2) Email ending strictly with "@grabgrant.com"
+ * 3) Optional ADMIN_EMAIL_ALLOWLIST match when configured in server env
+ */
+export function isAuthorizedAdminUser(
+  user: Pick<AuthUserDTO, "role" | "email"> | null | undefined
+): boolean {
+  if (!user) return false;
+  if (user.role !== "admin") return false;
+  if (!isGrabGrantDomainEmail(user.email)) return false;
+  return matchesAdminAllowlist(user.email);
+}
+
 export async function requireAdmin(request?: NextRequest): Promise<{
   user: AuthUserDTO;
   sessionId: string;
 }> {
   const resolved = await requireUser(request);
-  if (resolved.user.role !== "admin") {
-    throw new AuthError("Administrator privileges required.", 403);
+  if (!isAuthorizedAdminUser(resolved.user)) {
+    throw new AuthError(
+      "Administrator access requires an authorized @grabgrant.com staff account.",
+      403
+    );
   }
   return resolved;
 }

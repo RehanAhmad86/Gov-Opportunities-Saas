@@ -1,0 +1,712 @@
+"use client";
+
+import Link from "next/link";
+import { useRef, useState } from "react";
+import {
+  AlertCircleIcon,
+  CalendarIcon,
+  CheckCircleIcon,
+  ExternalLinkIcon,
+  ShieldCheckIcon,
+} from "@/components/ui/Icons";
+import type {
+  AdminCategorySyncStatusDTO,
+  AdminSyncOverviewDTO,
+} from "@/services/admin/admin-sync.service";
+
+interface AdminSyncConsoleProps {
+  initialOverview: AdminSyncOverviewDTO;
+  adminEmail: string;
+}
+
+type QueueStatus = "idle" | "queued" | "running" | "done" | "error";
+
+interface CategoryRunUiState {
+  status: QueueStatus;
+  detail: string;
+}
+
+interface ActivityLogItem {
+  id: string;
+  time: string;
+  label: string;
+  ok: boolean;
+  summary: string;
+}
+
+function formatDateTime(iso: string | null | undefined): string {
+  if (!iso) return "Never";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "Never";
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(d);
+}
+
+export default function AdminSyncConsole({
+  initialOverview,
+  adminEmail,
+}: AdminSyncConsoleProps) {
+  const [overview, setOverview] = useState<AdminSyncOverviewDTO>(initialOverview);
+  const [dryRun, setDryRun] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const [rfpSyncing, setRfpSyncing] = useState(false);
+  const [rfpStatusMsg, setRfpStatusMsg] = useState<string | null>(null);
+
+  const [alertsSyncing, setAlertsSyncing] = useState(false);
+  const [alertsStatusMsg, setAlertsStatusMsg] = useState<string | null>(null);
+
+  const [queueActive, setQueueActive] = useState(false);
+  const cancelQueueRef = useRef(false);
+  const logSeqRef = useRef(0);
+
+  const [catStates, setCatStates] = useState<Record<string, CategoryRunUiState>>(
+    {}
+  );
+  const [logs, setLogs] = useState<ActivityLogItem[]>([]);
+
+  const totalCatalogPrograms = overview.categories.reduce(
+    (sum, c) => sum + c.totalPrograms,
+    0
+  );
+
+  const pushLog = (label: string, ok: boolean, summary: string) => {
+    logSeqRef.current += 1;
+    const entry: ActivityLogItem = {
+      id: `log-${logSeqRef.current}`,
+      time: new Date().toLocaleTimeString("en-US", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      }),
+      label,
+      ok,
+      summary,
+    };
+    setLogs((prev) => [entry, ...prev].slice(0, 30));
+  };
+
+  const refreshOverview = async () => {
+    setRefreshing(true);
+    try {
+      const res = await fetch("/api/admin/sync/status", { cache: "no-store" });
+      if (res.ok) {
+        const json = (await res.json()) as AdminSyncOverviewDTO & { ok?: boolean };
+        setOverview({
+          categories: json.categories,
+          rfps: json.rfps,
+          storage: json.storage,
+          generatedAt: json.generatedAt,
+        });
+      }
+    } catch (err) {
+      console.error("[AdminSyncConsole] Refresh failed:", err);
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  const updateCatState = (code: string, state: CategoryRunUiState) => {
+    setCatStates((prev) => ({ ...prev, [code]: state }));
+  };
+
+  const runCategoryBatches = async (
+    cat: AdminCategorySyncStatusDTO,
+    singleBatch?: 1 | 2 | 3 | 4
+  ): Promise<boolean> => {
+    const batches: Array<1 | 2 | 3 | 4> = singleBatch
+      ? [singleBatch]
+      : [1, 2, 3, 4];
+    let totalInserted = 0;
+    let totalUpdated = 0;
+    let totalQuarantined = 0;
+
+    for (const batchNum of batches) {
+      if (cancelQueueRef.current) {
+        updateCatState(cat.code, {
+          status: "idle",
+          detail: "Stopped before batch " + batchNum,
+        });
+        return false;
+      }
+
+      updateCatState(cat.code, {
+        status: "running",
+        detail: singleBatch
+          ? `Running batch ${batchNum}...`
+          : `Running batch ${batchNum}/4...`,
+      });
+
+      const res = await fetch("/api/admin/sync/category", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          categoryCode: cat.code,
+          batch: batchNum,
+          dryRun,
+        }),
+      });
+
+      const json = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        results?: Array<{
+          status: string;
+          insertedCount: number;
+          updatedCount: number;
+          quarantinedCount: number;
+        }>;
+      };
+
+      if (!res.ok || !json.ok) {
+        const errText = json.error || `HTTP ${res.status}`;
+        updateCatState(cat.code, { status: "error", detail: errText });
+        pushLog(`Category ${cat.code} (${cat.title})`, false, errText);
+        return false;
+      }
+
+      for (const r of json.results ?? []) {
+        totalInserted += Number(r.insertedCount ?? 0);
+        totalUpdated += Number(r.updatedCount ?? 0);
+        totalQuarantined += Number(r.quarantinedCount ?? 0);
+      }
+    }
+
+    const summary = `${dryRun ? "[Dry Run] " : ""}+${totalInserted} inserted, ${totalUpdated} updated${totalQuarantined > 0 ? `, ${totalQuarantined} quarantined` : ""}`;
+    updateCatState(cat.code, { status: "done", detail: summary });
+    pushLog(`Category ${cat.code} · ${cat.title}`, true, summary);
+    return true;
+  };
+
+  const handleSyncSingleCategory = async (
+    cat: AdminCategorySyncStatusDTO,
+    singleBatch?: 1 | 2 | 3 | 4
+  ) => {
+    if (queueActive) return;
+    cancelQueueRef.current = false;
+    setQueueActive(true);
+    try {
+      await runCategoryBatches(cat, singleBatch);
+      await refreshOverview();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Sync failed";
+      updateCatState(cat.code, { status: "error", detail: msg });
+      pushLog(`Category ${cat.code}`, false, msg);
+    } finally {
+      setQueueActive(false);
+    }
+  };
+
+  const handleSyncAllCategories = async () => {
+    if (queueActive) return;
+    cancelQueueRef.current = false;
+    setQueueActive(true);
+
+    const initialMap: Record<string, CategoryRunUiState> = {};
+    for (const c of overview.categories) {
+      initialMap[c.code] = { status: "queued", detail: "Waiting in queue..." };
+    }
+    setCatStates(initialMap);
+
+    try {
+      for (const cat of overview.categories) {
+        if (cancelQueueRef.current) break;
+        await runCategoryBatches(cat);
+      }
+      await refreshOverview();
+    } finally {
+      setQueueActive(false);
+    }
+  };
+
+  const handleStopQueue = () => {
+    cancelQueueRef.current = true;
+    pushLog("Category Queue", false, "Stop requested after current batch finishes.");
+  };
+
+  const handleSyncRfps = async () => {
+    if (rfpSyncing) return;
+    setRfpSyncing(true);
+    setRfpStatusMsg(
+      "Streaming SAM.gov ContractOpportunitiesFullCSV.csv (safe constant-memory batching)..."
+    );
+
+    try {
+      const res = await fetch("/api/admin/sync/rfps", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dryRun }),
+      });
+
+      const json = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        csvRowsScanned?: number;
+        dedupedWinnersWritten?: number;
+        upsertedCount?: number;
+        modifiedCount?: number;
+        closedPastDeadlineCount?: number;
+        prunedOldClosedCount?: number;
+        durationMs?: number;
+      };
+
+      if (!res.ok || !json.ok) {
+        const msg = json.error || `Sync failed (HTTP ${res.status})`;
+        setRfpStatusMsg(msg);
+        pushLog("SAM.gov RFPs", false, msg);
+        return;
+      }
+
+      const sec = ((json.durationMs ?? 0) / 1000).toFixed(1);
+      const msg = `${dryRun ? "[Dry Run] " : ""}Scanned ${(json.csvRowsScanned ?? 0).toLocaleString()} rows → ${json.upsertedCount ?? 0} inserted, ${json.modifiedCount ?? 0} updated, ${json.closedPastDeadlineCount ?? 0} expired closed, ${json.prunedOldClosedCount ?? 0} pruned (${sec}s).`;
+      setRfpStatusMsg(msg);
+      pushLog("SAM.gov RFPs", true, msg);
+      await refreshOverview();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "SAM.gov sync failed.";
+      setRfpStatusMsg(msg);
+      pushLog("SAM.gov RFPs", false, msg);
+    } finally {
+      setRfpSyncing(false);
+    }
+  };
+
+  const handleSyncAlerts = async () => {
+    if (alertsSyncing) return;
+    setAlertsSyncing(true);
+    setAlertsStatusMsg("Running scheduled alert & deadline digest matcher...");
+    try {
+      const res = await fetch("/api/admin/sync/alerts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dryRun }),
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        digestsSent?: number;
+        deadlinesSent?: number;
+        renewalsSent?: number;
+        usersEvaluated?: number;
+      };
+      if (!res.ok || !json.ok) {
+        const msg = json.error || `Alert run failed (HTTP ${res.status})`;
+        setAlertsStatusMsg(msg);
+        pushLog("Alert Digests", false, msg);
+        return;
+      }
+      const msg = `${dryRun ? "[Dry Run] " : ""}Evaluated ${json.usersEvaluated ?? 0} users · Digests: ${json.digestsSent ?? 0}, Deadlines: ${json.deadlinesSent ?? 0}, Renewals: ${json.renewalsSent ?? 0}.`;
+      setAlertsStatusMsg(msg);
+      pushLog("Alert Digests", true, msg);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Alert sync failed.";
+      setAlertsStatusMsg(msg);
+      pushLog("Alert Digests", false, msg);
+    } finally {
+      setAlertsSyncing(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Top Admin Security & Storage Bar */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        {/* Verified Admin Session + Controls */}
+        <div className="rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-5 lg:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <span className="grid h-8 w-8 place-items-center rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">
+                <ShieldCheckIcon size={16} />
+              </span>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#764827]">
+                  Verified @grabgrant.com Staff Session
+                </p>
+                <p className="text-sm font-semibold text-[#1f140e]">
+                  {adminEmail}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d6c5af] bg-[#faf6f0] px-3 py-1.5 text-xs font-semibold text-[#3f2d22]">
+                <input
+                  type="checkbox"
+                  checked={dryRun}
+                  onChange={(e) => setDryRun(e.target.checked)}
+                />
+                <span>Dry-Run Mode (Preview Only)</span>
+              </label>
+
+              <button
+                type="button"
+                onClick={() => void refreshOverview()}
+                disabled={refreshing}
+                className="rounded-full border border-[#cbb8a0] bg-[#ffffff] px-3.5 py-1.5 text-xs font-semibold text-[#3f2d22] transition-colors hover:border-[#b3743c] disabled:opacity-50"
+              >
+                {refreshing ? "Refreshing..." : "Refresh Stats"}
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="rounded-xl border border-[#f0e7da] bg-[#faf6f0] p-3">
+              <p className="text-[11px] font-medium text-[#594436]">
+                17-Cat Programs
+              </p>
+              <p className="mt-0.5 text-lg font-bold text-[#1f140e]">
+                {totalCatalogPrograms.toLocaleString("en-US")}
+              </p>
+            </div>
+            <div className="rounded-xl border border-[#f0e7da] bg-[#faf6f0] p-3">
+              <p className="text-[11px] font-medium text-[#594436]">
+                Open RFPs (SAM)
+              </p>
+              <p className="mt-0.5 text-lg font-bold text-emerald-800">
+                {overview.rfps.open.toLocaleString("en-US")}
+              </p>
+            </div>
+            <div className="rounded-xl border border-[#f0e7da] bg-[#faf6f0] p-3">
+              <p className="text-[11px] font-medium text-[#594436]">
+                Closed RFPs
+              </p>
+              <p className="mt-0.5 text-lg font-bold text-[#594436]">
+                {overview.rfps.closed.toLocaleString("en-US")}
+              </p>
+            </div>
+            <div className="rounded-xl border border-[#f0e7da] bg-[#faf6f0] p-3">
+              <p className="text-[11px] font-medium text-[#594436]">
+                Last Snapshot
+              </p>
+              <p className="mt-1 text-xs font-semibold text-[#3f2d22]">
+                {formatDateTime(overview.generatedAt)}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* MongoDB Atlas M0 Storage Meter */}
+        <div className="rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-5 lg:col-span-5">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-[#764827]">
+              MongoDB Atlas M0 Storage
+            </h2>
+            <span className="rounded-full bg-[#f3ece2] px-2.5 py-0.5 font-mono text-xs font-bold text-[#5c371d]">
+              {overview.storage.totalAllocatedMB} / {overview.storage.quotaMB} MB
+            </span>
+          </div>
+
+          <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-[#f3ece2]">
+            <div
+              className={`h-full rounded-full transition-all ${
+                overview.storage.usagePercent >= 80
+                  ? "bg-amber-600"
+                  : "bg-[#5c371d]"
+              }`}
+              style={{
+                width: `${Math.max(2, overview.storage.usagePercent)}%`,
+              }}
+            />
+          </div>
+
+          <dl className="mt-3 grid grid-cols-3 gap-2 text-xs">
+            <div>
+              <dt className="text-[#594436]">Disk Storage</dt>
+              <dd className="font-mono font-semibold text-[#1f140e]">
+                {overview.storage.storageSizeMB} MB
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[#594436]">Index Footprint</dt>
+              <dd className="font-mono font-semibold text-[#1f140e]">
+                {overview.storage.indexSizeMB} MB
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[#594436]">Quota Used</dt>
+              <dd className="font-mono font-semibold text-[#5c371d]">
+                {overview.storage.usagePercent}%
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      {/* SAM.gov RFPs Sync + Alerts Digest Row */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        {/* SAM.gov RFPs Control Card */}
+        <section className="rounded-2xl border border-[#cbb8a0] bg-[#ffffff] p-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2b1d14] px-2.5 py-0.5 text-[11px] font-semibold text-[#e7ba8c]">
+                SAM.gov Contract Opportunities Feed
+              </span>
+              <h2 className="mt-2 text-lg font-semibold text-[#1f140e]">
+                Federal RFPs Stream Sync
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-[#594436]">
+                Streams official SAM.gov CSV feed with constant-memory 500-doc
+                batching, Sol# amendment dedup, past-deadline closure, and 30-day
+                expired pruning.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => void handleSyncRfps()}
+              disabled={rfpSyncing || overview.rfps.isRunning}
+              className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-full bg-[#5c371d] px-4 py-2 text-xs font-semibold text-[#ffffff] transition-colors hover:bg-[#462915] disabled:opacity-50"
+            >
+              {rfpSyncing || overview.rfps.isRunning
+                ? "Syncing SAM.gov RFPs..."
+                : dryRun
+                  ? "Preview SAM.gov RFP Sync"
+                  : "Sync SAM.gov RFPs Now"}
+            </button>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#f0e7da] pt-3 text-xs text-[#594436]">
+            <span>
+              Last run:{" "}
+              <strong className="text-[#1f140e]">
+                {formatDateTime(
+                  overview.rfps.lastRun?.finishedAt ??
+                    overview.rfps.lastRun?.startedAt
+                )}
+              </strong>
+            </span>
+            <Link
+              href="/rfps"
+              className="inline-flex items-center gap-1 font-semibold text-[#5c371d] hover:underline"
+            >
+              <span>Open /rfps</span>
+              <ExternalLinkIcon size={12} />
+            </Link>
+          </div>
+
+          {rfpStatusMsg && (
+            <p className="mt-3 rounded-xl border border-[#e4d8c8] bg-[#faf6f0] px-3 py-2 text-xs font-medium text-[#3f2d22]">
+              {rfpStatusMsg}
+            </p>
+          )}
+        </section>
+
+        {/* Alerts & Deadline Digests Control Card */}
+        <section className="rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f3ece2] px-2.5 py-0.5 text-[11px] font-semibold text-[#5c371d]">
+                <CalendarIcon size={11} />
+                <span>Scheduled Member Notifications</span>
+              </span>
+              <h2 className="mt-2 text-lg font-semibold text-[#1f140e]">
+                Alerts, Deadlines &amp; Renewals Digest
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-[#594436]">
+                Evaluates saved alert preferences, upcoming pipeline deadlines,
+                and SAM UEI renewal reminders with duplicate-safe NotificationLog
+                deduplication.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => void handleSyncAlerts()}
+              disabled={alertsSyncing}
+              className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-full border border-[#5c371d] bg-[#ffffff] px-4 py-2 text-xs font-semibold text-[#5c371d] transition-colors hover:bg-[#faf6f0] disabled:opacity-50"
+            >
+              {alertsSyncing
+                ? "Running Digest..."
+                : dryRun
+                  ? "Dry-Run Alert Matcher"
+                  : "Run Alert Digest Now"}
+            </button>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#f0e7da] pt-3 text-xs text-[#594436]">
+            <span>Concierge &amp; User Feedback</span>
+            <Link
+              href="/admin/requests"
+              className="font-semibold text-[#5c371d] hover:underline"
+            >
+              Open Concierge Queue (/admin/requests) →
+            </Link>
+          </div>
+
+          {alertsStatusMsg && (
+            <p className="mt-3 rounded-xl border border-[#e4d8c8] bg-[#faf6f0] px-3 py-2 text-xs font-medium text-[#3f2d22]">
+              {alertsStatusMsg}
+            </p>
+          )}
+        </section>
+      </div>
+
+      {/* All 17 Categories Sequential & Per-Category Sync Controls */}
+      <section className="rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#f0e7da] pb-4">
+          <div>
+            <h2 className="text-lg font-semibold text-[#1f140e]">
+              17 Grant &amp; Aid Categories (Batched Sync Controls)
+            </h2>
+            <p className="mt-0.5 text-xs text-[#594436]">
+              Syncs sequentially (batches 1 → 4 per category) so LiteSpeed / Node
+              never times out or locks up.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {queueActive && (
+              <button
+                type="button"
+                onClick={handleStopQueue}
+                className="rounded-full border border-amber-400 bg-amber-50 px-4 py-2 text-xs font-semibold text-amber-950 hover:bg-amber-100"
+              >
+                Stop After Current Batch
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => void handleSyncAllCategories()}
+              disabled={queueActive}
+              className="rounded-full bg-[#2b1d14] px-4 py-2 text-xs font-semibold text-[#fbf7f2] transition-colors hover:bg-[#3c291d] disabled:opacity-50"
+            >
+              {queueActive
+                ? "Sequential Sync Running..."
+                : dryRun
+                  ? "Dry-Run All 17 Categories"
+                  : "Sync All 17 Categories Sequentially"}
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
+          {overview.categories.map((cat) => {
+            const ui = catStates[cat.code];
+            const isBusy = ui?.status === "running" || cat.isRunning;
+
+            return (
+              <div
+                key={cat.code}
+                className="flex flex-col rounded-2xl border border-[#e4d8c8] bg-[#faf6f0] p-4"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="font-mono text-[11px] font-bold uppercase text-[#764827]">
+                      Category {cat.code}
+                    </span>
+                    <h3 className="truncate text-sm font-semibold text-[#1f140e]">
+                      {cat.title}
+                    </h3>
+                  </div>
+                  <Link
+                    href={cat.href}
+                    className="shrink-0 rounded-full border border-[#d6c5af] bg-[#ffffff] px-2.5 py-0.5 text-[11px] font-semibold text-[#3f2d22] hover:border-[#b3743c]"
+                  >
+                    View
+                  </Link>
+                </div>
+
+                <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-[#594436]">
+                  <span className="rounded bg-[#ffffff] px-2 py-0.5 font-semibold text-[#1f140e] border border-[#e4d8c8]">
+                    {cat.totalPrograms} total ({cat.activePrograms} active)
+                  </span>
+                  <span>
+                    Last:{" "}
+                    {formatDateTime(
+                      cat.lastRun?.finishedAt ?? cat.lastRun?.startedAt
+                    )}
+                  </span>
+                </div>
+
+                {ui && ui.detail && (
+                  <p
+                    className={`mt-2 flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-medium ${
+                      ui.status === "error"
+                        ? "bg-amber-50 text-amber-950 border border-amber-200"
+                        : ui.status === "done"
+                          ? "bg-emerald-50 text-emerald-900 border border-emerald-200"
+                          : "bg-[#ffffff] text-[#3f2d22] border border-[#e4d8c8]"
+                    }`}
+                  >
+                    {ui.status === "done" ? (
+                      <CheckCircleIcon size={12} className="shrink-0" />
+                    ) : ui.status === "error" ? (
+                      <AlertCircleIcon size={12} className="shrink-0" />
+                    ) : null}
+                    <span className="truncate">{ui.detail}</span>
+                  </p>
+                )}
+
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3">
+                  <button
+                    type="button"
+                    disabled={queueActive || isBusy}
+                    onClick={() => void handleSyncSingleCategory(cat)}
+                    className="rounded-full bg-[#5c371d] px-3 py-1.5 text-xs font-semibold text-[#ffffff] transition-colors hover:bg-[#462915] disabled:opacity-40"
+                  >
+                    {isBusy
+                      ? "Syncing..."
+                      : dryRun
+                        ? `Dry-Run ${cat.moduleId}`
+                        : `Sync ${cat.moduleId}`}
+                  </button>
+
+                  <div className="flex items-center gap-1">
+                    {([1, 2, 3, 4] as const).map((b) => (
+                      <button
+                        key={b}
+                        type="button"
+                        disabled={queueActive || isBusy}
+                        onClick={() => void handleSyncSingleCategory(cat, b)}
+                        title={`Run only Batch ${b} for Category ${cat.code}`}
+                        className="rounded-md border border-[#d6c5af] bg-[#ffffff] px-2 py-1 font-mono text-[10px] font-semibold text-[#3f2d22] hover:border-[#b3743c] disabled:opacity-40"
+                      >
+                        B{b}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Session Sync Activity Log */}
+      {logs.length > 0 && (
+        <section className="rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-5">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-[#764827]">
+            Live Sync Session Log
+          </h2>
+          <div className="mt-3 max-h-64 space-y-1.5 overflow-y-auto text-xs">
+            {logs.map((item) => (
+              <div
+                key={item.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#f0e7da] bg-[#faf6f0] px-3 py-2"
+              >
+                <span className="font-semibold text-[#1f140e]">
+                  <span className="mr-2 font-mono text-[11px] text-[#764827]">
+                    {item.time}
+                  </span>
+                  {item.label}
+                </span>
+                <span
+                  className={
+                    item.ok ? "font-medium text-emerald-800" : "font-medium text-amber-900"
+                  }
+                >
+                  {item.summary}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}

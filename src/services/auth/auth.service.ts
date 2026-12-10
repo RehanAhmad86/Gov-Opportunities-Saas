@@ -18,6 +18,7 @@ import {
   normalizePhoneToE164,
   parseLoginIdentifier,
 } from "@/lib/auth/identifiers";
+import { isGrabGrantDomainEmail } from "@/lib/auth/admin-policy";
 import { serializeAuthUser } from "@/lib/auth/serialize-user";
 import { AuthError } from "@/lib/auth/session";
 import { connectToDatabase } from "@/lib/db/mongodb";
@@ -220,6 +221,12 @@ export async function registerUser(
   await connectToDatabase();
 
   const email = normalizeEmail(input.email);
+  if (email && isGrabGrantDomainEmail(email)) {
+    throw new AuthError(
+      "Internal @grabgrant.com accounts cannot be registered through public sign-up.",
+      403
+    );
+  }
   const phoneNormalized = normalizePhoneToE164(input.phone);
   const phoneE164 = typeof phoneNormalized === "string" ? phoneNormalized : undefined;
 

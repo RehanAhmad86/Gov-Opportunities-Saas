@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import TopServicesBanner from "@/components/layout/TopServicesBanner";
+import { hasAdminUiAccess } from "@/lib/auth/admin-policy";
 import {
   AlertCircleIcon,
   ArrowRightIcon,
@@ -620,6 +621,20 @@ export default function SiteHeader() {
                           <span>Member Workspace Hub</span>
                           <ArrowRightIcon size={12} />
                         </Link>
+                        {hasAdminUiAccess(authUser) && (
+                          <Link
+                            href="/admin"
+                            role="menuitem"
+                            onClick={closeAllMenus}
+                            className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#fbf7f2] bg-[#3c291d]/70 hover:bg-[#3c291d]"
+                          >
+                            <span className="flex items-center gap-1.5">
+                              <ShieldCheckIcon size={12} className="text-[#e7ba8c]" />
+                              <span>Admin Data Sync Console</span>
+                            </span>
+                            <ArrowRightIcon size={12} />
+                          </Link>
+                        )}
                         <Link
                           href="/dashboard/pipeline"
                           role="menuitem"
@@ -1032,6 +1047,16 @@ export default function SiteHeader() {
                       Account
                     </Link>
                   </div>
+                  {hasAdminUiAccess(authUser) && (
+                    <Link
+                      href="/admin"
+                      onClick={closeMobile}
+                      className="inline-flex min-h-[34px] w-full items-center justify-center gap-1.5 rounded-full border border-[#563d2b] bg-[#2f2016] px-3 py-1 text-xs font-semibold text-[#e7ba8c] hover:bg-[#3c291d]"
+                    >
+                      <ShieldCheckIcon size={12} />
+                      <span>Admin Data Sync Console</span>
+                    </Link>
+                  )}
                   <button
                     type="button"
                     onClick={() => void handleSignOut()}
