@@ -25,10 +25,27 @@ interface ScorecardSchool {
   pellGrantPercent: number | null;
 }
 
+export interface EnergyEvLookupResult {
+  location: { zip: string; city: string; state: string };
+  utility: { utilityName: string | null; residentialRatePerKwh: number | null };
+  nearestStations: Array<{
+    id?: number;
+    name?: string;
+    address?: string;
+    network?: string;
+    dcfcPorts: number;
+    level2Ports: number;
+    distanceMiles: number | null;
+    url: string;
+  }>;
+}
+
 export function EducationPellScorecardPanel({
   initialPell,
+  onPellChange,
 }: {
   initialPell: PellCalculationResult;
+  onPellChange?: (result: PellCalculationResult) => void;
 }) {
   const [state, setState] = useState(initialPell.stateCode);
   const [householdSize, setHouseholdSize] = useState(
@@ -74,7 +91,9 @@ export function EducationPellScorecardPanel({
         ok: boolean;
       } & Partial<PellCalculationResult>;
       if (pellRes.ok && pellJson.ok && pellJson.awardYear) {
-        setPellResult(pellJson as PellCalculationResult);
+        const nextPell = pellJson as PellCalculationResult;
+        setPellResult(nextPell);
+        onPellChange?.(nextPell);
       }
 
       if (scRes.ok) {
@@ -298,24 +317,17 @@ export function EducationPellScorecardPanel({
   );
 }
 
-export function EnergyEvLookupPanel() {
-  const [zip, setZip] = useState("94103");
+export function EnergyEvLookupPanel({
+  initialData = null,
+  onLookupChange,
+}: {
+  initialData?: EnergyEvLookupResult | null;
+  onLookupChange?: (result: EnergyEvLookupResult) => void;
+} = {}) {
+  const [zip, setZip] = useState(initialData?.location.zip ?? "94103");
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [data, setData] = useState<{
-    location: { zip: string; city: string; state: string };
-    utility: { utilityName: string | null; residentialRatePerKwh: number | null };
-    nearestStations: Array<{
-      id?: number;
-      name?: string;
-      address?: string;
-      network?: string;
-      dcfcPorts: number;
-      level2Ports: number;
-      distanceMiles: number | null;
-      url: string;
-    }>;
-  } | null>(null);
+  const [data, setData] = useState<EnergyEvLookupResult | null>(initialData);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -335,11 +347,13 @@ export function EnergyEvLookupPanel() {
       if (!res.ok || !json.ok || !json.location || !json.utility) {
         throw new Error(json.error ?? "Could not resolve ZIP utility & EV stations.");
       }
-      setData({
+      const nextData: EnergyEvLookupResult = {
         location: json.location,
         utility: json.utility,
         nearestStations: json.nearestStations ?? [],
-      });
+      };
+      setData(nextData);
+      onLookupChange?.(nextData);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Lookup failed.");
     } finally {
@@ -497,9 +511,15 @@ export function EnergyEvLookupPanel() {
 export function DisasterRecallUiPanel({
   initialDisaster,
   initialBls,
+  onResultChange,
 }: {
   initialDisaster: Cat17DisasterRecallLookupResult;
   initialBls: BlsStateUiSnapshot;
+  onResultChange?: (
+    disaster: Cat17DisasterRecallLookupResult,
+    bls: BlsStateUiSnapshot,
+    county: string
+  ) => void;
 }) {
   const [state, setState] = useState(initialDisaster.stateCode);
   const [county, setCounty] = useState("");
@@ -525,15 +545,20 @@ export function DisasterRecallUiPanel({
       const disJson = (await disRes.json()) as {
         ok: boolean;
       } & Partial<Cat17DisasterRecallLookupResult>;
+      let nextDisaster = disaster;
       if (disRes.ok && disJson.ok && disJson.stateCode) {
-        setDisaster(disJson as Cat17DisasterRecallLookupResult);
+        nextDisaster = disJson as Cat17DisasterRecallLookupResult;
+        setDisaster(nextDisaster);
       }
       const blsJson = (await blsRes.json()) as {
         ok: boolean;
       } & Partial<BlsStateUiSnapshot>;
+      let nextBls = bls;
       if (blsRes.ok && blsJson.ok && blsJson.stateRule) {
-        setBls(blsJson as BlsStateUiSnapshot);
+        nextBls = blsJson as BlsStateUiSnapshot;
+        setBls(nextBls);
       }
+      onResultChange?.(nextDisaster, nextBls, county.trim());
     } finally {
       setLoading(false);
     }

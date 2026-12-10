@@ -18,10 +18,14 @@ import type { FplCalculationResponse } from "@/types/cat01-discovery";
 
 export function FplCalculatorPanel({
   initialResult,
+  initialState = "CA",
+  onResultChange,
 }: {
   initialResult: FplCalculationResponse;
+  initialState?: string;
+  onResultChange?: (result: FplCalculationResponse, stateCode: string) => void;
 }) {
-  const [state, setState] = useState("CA");
+  const [state, setState] = useState(initialState);
   const [householdSize, setHouseholdSize] = useState(
     String(initialResult.householdSize)
   );
@@ -50,7 +54,9 @@ export function FplCalculatorPanel({
       if (!res.ok || !json.ok || !json.benchmarks) {
         throw new Error(json.error ?? "Could not calculate 2026 FPL.");
       }
-      setResult(json as FplCalculationResponse);
+      const nextResult = json as FplCalculationResponse;
+      setResult(nextResult);
+      onResultChange?.(nextResult, state);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "FPL calculation error.");
     } finally {
@@ -251,8 +257,10 @@ export function FplCalculatorPanel({
 
 export function EitcCalculatorPanel({
   initialResult,
+  onResultChange,
 }: {
   initialResult: EitcCalculationResult;
+  onResultChange?: (result: EitcCalculationResult) => void;
 }) {
   const [filingStatus, setFilingStatus] = useState<EitcFilingStatus>(
     initialResult.filingStatus
@@ -286,7 +294,9 @@ export function EitcCalculatorPanel({
         ok: boolean;
       } & Partial<EitcCalculationResult>;
       if (res.ok && json.ok && json.allRows2026) {
-        setResult(json as EitcCalculationResult);
+        const nextResult = json as EitcCalculationResult;
+        setResult(nextResult);
+        onResultChange?.(nextResult);
       }
     } finally {
       setLoading(false);

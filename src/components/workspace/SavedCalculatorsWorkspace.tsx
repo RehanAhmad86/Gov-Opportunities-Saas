@@ -116,6 +116,17 @@ export default function SavedCalculatorsWorkspace({
           </span>
         </div>
 
+        <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950">
+          <AlertCircleIcon size={15} className="mt-0.5 shrink-0 text-amber-800" />
+          <span>
+            <strong>Informational Reference Only:</strong> Stacking notes and threshold
+            watches summarize published federal rules for planning and are not tax,
+            legal, or financial advice. Always confirm final eligibility and program
+            interactions with each administering agency or an IRS VITA / certified
+            benefits counselor.
+          </span>
+        </div>
+
         {initialStackingReport.accessLevel === "locked" ? (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#2b1d14] p-4 text-xs text-[#fbf7f2]">
             <span>

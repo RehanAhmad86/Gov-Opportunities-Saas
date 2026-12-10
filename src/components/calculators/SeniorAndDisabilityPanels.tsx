@@ -15,8 +15,10 @@ import type { Cat16ScreenerResult } from "@/services/cat16/disability-veterans-q
 
 export function SeniorBenefitsPanel({
   initialResult,
+  onResultChange,
 }: {
   initialResult: Cat15QuickCheckResult;
+  onResultChange?: (result: Cat15QuickCheckResult) => void;
 }) {
   const [taxYear, setTaxYear] = useState<"2026" | "2027">(
     String(initialResult.taxYear) as "2026" | "2027"
@@ -50,7 +52,9 @@ export function SeniorBenefitsPanel({
         ok: boolean;
       } & Partial<Cat15QuickCheckResult>;
       if (res.ok && json.ok && json.stateCode) {
-        setResult(json as Cat15QuickCheckResult);
+        const nextResult = json as Cat15QuickCheckResult;
+        setResult(nextResult);
+        onResultChange?.(nextResult);
       }
     } finally {
       setLoading(false);
@@ -308,8 +312,10 @@ export function SeniorBenefitsPanel({
 
 export function DisabilityVeteransPanel({
   initialResult,
+  onResultChange,
 }: {
   initialResult: Cat16ScreenerResult;
+  onResultChange?: (result: Cat16ScreenerResult) => void;
 }) {
   const [track, setTrack] = useState(initialResult.track);
   const [state, setState] = useState(initialResult.stateCode);
@@ -343,7 +349,9 @@ export function DisabilityVeteransPanel({
         ok: boolean;
       } & Partial<Cat16ScreenerResult>;
       if (res.ok && json.ok && json.stateCode) {
-        setResult(json as Cat16ScreenerResult);
+        const nextResult = json as Cat16ScreenerResult;
+        setResult(nextResult);
+        onResultChange?.(nextResult);
       }
     } finally {
       setLoading(false);

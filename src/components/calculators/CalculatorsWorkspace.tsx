@@ -7,6 +7,7 @@ import {
   EducationPellScorecardPanel,
   EnergyEvLookupPanel,
   DisasterRecallUiPanel,
+  type EnergyEvLookupResult,
 } from "@/components/calculators/EducationEnergyDisasterPanels";
 import {
   EitcCalculatorPanel,
@@ -118,6 +119,18 @@ export default function CalculatorsWorkspace({
 }: CalculatorsWorkspaceProps) {
   const router = useRouter();
   const [activeTool, setActiveTool] = useState<CalculatorToolId>(initialTool);
+  const [liveFpl, setLiveFpl] = useState<FplCalculationResponse>(initialFpl);
+  const [liveFplState, setLiveFplState] = useState<string>("CA");
+  const [liveEitc, setLiveEitc] = useState<EitcCalculationResult>(initialEitc);
+  const [liveSenior, setLiveSenior] = useState<Cat15QuickCheckResult>(initialSenior);
+  const [liveDisability, setLiveDisability] =
+    useState<Cat16ScreenerResult>(initialDisability);
+  const [livePell, setLivePell] = useState<PellCalculationResult>(initialPell);
+  const [liveEnergy, setLiveEnergy] = useState<EnergyEvLookupResult | null>(null);
+  const [liveDisaster, setLiveDisaster] =
+    useState<Cat17DisasterRecallLookupResult>(initialDisaster);
+  const [liveBls, setLiveBls] = useState<BlsStateUiSnapshot>(initialBls);
+  const [liveDisasterCounty, setLiveDisasterCounty] = useState<string>("");
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
 
@@ -129,31 +142,32 @@ export default function CalculatorsWorkspace({
     switch (activeTool) {
       case "fpl": {
         const regionState =
-          initialFpl.region === "ak"
+          liveFplState ||
+          (liveFpl.region === "ak"
             ? "AK"
-            : initialFpl.region === "hi"
+            : liveFpl.region === "hi"
               ? "HI"
-              : "";
-        const pct = initialFpl.percentOfFpl ?? 100;
+              : "");
+        const pct = liveFpl.percentOfFpl ?? 100;
         payload = {
           toolId: "fpl",
-          ruleYear: initialFpl.year,
+          ruleYear: liveFpl.year,
           stateCode: regionState,
-          label: `${initialFpl.year} FPL (${initialFpl.regionLabel}, Size ${initialFpl.householdSize})`,
+          label: `${liveFpl.year} FPL (${regionState || liveFpl.regionLabel}, Size ${liveFpl.householdSize})`,
           headlineVerdict:
-            initialFpl.percentOfFpl !== null
-              ? `${initialFpl.percentOfFpl}% FPL`
-              : `$${initialFpl.fpl100AnnualUsd.toLocaleString("en-US")} (100% FPL)`,
-          estimatedValueUsd: initialFpl.fpl100AnnualUsd,
+            liveFpl.percentOfFpl !== null
+              ? `${liveFpl.percentOfFpl}% FPL`
+              : `$${liveFpl.fpl100AnnualUsd.toLocaleString("en-US")} (100% FPL)`,
+          estimatedValueUsd: liveFpl.fpl100AnnualUsd,
           inputsSnapshot: {
             state: regionState,
-            householdSize: initialFpl.householdSize,
-            annualIncomeUsd: initialFpl.reportedAnnualIncomeUsd ?? 0,
+            householdSize: liveFpl.householdSize,
+            annualIncomeUsd: liveFpl.reportedAnnualIncomeUsd ?? 0,
           },
           resultSummary: {
             fplPercentage: pct,
-            fplThreshold100Usd: initialFpl.fpl100AnnualUsd,
-            eligibleProgramCount: initialFpl.benchmarks.filter(
+            fplThreshold100Usd: liveFpl.fpl100AnnualUsd,
+            eligibleProgramCount: liveFpl.benchmarks.filter(
               (p) => p.eligibleAtReportedIncome === true
             ).length,
           },
@@ -165,47 +179,47 @@ export default function CalculatorsWorkspace({
           toolId: "eitc",
           ruleYear: 2026,
           stateCode: "",
-          label: `2026 IRS EITC (${initialEitc.qualifyingChildren} children)`,
-          headlineVerdict: initialEitc.phaseStatus,
-          estimatedValueUsd: initialEitc.estimatedEitcUsd,
+          label: `2026 IRS EITC (${liveEitc.qualifyingChildren} children)`,
+          headlineVerdict: liveEitc.phaseStatus,
+          estimatedValueUsd: liveEitc.estimatedEitcUsd,
           inputsSnapshot: {
-            filingStatus: initialEitc.filingStatus,
-            qualifyingChildren: initialEitc.qualifyingChildren,
-            earnedIncomeUsd: initialEitc.earnedIncomeUsd,
-            agiUsd: initialEitc.agiUsd,
-            investmentIncomeUsd: initialEitc.investmentIncomeUsd,
+            filingStatus: liveEitc.filingStatus,
+            qualifyingChildren: liveEitc.qualifyingChildren,
+            earnedIncomeUsd: liveEitc.earnedIncomeUsd,
+            agiUsd: liveEitc.agiUsd,
+            investmentIncomeUsd: liveEitc.investmentIncomeUsd,
           },
           resultSummary: {
-            estimatedEitcUsd: initialEitc.estimatedEitcUsd,
-            phaseStatus: initialEitc.phaseStatus,
+            estimatedEitcUsd: liveEitc.estimatedEitcUsd,
+            phaseStatus: liveEitc.phaseStatus,
           },
         };
         break;
       case "senior": {
-        const mspTier = initialSenior.mspQmb100Eligible
+        const mspTier = liveSenior.mspQmb100Eligible
           ? "QMB Eligible (<=100% FPL)"
-          : initialSenior.mspSlmb120Eligible
+          : liveSenior.mspSlmb120Eligible
             ? "SLMB Eligible (<=120% FPL)"
-            : initialSenior.mspQi135Eligible
+            : liveSenior.mspQi135Eligible
               ? "QI Eligible (<=135% FPL)"
               : "Above MSP Income Guideline";
         payload = {
           toolId: "senior",
-          ruleYear: initialSenior.taxYear,
-          stateCode: initialSenior.stateCode,
-          label: `Senior Benefits & IRMAA (${initialSenior.stateCode})`,
+          ruleYear: liveSenior.taxYear,
+          stateCode: liveSenior.stateCode,
+          label: `Senior Benefits & IRMAA (${liveSenior.stateCode})`,
           headlineVerdict: mspTier,
-          estimatedValueUsd: initialSenior.estimatedSeniorDeductionUsd,
+          estimatedValueUsd: liveSenior.estimatedSeniorDeductionUsd,
           inputsSnapshot: {
-            state: initialSenior.stateCode,
-            age: initialSenior.age,
-            householdSize: initialSenior.householdSize,
-            annualMagiUsd: initialSenior.annualMagiUsd,
-            filingStatus: initialSenior.filingStatus,
+            state: liveSenior.stateCode,
+            age: liveSenior.age,
+            householdSize: liveSenior.householdSize,
+            annualMagiUsd: liveSenior.annualMagiUsd,
+            filingStatus: liveSenior.filingStatus,
           },
           resultSummary: {
-            partBPremiumMonthlyUsd: initialSenior.medicarePartBMonthlyUsd,
-            obbbaDeductionUsd: initialSenior.estimatedSeniorDeductionUsd,
+            partBPremiumMonthlyUsd: liveSenior.medicarePartBMonthlyUsd,
+            obbbaDeductionUsd: liveSenior.estimatedSeniorDeductionUsd,
             mspTier,
           },
         };
@@ -215,85 +229,102 @@ export default function CalculatorsWorkspace({
         payload = {
           toolId: "disability",
           ruleYear: 2026,
-          stateCode: initialDisability.stateCode,
-          label: `Disability SGA & ABLE (${initialDisability.stateCode})`,
-          headlineVerdict: initialDisability.belowApplicable2026Sga
+          stateCode: liveDisability.stateCode,
+          label: `Disability SGA & ABLE (${liveDisability.stateCode})`,
+          headlineVerdict: liveDisability.belowApplicable2026Sga
             ? "Under 2026 SGA Cap"
             : "Above 2026 SGA Cap",
-          estimatedValueUsd: initialDisability.applicable2026SgaLimitUsd,
+          estimatedValueUsd: liveDisability.applicable2026SgaLimitUsd,
           inputsSnapshot: {
-            state: initialDisability.stateCode,
-            track: initialDisability.track,
-            vaRatingPct: initialDisability.vaRatingPct,
-            disabilityOnsetAge: initialDisability.disabilityOnsetAge,
-            monthlyEarningsUsd: initialDisability.monthlyEarningsUsd,
-            isBlind: initialDisability.isBlind,
+            state: liveDisability.stateCode,
+            track: liveDisability.track,
+            vaRatingPct: liveDisability.vaRatingPct,
+            disabilityOnsetAge: liveDisability.disabilityOnsetAge,
+            monthlyEarningsUsd: liveDisability.monthlyEarningsUsd,
+            isBlind: liveDisability.isBlind,
           },
           resultSummary: {
-            ableEligible: initialDisability.ableEligibleUnder46,
-            underSgaCap: initialDisability.belowApplicable2026Sga,
-            sgaLimitUsd: initialDisability.applicable2026SgaLimitUsd,
+            ableEligible: liveDisability.ableEligibleUnder46,
+            underSgaCap: liveDisability.belowApplicable2026Sga,
+            sgaLimitUsd: liveDisability.applicable2026SgaLimitUsd,
           },
         };
         break;
       case "education": {
         const fplPercent = Math.round(
-          (initialPell.familyAgiUsd / Math.max(1, initialPell.fpl100AnnualUsd)) *
-            100
+          (livePell.familyAgiUsd / Math.max(1, livePell.fpl100AnnualUsd)) * 100
         );
         payload = {
           toolId: "education",
           ruleYear: 2026,
-          stateCode: initialPell.stateCode,
-          label: `2026-27 Pell Estimator (${initialPell.stateCode})`,
-          headlineVerdict: initialPell.likelyTier,
-          estimatedValueUsd: initialPell.adjustedMaxAwardUsd,
+          stateCode: livePell.stateCode,
+          label: `2026-27 Pell Estimator (${livePell.stateCode})`,
+          headlineVerdict: livePell.likelyTier,
+          estimatedValueUsd: livePell.adjustedMaxAwardUsd,
           inputsSnapshot: {
-            state: initialPell.stateCode,
-            householdSize: initialPell.householdSize,
-            familyAgiUsd: initialPell.familyAgiUsd,
-            isSingleParent: initialPell.isSingleParent,
-            enrollmentIntensity: initialPell.enrollmentIntensity,
+            state: livePell.stateCode,
+            householdSize: livePell.householdSize,
+            familyAgiUsd: livePell.familyAgiUsd,
+            isSingleParent: livePell.isSingleParent,
+            enrollmentIntensity: livePell.enrollmentIntensity,
           },
           resultSummary: {
-            estimatedPellUsd: initialPell.adjustedMaxAwardUsd,
+            estimatedPellUsd: livePell.adjustedMaxAwardUsd,
             fplPercent,
-            tierLabel: initialPell.likelyTier,
+            tierLabel: livePell.likelyTier,
           },
         };
         break;
       }
-      case "energy":
+      case "energy": {
+        const rateCents =
+          liveEnergy?.utility.residentialRatePerKwh !== null &&
+          liveEnergy?.utility.residentialRatePerKwh !== undefined
+            ? Math.round(liveEnergy.utility.residentialRatePerKwh * 1000) / 10
+            : null;
         payload = {
           toolId: "energy",
           ruleYear: 2026,
-          stateCode: "",
-          label: "ZIP Utility & EV Lookup",
-          headlineVerdict: "NREL Rate Benchmark Saved",
+          stateCode: liveEnergy?.location.state ?? "",
+          label: (liveEnergy
+            ? `ZIP ${liveEnergy.location.zip} (${liveEnergy.location.city}, ${liveEnergy.location.state})`
+            : "ZIP Utility & EV Lookup"
+          ).slice(0, 100),
+          headlineVerdict: (liveEnergy
+            ? `${liveEnergy.utility.utilityName ?? "Utility Info"} · ${liveEnergy.nearestStations.length} EV stations`
+            : "NREL Rate Benchmark Saved"
+          ).slice(0, 200),
           estimatedValueUsd: null,
-          inputsSnapshot: { zip: "", state: "" },
+          inputsSnapshot: {
+            zip: liveEnergy?.location.zip ?? "",
+            state: liveEnergy?.location.state ?? "",
+          },
           resultSummary: {
-            utilityName: "NREL Lookup",
-            residentialRateCents: null,
-            evStationCount: 0,
+            utilityName: (liveEnergy?.utility.utilityName ?? "NREL Lookup").slice(
+              0,
+              160
+            ),
+            residentialRateCents: rateCents,
+            evStationCount: liveEnergy?.nearestStations.length ?? 0,
           },
         };
         break;
+      }
       case "disaster":
         payload = {
           toolId: "disaster",
           ruleYear: 2026,
-          stateCode: initialDisaster.stateCode,
-          label: `Disaster & UI Snapshot (${initialDisaster.stateCode})`,
-          headlineVerdict: `${initialDisaster.femaDeclarations.length} declarations · Max $${initialBls.stateRule.maxWeeklyUsd}/wk UI`,
-          estimatedValueUsd: initialBls.stateRule.maxWeeklyUsd,
+          stateCode: liveDisaster.stateCode,
+          label: `Disaster & UI Snapshot (${liveDisaster.stateCode})`,
+          headlineVerdict: `${liveDisaster.femaDeclarations.length} declarations · Max $${liveBls.stateRule.maxWeeklyUsd}/wk UI`,
+          estimatedValueUsd: liveBls.stateRule.maxWeeklyUsd,
           inputsSnapshot: {
-            state: initialDisaster.stateCode,
-            county: "",
+            state: liveDisaster.stateCode,
+            county: liveDisasterCounty,
           },
           resultSummary: {
-            activeIaCount: initialDisaster.femaDeclarations.length,
-            cpscRecallsCount: initialDisaster.cpscRecalls.length,
+            activeIaCount: liveDisaster.femaDeclarations.length,
+            cpscRecallsCount: liveDisaster.cpscRecalls.length,
           },
         };
         break;
@@ -326,6 +357,8 @@ export default function CalculatorsWorkspace({
 
   const selectTool = useCallback((tool: CalculatorToolId) => {
     setActiveTool(tool);
+    setSaveState("idle");
+    setSaveMessage(null);
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
       if (tool === "fpl") url.searchParams.delete("tool");
@@ -393,22 +426,79 @@ export default function CalculatorsWorkspace({
 
       {/* Active Calculator Workspace */}
       <div>
-        {activeTool === "fpl" && <FplCalculatorPanel initialResult={initialFpl} />}
-        {activeTool === "eitc" && <EitcCalculatorPanel initialResult={initialEitc} />}
+        {activeTool === "fpl" && (
+          <FplCalculatorPanel
+            initialResult={liveFpl}
+            initialState={liveFplState}
+            onResultChange={(next, stateCode) => {
+              setLiveFpl(next);
+              setLiveFplState(stateCode);
+              setSaveState("idle");
+              setSaveMessage(null);
+            }}
+          />
+        )}
+        {activeTool === "eitc" && (
+          <EitcCalculatorPanel
+            initialResult={liveEitc}
+            onResultChange={(next) => {
+              setLiveEitc(next);
+              setSaveState("idle");
+              setSaveMessage(null);
+            }}
+          />
+        )}
         {activeTool === "senior" && (
-          <SeniorBenefitsPanel initialResult={initialSenior} />
+          <SeniorBenefitsPanel
+            initialResult={liveSenior}
+            onResultChange={(next) => {
+              setLiveSenior(next);
+              setSaveState("idle");
+              setSaveMessage(null);
+            }}
+          />
         )}
         {activeTool === "disability" && (
-          <DisabilityVeteransPanel initialResult={initialDisability} />
+          <DisabilityVeteransPanel
+            initialResult={liveDisability}
+            onResultChange={(next) => {
+              setLiveDisability(next);
+              setSaveState("idle");
+              setSaveMessage(null);
+            }}
+          />
         )}
         {activeTool === "education" && (
-          <EducationPellScorecardPanel initialPell={initialPell} />
+          <EducationPellScorecardPanel
+            initialPell={livePell}
+            onPellChange={(next) => {
+              setLivePell(next);
+              setSaveState("idle");
+              setSaveMessage(null);
+            }}
+          />
         )}
-        {activeTool === "energy" && <EnergyEvLookupPanel />}
+        {activeTool === "energy" && (
+          <EnergyEvLookupPanel
+            initialData={liveEnergy}
+            onLookupChange={(next) => {
+              setLiveEnergy(next);
+              setSaveState("idle");
+              setSaveMessage(null);
+            }}
+          />
+        )}
         {activeTool === "disaster" && (
           <DisasterRecallUiPanel
-            initialDisaster={initialDisaster}
-            initialBls={initialBls}
+            initialDisaster={liveDisaster}
+            initialBls={liveBls}
+            onResultChange={(nextDisaster, nextBls, county) => {
+              setLiveDisaster(nextDisaster);
+              setLiveBls(nextBls);
+              setLiveDisasterCounty(county);
+              setSaveState("idle");
+              setSaveMessage(null);
+            }}
           />
         )}
       </div>
