@@ -285,7 +285,7 @@ export default function Cat17ProgrammesBrowser({
             }
             className="mt-1 h-9 w-full rounded-lg border border-[#d6c5af] bg-[#faf6f0] px-2.5 text-xs text-[#1f140e]"
           >
-            <option value="">All 5 Subsections</option>
+            <option value="">All Subsections</option>
             {Object.entries(CAT17_SUBSECTION_LABELS).map(([k, label]) => {
               const count = facets.bySubsection.find((x) => x.value === k)?.count ?? 0;
               return (

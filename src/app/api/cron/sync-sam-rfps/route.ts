@@ -2,7 +2,10 @@ import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { handleAuthRouteError } from "@/lib/auth/route-helpers";
 import { requireAdmin } from "@/lib/auth/session";
-import { syncSamRfpsFromFeed } from "@/services/rfps/sam-rfp-sync.service";
+import {
+  syncSamRfpsFromFeed,
+  syncSamRfpsViaApi,
+} from "@/services/rfps/sam-rfp-sync.service";
 
 export const maxDuration = 300;
 
@@ -36,13 +39,21 @@ function hasValidCronAuth(request: NextRequest): boolean {
   );
 }
 
-async function handleSyncRequest(request: NextRequest, dryRun: boolean) {
+async function handleSyncRequest(
+  request: NextRequest,
+  dryRun: boolean,
+  mode: "api" | "csv",
+  lookbackDays?: number
+) {
   try {
     if (!hasValidCronAuth(request)) {
       await requireAdmin(request);
     }
 
-    const result = await syncSamRfpsFromFeed({ dryRun });
+    const result =
+      mode === "api"
+        ? await syncSamRfpsViaApi({ dryRun, lookbackDays })
+        : await syncSamRfpsFromFeed({ dryRun });
     if (result.skippedAlreadyRunning) {
       return NextResponse.json(
         {
@@ -54,7 +65,7 @@ async function handleSyncRequest(request: NextRequest, dryRun: boolean) {
       );
     }
 
-    return NextResponse.json({ ok: true, ...result });
+    return NextResponse.json({ ok: true, mode, ...result });
   } catch (error) {
     return handleAuthRouteError(error);
   }
@@ -63,11 +74,18 @@ async function handleSyncRequest(request: NextRequest, dryRun: boolean) {
 export async function POST(request: NextRequest) {
   const body = (await request.json().catch(() => ({}))) as {
     dryRun?: boolean;
+    mode?: "api" | "csv";
+    lookbackDays?: number;
   };
-  return handleSyncRequest(request, Boolean(body.dryRun));
+  const mode = body.mode === "api" ? "api" : "csv";
+  return handleSyncRequest(request, Boolean(body.dryRun), mode, body.lookbackDays);
 }
 
 export async function GET(request: NextRequest) {
   const dryRun = request.nextUrl.searchParams.get("dryRun") === "true";
-  return handleSyncRequest(request, dryRun);
+  const mode =
+    request.nextUrl.searchParams.get("mode") === "api" ? "api" : "csv";
+  const lookbackRaw = Number(request.nextUrl.searchParams.get("days"));
+  const lookbackDays = Number.isFinite(lookbackRaw) && lookbackRaw > 0 ? lookbackRaw : undefined;
+  return handleSyncRequest(request, dryRun, mode, lookbackDays);
 }

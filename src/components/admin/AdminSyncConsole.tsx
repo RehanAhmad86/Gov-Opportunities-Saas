@@ -58,6 +58,18 @@ export default function AdminSyncConsole({
   const [rfpSyncing, setRfpSyncing] = useState(false);
   const [rfpStatusMsg, setRfpStatusMsg] = useState<string | null>(null);
 
+  const [universalSyncing, setUniversalSyncing] = useState(false);
+  const [universalStatusMsg, setUniversalStatusMsg] = useState<string | null>(null);
+
+  const [stateGrantsSyncing, setStateGrantsSyncing] = useState(false);
+  const [stateGrantsMsg, setStateGrantsMsg] = useState<string | null>(null);
+
+  const [recompeteSyncing, setRecompeteSyncing] = useState(false);
+  const [recompeteMsg, setRecompeteMsg] = useState<string | null>(null);
+
+  const [foundationsSyncing, setFoundationsSyncing] = useState(false);
+  const [foundationsMsg, setFoundationsMsg] = useState<string | null>(null);
+
   const [alertsSyncing, setAlertsSyncing] = useState(false);
   const [alertsStatusMsg, setAlertsStatusMsg] = useState<string | null>(null);
 
@@ -100,6 +112,10 @@ export default function AdminSyncConsole({
         setOverview({
           categories: json.categories,
           rfps: json.rfps,
+          universal: json.universal,
+          stateGrants: json.stateGrants,
+          usaspendingRecompetes: json.usaspendingRecompetes,
+          foundations: json.foundations,
           storage: json.storage,
           generatedAt: json.generatedAt,
         });
@@ -229,18 +245,20 @@ export default function AdminSyncConsole({
     pushLog("Category Queue", false, "Stop requested after current batch finishes.");
   };
 
-  const handleSyncRfps = async () => {
+  const handleSyncRfps = async (mode: "api" | "csv" = "api") => {
     if (rfpSyncing) return;
     setRfpSyncing(true);
     setRfpStatusMsg(
-      "Streaming SAM.gov ContractOpportunitiesFullCSV.csv (safe constant-memory batching)..."
+      mode === "api"
+        ? "Fetching latest 7 days of open SAM.gov RFPs via Opportunities v2 API..."
+        : "Streaming full SAM.gov ContractOpportunitiesFullCSV.csv (safe constant-memory batching)..."
     );
 
     try {
       const res = await fetch("/api/admin/sync/rfps", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ dryRun }),
+        body: JSON.stringify({ dryRun, mode }),
       });
 
       const json = (await res.json()) as {
@@ -273,6 +291,180 @@ export default function AdminSyncConsole({
       pushLog("SAM.gov RFPs", false, msg);
     } finally {
       setRfpSyncing(false);
+    }
+  };
+
+  const handleSyncUniversal = async () => {
+    if (universalSyncing) return;
+    setUniversalSyncing(true);
+    setUniversalStatusMsg(
+      "Sweeping uncaptured Grants.gov NOFOs & SAM.gov Assistance Listings across Categories 01-17..."
+    );
+    try {
+      const res = await fetch("/api/admin/sync/universal", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dryRun }),
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        grantsGovInserted?: number;
+        grantsGovUpdated?: number;
+        grantsGovSkippedExisting?: number;
+        samAlnInserted?: number;
+        samAlnUpdated?: number;
+        routedToCategory17Count?: number;
+        durationMs?: number;
+      };
+      if (!res.ok || !json.ok) {
+        const msg = json.error || `Sweep failed (HTTP ${res.status})`;
+        setUniversalStatusMsg(msg);
+        pushLog("Universal Catch-All Sweep", false, msg);
+        return;
+      }
+      const sec = ((json.durationMs ?? 0) / 1000).toFixed(1);
+      const msg = `${dryRun ? "[Dry Run] " : ""}Grants.gov: +${json.grantsGovInserted ?? 0} new / ${json.grantsGovUpdated ?? 0} updated · SAM ALN: +${json.samAlnInserted ?? 0} new · Cat 17 catch-all: ${json.routedToCategory17Count ?? 0} (${sec}s).`;
+      setUniversalStatusMsg(msg);
+      pushLog("Universal Catch-All Sweep", true, msg);
+      await refreshOverview();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Universal sweep failed.";
+      setUniversalStatusMsg(msg);
+      pushLog("Universal Catch-All Sweep", false, msg);
+    } finally {
+      setUniversalSyncing(false);
+    }
+  };
+
+  const handleSyncStateGrants = async () => {
+    if (stateGrantsSyncing) return;
+    setStateGrantsSyncing(true);
+    setStateGrantsMsg(
+      "Fetching official California Grants Portal CSV (data.ca.gov) & closing expired state windows..."
+    );
+    try {
+      const res = await fetch("/api/admin/sync/state-grants", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dryRun }),
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        activeOrForecastedCount?: number;
+        insertedCount?: number;
+        updatedCount?: number;
+        closedMarkedCount?: number;
+        durationMs?: number;
+      };
+      if (!res.ok || !json.ok) {
+        const msg = json.error || `Sync failed (HTTP ${res.status})`;
+        setStateGrantsMsg(msg);
+        pushLog("State Grants (CA Portal)", false, msg);
+        return;
+      }
+      const sec = ((json.durationMs ?? 0) / 1000).toFixed(1);
+      const msg = `${dryRun ? "[Dry Run] " : ""}${json.activeOrForecastedCount ?? 0} live CA grants · +${json.insertedCount ?? 0} new, ${json.updatedCount ?? 0} updated, ${json.closedMarkedCount ?? 0} closed (${sec}s).`;
+      setStateGrantsMsg(msg);
+      pushLog("State Grants (CA Portal)", true, msg);
+      await refreshOverview();
+    } catch (err) {
+      const msg =
+        err instanceof Error ? err.message : "State grants sync failed.";
+      setStateGrantsMsg(msg);
+      pushLog("State Grants (CA Portal)", false, msg);
+    } finally {
+      setStateGrantsSyncing(false);
+    }
+  };
+
+  const handleSyncRecompetes = async () => {
+    if (recompeteSyncing) return;
+    setRecompeteSyncing(true);
+    setRecompeteMsg(
+      "Scanning USAspending.gov expiring federal contracts (14–180 days out)..."
+    );
+    try {
+      const res = await fetch("/api/admin/sync/recompetes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dryRun }),
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        windowMatchedCount?: number;
+        upsertedCount?: number;
+        modifiedCount?: number;
+        closedPastDeadlineCount?: number;
+        prunedOldClosedCount?: number;
+        durationMs?: number;
+      };
+      if (!res.ok || !json.ok) {
+        const msg = json.error || `Sync failed (HTTP ${res.status})`;
+        setRecompeteMsg(msg);
+        pushLog("USAspending Re-competes", false, msg);
+        return;
+      }
+      const sec = ((json.durationMs ?? 0) / 1000).toFixed(1);
+      const msg = `${dryRun ? "[Dry Run] " : ""}${json.windowMatchedCount ?? 0} expiring awards · +${json.upsertedCount ?? 0} inserted, ${json.modifiedCount ?? 0} updated, ${json.closedPastDeadlineCount ?? 0} expired closed (${sec}s).`;
+      setRecompeteMsg(msg);
+      pushLog("USAspending Re-competes", true, msg);
+      await refreshOverview();
+    } catch (err) {
+      const msg =
+        err instanceof Error ? err.message : "Re-compete sync failed.";
+      setRecompeteMsg(msg);
+      pushLog("USAspending Re-competes", false, msg);
+    } finally {
+      setRecompeteSyncing(false);
+    }
+  };
+
+  const handleSyncFoundations = async () => {
+    if (foundationsSyncing) return;
+    setFoundationsSyncing(true);
+    setFoundationsMsg(
+      "Sweeping 50 states + DC on ProPublica Nonprofit Explorer (NTEE T) & enriching Form 990/990-PF payout totals..."
+    );
+    try {
+      const res = await fetch("/api/admin/sync/foundations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dryRun }),
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        statesScanned?: number;
+        stateCoverageCount?: number;
+        foundationsMatched?: number;
+        enriched990PfCount?: number;
+        providersInserted?: number;
+        providersUpdated?: number;
+        opportunitiesInserted?: number;
+        opportunitiesUpdated?: number;
+        durationMs?: number;
+      };
+      if (!res.ok || !json.ok) {
+        const msg = json.error || `Sync failed (HTTP ${res.status})`;
+        setFoundationsMsg(msg);
+        pushLog("ProPublica 50-State Foundations", false, msg);
+        return;
+      }
+      const sec = ((json.durationMs ?? 0) / 1000).toFixed(1);
+      const msg = `${dryRun ? "[Dry Run] " : ""}${json.foundationsMatched ?? 0} grantmakers (${json.stateCoverageCount ?? 0} states/DC, ${json.enriched990PfCount ?? 0} enriched 990/990-PF) · Providers +${json.providersInserted ?? 0}/${json.providersUpdated ?? 0} upd, Finder +${json.opportunitiesInserted ?? 0}/${json.opportunitiesUpdated ?? 0} upd (${sec}s).`;
+      setFoundationsMsg(msg);
+      pushLog("ProPublica 50-State Foundations", true, msg);
+      await refreshOverview();
+    } catch (err) {
+      const msg =
+        err instanceof Error ? err.message : "Foundations sync failed.";
+      setFoundationsMsg(msg);
+      pushLog("ProPublica 50-State Foundations", false, msg);
+    } finally {
+      setFoundationsSyncing(false);
     }
   };
 
@@ -437,37 +629,150 @@ export default function AdminSyncConsole({
         </div>
       </div>
 
-      {/* SAM.gov RFPs Sync + Alerts Digest Row */}
+      {/* Platform Catch-All, State Grants, SAM.gov RFPs & Alerts Grid */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {/* SAM.gov RFPs Control Card */}
-        <section className="rounded-2xl border border-[#cbb8a0] bg-[#ffffff] p-5">
+        {/* Universal Catch-All Sweep Card */}
+        <section className="flex flex-col rounded-2xl border border-[#cbb8a0] bg-[#ffffff] p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2b1d14] px-2.5 py-0.5 text-[11px] font-semibold text-[#e7ba8c]">
-                SAM.gov Contract Opportunities Feed
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f3ece2] px-2.5 py-0.5 text-[11px] font-semibold text-[#5c371d]">
+                Zero-Drop Catch-All (Grants.gov + SAM ALNs)
               </span>
               <h2 className="mt-2 text-lg font-semibold text-[#1f140e]">
-                Federal RFPs Stream Sync
+                Universal Grants Catch-All Sweep
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-[#594436]">
-                Streams official SAM.gov CSV feed with constant-memory 500-doc
-                batching, Sol# amendment dedup, past-deadline closure, and 30-day
-                expired pruning.
+                Sweeps uncaptured Grants.gov NOFOs and SAM Assistance Listings,
+                auto-classifying into Categories 01–16 or Category 17{" "}
+                <span className="font-semibold">Other Public Grants</span>.
               </p>
             </div>
+          </div>
 
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#f0e7da] pt-3 text-xs text-[#594436]">
+            <span>
+              Cat 17 catch-all:{" "}
+              <strong className="text-[#1f140e]">
+                {overview.universal.catchAllGeneralCount.toLocaleString("en-US")}
+              </strong>
+            </span>
+            <span>
+              Last:{" "}
+              <strong className="text-[#1f140e]">
+                {formatDateTime(
+                  overview.universal.lastRun?.finishedAt ??
+                    overview.universal.lastRun?.startedAt
+                )}
+              </strong>
+            </span>
+          </div>
+
+          {universalStatusMsg && (
+            <p className="mt-3 rounded-xl border border-[#e4d8c8] bg-[#faf6f0] px-3 py-2 text-xs font-medium text-[#3f2d22]">
+              {universalStatusMsg}
+            </p>
+          )}
+
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
             <button
               type="button"
-              onClick={() => void handleSyncRfps()}
-              disabled={rfpSyncing || overview.rfps.isRunning}
-              className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-full bg-[#5c371d] px-4 py-2 text-xs font-semibold text-[#ffffff] transition-colors hover:bg-[#462915] disabled:opacity-50"
+              onClick={() => void handleSyncUniversal()}
+              disabled={universalSyncing || overview.universal.isRunning}
+              className="inline-flex min-h-[40px] items-center justify-center rounded-full bg-[#5c371d] px-4 py-2 text-xs font-semibold text-[#ffffff] transition-colors hover:bg-[#462915] disabled:opacity-50"
             >
-              {rfpSyncing || overview.rfps.isRunning
-                ? "Syncing SAM.gov RFPs..."
+              {universalSyncing || overview.universal.isRunning
+                ? "Sweeping Grants..."
                 : dryRun
-                  ? "Preview SAM.gov RFP Sync"
-                  : "Sync SAM.gov RFPs Now"}
+                  ? "Preview Catch-All Sweep"
+                  : "Sweep Uncaptured Grants"}
             </button>
+            <Link
+              href="/grants/categories/other-government-community?subsection=general_federal_other_grants"
+              className="text-xs font-semibold text-[#5c371d] hover:underline"
+            >
+              View Cat 17 →
+            </Link>
+          </div>
+        </section>
+
+        {/* State Grants Portal (CA) Control Card */}
+        <section className="flex flex-col rounded-2xl border border-[#cbb8a0] bg-[#ffffff] p-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f3ece2] px-2.5 py-0.5 text-[11px] font-semibold text-[#5c371d]">
+                Official State Grants Feed (data.ca.gov)
+              </span>
+              <h2 className="mt-2 text-lg font-semibold text-[#1f140e]">
+                California Grants Portal Sync
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-[#594436]">
+                Syncs daily active &amp; forecasted California state grants
+                missing from federal portals, auto-classifies into Categories
+                01–17, filters out test rows, and auto-closes expired grants.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#f0e7da] pt-3 text-xs text-[#594436]">
+            <span>
+              CA grants synced:{" "}
+              <strong className="text-[#1f140e]">
+                {overview.stateGrants.totalCaPortal.toLocaleString("en-US")}
+              </strong>
+            </span>
+            <span>
+              Last:{" "}
+              <strong className="text-[#1f140e]">
+                {formatDateTime(
+                  overview.stateGrants.lastRun?.finishedAt ??
+                    overview.stateGrants.lastRun?.startedAt
+                )}
+              </strong>
+            </span>
+          </div>
+
+          {stateGrantsMsg && (
+            <p className="mt-3 rounded-xl border border-[#e4d8c8] bg-[#faf6f0] px-3 py-2 text-xs font-medium text-[#3f2d22]">
+              {stateGrantsMsg}
+            </p>
+          )}
+
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
+            <button
+              type="button"
+              onClick={() => void handleSyncStateGrants()}
+              disabled={stateGrantsSyncing || overview.stateGrants.isRunning}
+              className="inline-flex min-h-[40px] items-center justify-center rounded-full bg-[#5c371d] px-4 py-2 text-xs font-semibold text-[#ffffff] transition-colors hover:bg-[#462915] disabled:opacity-50"
+            >
+              {stateGrantsSyncing || overview.stateGrants.isRunning
+                ? "Syncing CA Grants..."
+                : dryRun
+                  ? "Preview CA Grants Sync"
+                  : "Sync CA State Grants Now"}
+            </button>
+            <Link
+              href="/grants/finder?state=CA&stateOnly=true"
+              className="text-xs font-semibold text-[#5c371d] hover:underline"
+            >
+              View CA Programs →
+            </Link>
+          </div>
+        </section>
+
+        {/* SAM.gov RFPs Control Card */}
+        <section className="flex flex-col rounded-2xl border border-[#cbb8a0] bg-[#ffffff] p-5">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2b1d14] px-2.5 py-0.5 text-[11px] font-semibold text-[#e7ba8c]">
+              SAM.gov Contract Opportunities (API v2 + CSV)
+            </span>
+            <h2 className="mt-2 text-lg font-semibold text-[#1f140e]">
+              Federal RFPs Sync
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-[#594436]">
+              Quick API v2 pulls the latest 7 days in seconds (zero server lag);
+              Full CSV streams the complete SAM.gov feed, closes expired notices,
+              and prunes &gt;30-day closed items.
+            </p>
           </div>
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#f0e7da] pt-3 text-xs text-[#594436]">
@@ -494,6 +799,169 @@ export default function AdminSyncConsole({
               {rfpStatusMsg}
             </p>
           )}
+
+          <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
+            <button
+              type="button"
+              onClick={() => void handleSyncRfps("api")}
+              disabled={rfpSyncing || overview.rfps.isRunning}
+              className="inline-flex min-h-[40px] items-center justify-center rounded-full bg-[#5c371d] px-4 py-2 text-xs font-semibold text-[#ffffff] transition-colors hover:bg-[#462915] disabled:opacity-50"
+            >
+              {rfpSyncing || overview.rfps.isRunning
+                ? "Syncing SAM.gov..."
+                : dryRun
+                  ? "Preview Quick API Sync"
+                  : "Quick API Sync (7d)"}
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleSyncRfps("csv")}
+              disabled={rfpSyncing || overview.rfps.isRunning}
+              className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-[#cbb8a0] bg-[#faf6f0] px-3.5 py-2 text-xs font-semibold text-[#3f2d22] transition-colors hover:border-[#b3743c] disabled:opacity-50"
+            >
+              {dryRun ? "Preview Full CSV" : "Full CSV Sync"}
+            </button>
+          </div>
+        </section>
+
+        {/* USAspending Re-compete Radar Control Card */}
+        <section className="flex flex-col rounded-2xl border border-[#cbb8a0] bg-[#ffffff] p-5">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2b1d14] px-2.5 py-0.5 text-[11px] font-semibold text-[#e7ba8c]">
+              USAspending.gov Award API v2
+            </span>
+            <h2 className="mt-2 text-lg font-semibold text-[#1f140e]">
+              Re-compete Radar Sync
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-[#594436]">
+              Tracks federal contracts ($250K–$100M) expiring in the next 14–180
+              days into /rfps with incumbent details, NAICS codes, and Period of
+              Performance dates.
+            </p>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#f0e7da] pt-3 text-xs text-[#594436]">
+            <span>
+              Open signals:{" "}
+              <strong className="text-[#1f140e]">
+                {overview.usaspendingRecompetes.totalOpen.toLocaleString("en-US")}
+              </strong>
+            </span>
+            <span>
+              Last:{" "}
+              <strong className="text-[#1f140e]">
+                {formatDateTime(
+                  overview.usaspendingRecompetes.lastRun?.finishedAt ??
+                    overview.usaspendingRecompetes.lastRun?.startedAt
+                )}
+              </strong>
+            </span>
+          </div>
+
+          {recompeteMsg && (
+            <p className="mt-3 rounded-xl border border-[#e4d8c8] bg-[#faf6f0] px-3 py-2 text-xs font-medium text-[#3f2d22]">
+              {recompeteMsg}
+            </p>
+          )}
+
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
+            <button
+              type="button"
+              onClick={() => void handleSyncRecompetes()}
+              disabled={
+                recompeteSyncing || overview.usaspendingRecompetes.isRunning
+              }
+              className="inline-flex min-h-[40px] items-center justify-center rounded-full bg-[#5c371d] px-4 py-2 text-xs font-semibold text-[#ffffff] transition-colors hover:bg-[#462915] disabled:opacity-50"
+            >
+              {recompeteSyncing || overview.usaspendingRecompetes.isRunning
+                ? "Scanning Awards..."
+                : dryRun
+                  ? "Preview Re-compete Radar"
+                  : "Sync Re-compete Signals"}
+            </button>
+            <Link
+              href="/rfps?noticeType=Re-compete%20Signal%20(Expiring%20Contract)"
+              className="text-xs font-semibold text-[#5c371d] hover:underline"
+            >
+              View Signals →
+            </Link>
+          </div>
+        </section>
+
+        {/* ProPublica 50-State Grantmaking Foundations Control Card */}
+        <section className="flex flex-col rounded-2xl border border-[#cbb8a0] bg-[#ffffff] p-5">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f3ece2] px-2.5 py-0.5 text-[11px] font-semibold text-[#5c371d]">
+              ProPublica Nonprofit Explorer (NTEE T · 990-PF)
+            </span>
+            <h2 className="mt-2 text-lg font-semibold text-[#1f140e]">
+              50-State Foundations Sync
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-[#594436]">
+              Sweeps grantmaking &amp; community foundations across all 50 states +
+              DC, pulls IRS 990/990-PF assets and annual grant payouts, and indexes
+              top regional grantmakers in Cat 11 and Global Finder.
+            </p>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#f0e7da] pt-3 text-xs text-[#594436]">
+            <span>
+              Providers:{" "}
+              <strong className="text-[#1f140e]">
+                {overview.foundations.totalProviders.toLocaleString("en-US")}
+              </strong>{" "}
+              · Finder:{" "}
+              <strong className="text-[#1f140e]">
+                {overview.foundations.totalFoundationOpps.toLocaleString("en-US")}
+              </strong>
+            </span>
+            <span>
+              Last:{" "}
+              <strong className="text-[#1f140e]">
+                {formatDateTime(
+                  overview.foundations.lastRun?.finishedAt ??
+                    overview.foundations.lastRun?.startedAt
+                )}
+              </strong>
+            </span>
+          </div>
+
+          {foundationsMsg && (
+            <p className="mt-3 rounded-xl border border-[#e4d8c8] bg-[#faf6f0] px-3 py-2 text-xs font-medium text-[#3f2d22]">
+              {foundationsMsg}
+            </p>
+          )}
+
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
+            <button
+              type="button"
+              onClick={() => void handleSyncFoundations()}
+              disabled={
+                foundationsSyncing || overview.foundations.isRunning
+              }
+              className="inline-flex min-h-[40px] items-center justify-center rounded-full bg-[#5c371d] px-4 py-2 text-xs font-semibold text-[#ffffff] transition-colors hover:bg-[#462915] disabled:opacity-50"
+            >
+              {foundationsSyncing || overview.foundations.isRunning
+                ? "Sweeping 50 States..."
+                : dryRun
+                  ? "Preview 50-State Sync"
+                  : "Sync 50-State Foundations"}
+            </button>
+            <div className="flex items-center gap-3 text-xs font-semibold text-[#5c371d]">
+              <Link
+                href="/grants/finder?category=11&q=Foundation"
+                className="hover:underline"
+              >
+                Finder →
+              </Link>
+              <Link
+                href="/grants/categories/nonprofit-and-ngo-funding"
+                className="hover:underline"
+              >
+                Cat 11 →
+              </Link>
+            </div>
+          </div>
         </section>
 
         {/* Alerts & Deadline Digests Control Card */}

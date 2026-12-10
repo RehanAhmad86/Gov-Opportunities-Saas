@@ -17,10 +17,15 @@ export async function POST(request: NextRequest) {
 
     const body = (await request.json().catch(() => ({}))) as {
       dryRun?: boolean;
+      mode?: "api" | "csv";
+      lookbackDays?: number;
     };
 
     const result = await runAdminRfpSync({
       dryRun: Boolean(body.dryRun),
+      mode: body.mode === "csv" ? "csv" : "api",
+      lookbackDays:
+        typeof body.lookbackDays === "number" ? body.lookbackDays : 7,
     });
 
     if (result.skippedAlreadyRunning) {

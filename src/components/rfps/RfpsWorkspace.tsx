@@ -131,7 +131,7 @@ export default function RfpsWorkspace({
         setErrorMsg(
           timedOut
             ? "Request timed out. Try narrowing your filters by state, industry, or keyword."
-            : "Unable to refresh SAM.gov RFPs right now. Please try again."
+            : "Unable to refresh federal RFPs right now. Please try again."
         );
         setLoading(false);
       })
@@ -198,7 +198,7 @@ export default function RfpsWorkspace({
               htmlFor="rfp-search-q"
               className="block text-xs font-semibold text-[#3f2d22]"
             >
-              Keyword Search (Title, Agency, or Solicitation #)
+              Keyword Search (Title, Agency, or Solicitation / Award #)
             </label>
             <div className="relative mt-1 flex items-center gap-2">
               <div className="relative flex-1">

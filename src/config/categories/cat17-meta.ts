@@ -11,6 +11,7 @@ export const CAT17_SUBSECTION_LABELS: Record<string, string> = {
   consumer_connectivity_lifeline: "FCC Lifeline, CFPB, FTC Fraud & CPSC Recalls",
   civic_library_public_service: "Public Libraries (IMLS), Park Passes, 311 & Civic",
   special_state_city_initiative: "Unclaimed Property (NAUPA), Alaska PFD & City Grants",
+  general_federal_other_grants: "Other Federal, State & General Public Grants",
 };
 
 export const CAT17_ENTITY_LABELS: Record<EntityType, string> = {

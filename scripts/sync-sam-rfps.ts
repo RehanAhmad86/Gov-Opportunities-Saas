@@ -1,7 +1,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import mongoose from "mongoose";
-import { syncSamRfpsFromFeed } from "../src/services/rfps/sam-rfp-sync.service";
+import {
+  syncSamRfpsFromFeed,
+  syncSamRfpsViaApi,
+} from "../src/services/rfps/sam-rfp-sync.service";
 
 function loadEnvFile(filename: string) {
   const envPath = resolve(process.cwd(), filename);
@@ -32,9 +35,14 @@ async function main() {
   loadEnvFile(".env.production");
 
   const dryRun = process.argv.includes("--dry-run");
-  console.log(`[sync-sam-rfps] Starting SAM.gov CSV stream sync (dryRun=${dryRun})...`);
+  const useApi = process.argv.includes("--api");
+  console.log(
+    `[sync-sam-rfps] Starting SAM.gov ${useApi ? "Opportunities v2 API" : "CSV stream"} sync (dryRun=${dryRun})...`
+  );
 
-  const result = await syncSamRfpsFromFeed({ dryRun });
+  const result = useApi
+    ? await syncSamRfpsViaApi({ dryRun })
+    : await syncSamRfpsFromFeed({ dryRun });
   console.log(JSON.stringify(result, null, 2));
 
   await mongoose.disconnect();

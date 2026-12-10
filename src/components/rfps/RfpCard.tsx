@@ -29,6 +29,7 @@ function formatLocationLabel(item: RfpListItemDTO): string | null {
 
 export default function RfpCard({ item }: RfpCardProps) {
   const isClosed = item.status === "closed";
+  const isUsaspending = item.source === "usaspending.gov";
   const deadlineStr = formatIsoDate(item.responseDeadline);
   const postedStr = formatIsoDate(item.postedDate);
   const countdown = formatDeadlineCountdown(item.responseDeadline, item.status);
@@ -48,7 +49,7 @@ export default function RfpCard({ item }: RfpCardProps) {
         <div className="flex min-w-0 flex-wrap items-center gap-1.5">
           <span className="inline-flex items-center gap-1 rounded-md bg-[#2b1d14] px-2 py-0.5 text-[11px] font-semibold text-[#e7ba8c]">
             <ShieldCheckIcon size={11} className="shrink-0" />
-            <span>SAM.gov</span>
+            <span>{isUsaspending ? "USAspending" : "SAM.gov"}</span>
           </span>
           {item.noticeType && (
             <span className="max-w-[13rem] truncate rounded-md border border-[#e4d8c8] bg-[#faf6f0] px-2 py-0.5 text-[11px] font-medium text-[#3f2d22]">
@@ -104,7 +105,7 @@ export default function RfpCard({ item }: RfpCardProps) {
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             {item.solicitationNumber && (
               <span className="rounded bg-[#f3ece2] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#5c371d]">
-                Sol# {item.solicitationNumber}
+                {isUsaspending ? "Award#" : "Sol#"} {item.solicitationNumber}
               </span>
             )}
             {locationLabel && (
@@ -131,7 +132,7 @@ export default function RfpCard({ item }: RfpCardProps) {
           >
             <CalendarIcon size={12} className="shrink-0 text-[#764827]" />
             <span>
-              Due {deadlineStr}
+              {isUsaspending ? "PoP Ends" : "Due"} {deadlineStr}
               {countdown ? ` · ${countdown.label}` : ""}
             </span>
           </span>
@@ -177,7 +178,7 @@ export default function RfpCard({ item }: RfpCardProps) {
                 rel="noopener noreferrer"
                 className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-[#d4c1aa] bg-[#ffffff] px-3 py-1.5 text-xs font-semibold text-[#3f2d22] transition-colors hover:border-[#b3743c] hover:bg-[#faf6f0]"
               >
-                <span>SAM.gov</span>
+                <span>{isUsaspending ? "USAspending" : "SAM.gov"}</span>
                 <ExternalLinkIcon size={12} className="shrink-0" />
               </a>
             )}
@@ -186,7 +187,7 @@ export default function RfpCard({ item }: RfpCardProps) {
               href={`/rfps/${item.slug}`}
               className="ml-auto inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#5c371d] px-3.5 py-1.5 text-xs font-semibold text-[#ffffff] transition-colors hover:bg-[#462915] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5c371d]"
             >
-              <span>View RFP</span>
+              <span>{isUsaspending ? "View Signal" : "View RFP"}</span>
               <span className="sr-only"> — {item.title}</span>
               <ArrowRightIcon size={13} className="shrink-0" />
             </Link>

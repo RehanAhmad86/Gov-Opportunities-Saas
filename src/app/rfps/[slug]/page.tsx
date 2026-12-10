@@ -80,6 +80,7 @@ async function RfpDetailContent({
   }
 
   const isClosed = item.status === "closed";
+  const isUsaspending = item.source === "usaspending.gov";
   const postedStr = formatIsoDate(item.postedDate);
   const deadlineStr = formatIsoDate(item.responseDeadline);
   const countdown = formatDeadlineCountdown(item.responseDeadline, item.status);
@@ -172,7 +173,7 @@ async function RfpDetailContent({
           <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#3f2d22]">
             {item.solicitationNumber && (
               <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#ffffff] px-2.5 py-1 font-mono text-xs font-semibold text-[#5c371d] border border-[#d6c5af]">
-                Solicitation # {item.solicitationNumber}
+                {isUsaspending ? "Award #" : "Solicitation #"} {item.solicitationNumber}
               </span>
             )}
             {item.agency && (
@@ -193,16 +194,19 @@ async function RfpDetailContent({
       <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-7 px-4 py-8 sm:px-6 lg:grid-cols-12 lg:px-8">
         {/* Left Column (Main Content) */}
         <div className="min-w-0 space-y-6 lg:col-span-8">
-          {/* Prominent Official SAM.gov Notice Action Banner */}
+          {/* Prominent Official Source Action Banner */}
           {safeSamUrl && (
             <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#cbb8a0] bg-[#2b1d14] p-5 text-[#fbf7f2]">
               <div className="min-w-0">
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#e7ba8c]">
-                  Official Procurement Record
+                  {isUsaspending
+                    ? "Official USAspending Award Record"
+                    : "Official Procurement Record"}
                 </p>
                 <p className="mt-1 text-sm text-[#decbb7]">
-                  Review full Statement of Work (SOW), attachments, and official
-                  amendments directly on SAM.gov.
+                  {isUsaspending
+                    ? "Inspect obligation history, incumbent recipient profile, and federal award transactions directly on USAspending.gov."
+                    : "Review full Statement of Work (SOW), attachments, and official amendments directly on SAM.gov."}
                 </p>
               </div>
               <a
@@ -211,7 +215,11 @@ async function RfpDetailContent({
                 rel="noopener noreferrer"
                 className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-full bg-[#b3743c] px-5 py-2.5 text-sm font-semibold text-[#ffffff] transition-colors hover:bg-[#9c612e]"
               >
-                <span>View Official SAM.gov Notice</span>
+                <span>
+                  {isUsaspending
+                    ? "View Official USAspending Award"
+                    : "View Official SAM.gov Notice"}
+                </span>
                 <ExternalLinkIcon size={15} />
               </a>
             </section>
@@ -220,7 +228,9 @@ async function RfpDetailContent({
           {/* Overview */}
           <section className="rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-5 sm:p-6">
             <h2 className="text-lg font-semibold text-[#1f140e]">
-              Solicitation Overview
+              {isUsaspending
+                ? "Expiring Contract & Re-compete Signal"
+                : "Solicitation Overview"}
             </h2>
             {item.overview ? (
               <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-[#3f2d22] sm:text-base">
@@ -228,15 +238,15 @@ async function RfpDetailContent({
               </p>
             ) : (
               <p className="mt-3 text-sm text-[#594436]">
-                No summary description was included in the SAM.gov CSV extract.
-                Please open the official SAM.gov notice link to view attached
-                solicitation files.
+                {isUsaspending
+                  ? "No additional award narrative was supplied in the USAspending extract. Open the official USAspending.gov award link for transaction details."
+                  : "No summary description was included in the SAM.gov CSV extract. Please open the official SAM.gov notice link to view attached solicitation files."}
               </p>
             )}
             <p className="mt-4 border-t border-[#f0e7da] pt-3 text-xs text-[#594436]">
               Informational reference only: GrabGrant is an independent private
-              platform and is not affiliated with SAM.gov or any U.S. government
-              contracting agency.
+              platform and is not affiliated with SAM.gov, USAspending.gov, or any
+              U.S. government contracting agency.
             </p>
           </section>
 
@@ -270,7 +280,7 @@ async function RfpDetailContent({
               </div>
               <div className="rounded-xl border border-[#f0e7da] bg-[#faf6f0] p-3.5">
                 <dt className="text-xs font-medium text-[#594436]">
-                  SAM Notice ID
+                  {isUsaspending ? "Award Record Key" : "SAM Notice ID"}
                 </dt>
                 <dd className="mt-1 break-all font-mono text-xs font-semibold text-[#3f2d22]">
                   {item.noticeId}
@@ -341,14 +351,25 @@ async function RfpDetailContent({
 
             <dl className="mt-4 space-y-3 text-sm">
               <div>
-                <dt className="text-xs text-[#594436]">Response Deadline</dt>
+                <dt className="text-xs text-[#594436]">
+                  {isUsaspending
+                    ? "Period of Performance End Date"
+                    : "Response Deadline"}
+                </dt>
                 <dd className="mt-0.5 flex items-center gap-1.5 font-semibold text-[#1f140e]">
                   <CalendarIcon size={14} className="shrink-0 text-[#764827]" />
-                  <span>{deadlineStr || "Check official SAM.gov notice"}</span>
+                  <span>
+                    {deadlineStr ||
+                      (isUsaspending
+                        ? "Check official USAspending award"
+                        : "Check official SAM.gov notice")}
+                  </span>
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[#594436]">Posted Date</dt>
+                <dt className="text-xs text-[#594436]">
+                  {isUsaspending ? "Initial Award Date" : "Posted Date"}
+                </dt>
                 <dd className="mt-0.5 font-medium text-[#3f2d22]">
                   {postedStr || "Not specified"}
                 </dd>
@@ -369,7 +390,11 @@ async function RfpDetailContent({
                 rel="noopener noreferrer"
                 className="mt-5 inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full bg-[#5c371d] px-4 py-2.5 text-sm font-semibold text-[#ffffff] transition-colors hover:bg-[#462915]"
               >
-                <span>View Official SAM.gov Notice</span>
+                <span>
+                  {isUsaspending
+                    ? "View Official USAspending Award"
+                    : "View Official SAM.gov Notice"}
+                </span>
                 <ExternalLinkIcon size={14} />
               </a>
             )}
@@ -415,7 +440,10 @@ async function RfpDetailContent({
               <div>
                 <dt className="text-xs text-[#594436]">Contact Name</dt>
                 <dd className="mt-0.5 break-words font-medium text-[#1f140e]">
-                  {item.primaryContact.name || "Listed on official SAM.gov notice"}
+                  {item.primaryContact.name ||
+                    (isUsaspending
+                      ? "See USAspending / agency contracting office"
+                      : "Listed on official SAM.gov notice")}
                 </dd>
               </div>
               <div>
