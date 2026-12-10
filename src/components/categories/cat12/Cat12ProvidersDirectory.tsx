@@ -13,6 +13,7 @@ import { CAT12_PROVIDER_TYPE_LABELS } from "@/config/categories/cat12-meta";
 import { getUsStateName } from "@/config/geography/us-states";
 import { getSafeHostname, isSafeHttpUrl } from "@/lib/formatting/display";
 import type { PaginationMeta, ServiceProviderDTO } from "@/types/cat01-discovery";
+import { scrollToPageTop } from "@/lib/ui/scroll";
 
 interface Cat12ProvidersDirectoryProps {
   initialItems: ServiceProviderDTO[];
@@ -228,7 +229,10 @@ export default function Cat12ProvidersDirectory({
           <button
             type="button"
             disabled={!pagination.hasPrevPage}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            onClick={() => {
+              setPage((p) => Math.max(1, p - 1));
+              scrollToPageTop();
+            }}
             className="inline-flex items-center gap-1 rounded-full border border-[#d4c1aa] bg-[#ffffff] px-4 py-2 text-xs font-semibold text-[#3f2d22] disabled:opacity-40"
           >
             <ChevronLeftIcon size={14} />
@@ -240,7 +244,10 @@ export default function Cat12ProvidersDirectory({
           <button
             type="button"
             disabled={!pagination.hasNextPage}
-            onClick={() => setPage((p) => p + 1)}
+            onClick={() => {
+              setPage((p) => p + 1);
+              scrollToPageTop();
+            }}
             className="inline-flex items-center gap-1 rounded-full border border-[#d4c1aa] bg-[#ffffff] px-4 py-2 text-xs font-semibold text-[#3f2d22] disabled:opacity-40"
           >
             <span>Next</span>

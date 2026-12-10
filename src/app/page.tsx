@@ -8,6 +8,7 @@ import GovernanceTrustSection from "@/components/home/GovernanceTrustSection";
 import HeroSection from "@/components/home/HeroSection";
 import HouseholdAidLifecycleSection from "@/components/home/HouseholdAidLifecycleSection";
 import HowItWorksSection from "@/components/home/HowItWorksSection";
+import PlatformBenefitsSection from "@/components/home/PlatformBenefitsSection";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ShieldCheckIcon } from "@/components/ui/Icons";
 import { buildPublicPageMetadata } from "@/lib/seo/metadata";
@@ -64,6 +65,7 @@ export default function Home() {
         </aside>
         <HeroSection />
         <CategoryExplorerSection />
+        <PlatformBenefitsSection />
         <HouseholdAidLifecycleSection />
         <GovernanceTrustSection />
         <HowItWorksSection />

@@ -62,6 +62,10 @@ export function serializeAuthUser(doc: Record<string, unknown>): AuthUserDTO {
       readinessItemsCount: Number(usage.readinessItemsCount ?? 0),
       activeRenewalsCount: Number(usage.activeRenewalsCount ?? 0),
       freeSearchesUsed: Number(usage.freeSearchesUsed ?? 0),
+      freeCalculatorRunsUsed: Number(usage.freeCalculatorRunsUsed ?? 0),
+      calculatorRunsUsedThisWindow: Number(
+        usage.calculatorRunsUsedThisWindow ?? 0
+      ),
     },
     calendarFeedEnabled: Boolean(cal.enabled),
   };

@@ -85,54 +85,45 @@ export default function ContactSection() {
         <div className="overflow-hidden rounded-2xl border border-[#d6c5af] bg-[#faf6f0] shadow-xs">
           <div className="grid grid-cols-1 lg:grid-cols-12">
             {/* Left Info Rail */}
-            <div className="flex flex-col justify-between bg-[#231710] p-5 text-[#fbf7f2] sm:p-6 lg:col-span-5">
+            <div className="flex flex-col justify-between gap-6 bg-[#231710] p-5 text-[#fbf7f2] sm:p-6 lg:col-span-5">
               <div>
                 <div className="inline-flex items-center gap-1.5 rounded-full border border-[#5c3e2a] bg-[#332217] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#e7ba8c]">
                   <ShieldCheckIcon size={12} />
-                  <span>Contact &amp; Data Corrections</span>
+                  <span>Contact &amp; Updates</span>
                 </div>
 
                 <h2 className="mt-3 text-xl font-semibold leading-snug text-[#fbf7f2] sm:text-2xl">
-                  Spotted a broken government link or missing state grant?
+                  Questions or link corrections?
                 </h2>
 
                 <p className="mt-2 text-xs leading-relaxed text-[#decbb7] sm:text-sm">
-                  Send us program updates, dead URL reports, or platform questions
-                  and help keep every state and county directory accurate.
+                  Report broken .gov links, suggest missing local programs, or ask
+                  about your GrabGrant account.
                 </p>
 
-                <ul className="mt-5 space-y-2.5 text-xs text-[#decbb7]">
-                  <li className="flex items-center gap-2">
-                    <CheckCircleIcon size={14} className="shrink-0 text-[#86b888]" />
-                    <span>Broken .gov link &amp; deadline verification</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircleIcon size={14} className="shrink-0 text-[#86b888]" />
-                    <span>State, county &amp; utility program additions</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircleIcon size={14} className="shrink-0 text-[#86b888]" />
-                    <span>Platform feedback &amp; accessibility requests</span>
-                  </li>
-                </ul>
+                <p className="mt-4 text-xs text-[#decbb7]">
+                  Direct email:{" "}
+                  <a
+                    href="mailto:support@grabgrant.com"
+                    className="font-semibold text-[#e7ba8c] hover:underline"
+                  >
+                    support@grabgrant.com
+                  </a>
+                </p>
               </div>
 
-              <div className="mt-6 space-y-2.5">
-                <div className="rounded-xl border border-[#4c3525] bg-[#2b1d14] px-3.5 py-2.5 text-[11px] leading-relaxed text-[#decbb7]">
-                  <strong className="text-[#e7ba8c]">Important Boundary:</strong>{" "}
-                  GrabGrant provides discovery tools only. We cannot submit benefit
-                  or grant applications on your behalf—always apply directly on
-                  official government sites.
-                </div>
-                <div className="rounded-xl border border-[#5c3e2a] bg-[#332217] px-3.5 py-2.5 text-[11px] text-[#decbb7]">
-                  Need personalized missing-grant research tracked to your profile?{" "}
-                  <Link
-                    href="/dashboard/requests"
-                    className="font-semibold text-[#e7ba8c] underline"
-                  >
-                    Open Member Custom Aid Requests →
-                  </Link>
-                </div>
+              <div className="space-y-2 border-t border-[#3c291d] pt-4 text-xs text-[#decbb7]">
+                <p className="leading-relaxed">
+                  GrabGrant provides discovery tools only — apply directly on
+                  official government portals.
+                </p>
+                <Link
+                  href="/dashboard/requests"
+                  className="inline-flex items-center gap-1 font-semibold text-[#e7ba8c] hover:underline"
+                >
+                  <span>Submit a Custom Grant Request</span>
+                  <ArrowRightIcon size={12} />
+                </Link>
               </div>
             </div>
 

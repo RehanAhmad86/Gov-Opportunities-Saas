@@ -49,6 +49,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_ORIGIN}/grants/alerts` },
     { url: `${SITE_ORIGIN}/grants/pricing` },
     { url: `${SITE_ORIGIN}/grants/use-cases` },
+    { url: `${SITE_ORIGIN}/benefits` },
     { url: `${SITE_ORIGIN}/about` },
     { url: `${SITE_ORIGIN}/editorial-policy` },
     { url: `${SITE_ORIGIN}/privacy` },

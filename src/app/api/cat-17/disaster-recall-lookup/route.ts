@@ -1,5 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import {
+  attachCalculatorCookieIfNeeded,
+  buildCalculatorLimitResponse,
+  checkAndConsumeCalculatorRun,
+} from "@/lib/auth/calculator-gate";
 import { Cat17DisasterRecallLookupSchema } from "@/lib/validation/cat17-query-params";
+import { fetchBlsStateUiSnapshot } from "@/services/cat12/employment-query.service";
 import { lookupCat17DisasterAndRecalls } from "@/services/cat17/community-query.service";
 
 export async function GET(request: NextRequest) {
@@ -10,12 +16,30 @@ export async function GET(request: NextRequest) {
       county: sp.get("county") ?? "",
       recallProduct: sp.get("recallProduct") ?? "smoke",
     });
+    const includeBls = sp.get("includeBls") === "1";
 
-    const result = await lookupCat17DisasterAndRecalls({
-      ...parsed,
-      fetchLiveExternal: true,
+    const gate = await checkAndConsumeCalculatorRun(request);
+    if (!gate.allowed) {
+      return buildCalculatorLimitResponse(gate, request);
+    }
+
+    const [result, blsSnapshot] = await Promise.all([
+      lookupCat17DisasterAndRecalls({
+        ...parsed,
+        fetchLiveExternal: true,
+      }),
+      includeBls
+        ? fetchBlsStateUiSnapshot(parsed.state).catch(() => null)
+        : Promise.resolve(null),
+    ]);
+
+    const res = NextResponse.json({
+      ok: true,
+      ...result,
+      ...(blsSnapshot ? { blsSnapshot } : {}),
+      calculatorRuns: gate.status,
     });
-    return NextResponse.json({ ok: true, ...result });
+    return attachCalculatorCookieIfNeeded(res, gate, request);
   } catch (err) {
     console.error("[GET /api/cat-17/disaster-recall-lookup]", err);
     return NextResponse.json(

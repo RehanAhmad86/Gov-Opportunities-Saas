@@ -18,6 +18,7 @@ import {
   ShieldCheckIcon,
 } from "@/components/ui/Icons";
 import { CATEGORY_REGISTRY } from "@/config/categories/category-registry";
+import { scrollToPageTop } from "@/lib/ui/scroll";
 import { US_STATES_AND_DC } from "@/config/geography/us-states";
 import type { SearchTrialStatusDTO } from "@/lib/auth/search-gate";
 import type {
@@ -527,9 +528,10 @@ export default function FinderWorkspace({
             <button
               type="button"
               disabled={!pagination.hasPrevPage}
-              onClick={() =>
-                setFilters((f) => ({ ...f, page: Math.max(1, f.page - 1) }))
-              }
+              onClick={() => {
+                setFilters((f) => ({ ...f, page: Math.max(1, f.page - 1) }));
+                scrollToPageTop();
+              }}
               className="inline-flex items-center gap-1 rounded-lg border border-[#d6c5af] bg-[#faf6f0] px-3 py-1.5 text-xs font-semibold text-[#3f2d22] disabled:opacity-40"
             >
               <ChevronLeftIcon size={13} />
@@ -538,7 +540,10 @@ export default function FinderWorkspace({
             <button
               type="button"
               disabled={!pagination.hasNextPage}
-              onClick={() => setFilters((f) => ({ ...f, page: f.page + 1 }))}
+              onClick={() => {
+                setFilters((f) => ({ ...f, page: f.page + 1 }));
+                scrollToPageTop();
+              }}
               className="inline-flex items-center gap-1 rounded-lg border border-[#d6c5af] bg-[#faf6f0] px-3 py-1.5 text-xs font-semibold text-[#3f2d22] disabled:opacity-40"
             >
               Next

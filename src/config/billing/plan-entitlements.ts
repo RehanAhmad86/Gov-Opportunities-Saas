@@ -17,6 +17,7 @@ export interface PlanEntitlements {
   savedPresetsMax: number; // -1 = unlimited
   savedPipelineMax: number; // -1 = unlimited
   savedCalculationsMax: number; // -1 = unlimited
+  calculatorRunsLimit: number; // -1 = unlimited
   pdfBriefsPerMonth: number; // -1 = unlimited
   pdfReportsPerMonth: number; // -1 = unlimited
   pdfComparesPerMonth: number; // -1 = unlimited
@@ -51,6 +52,7 @@ export const GUEST_ENTITLEMENTS: PlanEntitlements = {
   savedPresetsMax: 0,
   savedPipelineMax: 0,
   savedCalculationsMax: 0,
+  calculatorRunsLimit: 1,
   pdfBriefsPerMonth: 0,
   pdfReportsPerMonth: 0,
   pdfComparesPerMonth: 0,
@@ -75,7 +77,7 @@ export const PLAN_CATALOG: Record<PlanTier, PlanCatalogEntry> = {
     recommended: false,
     highlights: [
       "Up to 5 preview listings per category page",
-      "1 free trial keyword search included",
+      "1 free trial keyword search & 3 calculator runs",
       "Full eligibility rules, checklists & apply links locked",
     ],
     entitlements: {
@@ -87,6 +89,7 @@ export const PLAN_CATALOG: Record<PlanTier, PlanCatalogEntry> = {
       savedPresetsMax: 1,
       savedPipelineMax: 3,
       savedCalculationsMax: 2,
+      calculatorRunsLimit: 3,
       pdfBriefsPerMonth: 0,
       pdfReportsPerMonth: 0,
       pdfComparesPerMonth: 0,
@@ -117,7 +120,7 @@ export const PLAN_CATALOG: Record<PlanTier, PlanCatalogEntry> = {
       "Save up to 3 custom search filters",
       "Compare up to 3 programs side by side",
       "Track up to 15 programs in your grant list",
-      "Save 10 eligibility calculator checks",
+      "25 calculator runs & 10 saved checks / month",
       "3 single-program PDF summaries / month",
       "Weekly email alerts (up to 5 categories)",
       "Downloadable deadline calendar (.ics)",
@@ -134,6 +137,7 @@ export const PLAN_CATALOG: Record<PlanTier, PlanCatalogEntry> = {
       savedPresetsMax: 3,
       savedPipelineMax: 15,
       savedCalculationsMax: 10,
+      calculatorRunsLimit: 25,
       pdfBriefsPerMonth: 3,
       pdfReportsPerMonth: 0,
       pdfComparesPerMonth: 0,
@@ -164,7 +168,7 @@ export const PLAN_CATALOG: Record<PlanTier, PlanCatalogEntry> = {
       "Save up to 15 custom search filters",
       "Compare up to 4 programs side by side",
       "Track up to 100 programs in your grant list",
-      "Save 50 eligibility calculator checks",
+      "150 calculator runs & 50 saved checks / month",
       "Unlimited single-program PDF summaries",
       "20 full list & comparison PDFs / month",
       "Daily email alerts (all categories)",
@@ -182,6 +186,7 @@ export const PLAN_CATALOG: Record<PlanTier, PlanCatalogEntry> = {
       savedPresetsMax: 15,
       savedPipelineMax: 100,
       savedCalculationsMax: 50,
+      calculatorRunsLimit: 150,
       pdfBriefsPerMonth: -1,
       pdfReportsPerMonth: 20,
       pdfComparesPerMonth: 20,
@@ -212,7 +217,7 @@ export const PLAN_CATALOG: Record<PlanTier, PlanCatalogEntry> = {
       "Unlimited custom search filters",
       "Compare up to 6 programs side by side",
       "Track unlimited programs in your grant list",
-      "Save unlimited eligibility calculator checks",
+      "Unlimited calculator runs & saved checks",
       "Unlimited single, list & comparison PDFs",
       "Instant deadline alerts (all categories)",
       "Live auto-updating deadline calendar",
@@ -230,6 +235,7 @@ export const PLAN_CATALOG: Record<PlanTier, PlanCatalogEntry> = {
       savedPresetsMax: -1,
       savedPipelineMax: -1,
       savedCalculationsMax: -1,
+      calculatorRunsLimit: -1,
       pdfBriefsPerMonth: -1,
       pdfReportsPerMonth: -1,
       pdfComparesPerMonth: -1,

@@ -168,6 +168,7 @@ export async function refreshUsageWindowIfExpired(userId: string): Promise<void>
         "usage.pdfReportsUsedThisWindow": 0,
         "usage.pdfComparesUsedThisWindow": 0,
         "usage.conciergeRequestsUsedThisWindow": 0,
+        "usage.calculatorRunsUsedThisWindow": 0,
       },
     }
   );

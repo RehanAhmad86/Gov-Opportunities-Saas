@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/ui/Icons";
+import { scrollToPageTop } from "@/lib/ui/scroll";
 import type { PaginationMeta } from "@/types/cat01-discovery";
 
 interface CrawlablePaginationBarProps {
@@ -63,12 +64,18 @@ export default function CrawlablePaginationBar({
     e: React.MouseEvent<HTMLAnchorElement>,
     targetPage: number
   ) => {
-    if (!onPageSelect) return;
+    if (!onPageSelect) {
+      if (targetPage === pagination.page) {
+        scrollToPageTop();
+      }
+      return;
+    }
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
       return;
     }
     e.preventDefault();
     onPageSelect(targetPage);
+    scrollToPageTop();
   };
 
   const pageNumbers = buildPageNumbers(pagination.page, pagination.totalPages);

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
+import { useAccessGate } from "@/components/auth/AccessGateContext";
 import {
   EducationPellScorecardPanel,
   EnergyEvLookupPanel,
@@ -27,6 +28,7 @@ import {
   SeniorClockIcon,
   WalletIcon,
 } from "@/components/ui/Icons";
+import type { CalculatorRunStatusDTO } from "@/lib/auth/calculator-gate";
 import type {
   EitcCalculationResult,
   PellCalculationResult,
@@ -55,6 +57,7 @@ interface CalculatorsWorkspaceProps {
   initialPell: PellCalculationResult;
   initialDisaster: Cat17DisasterRecallLookupResult;
   initialBls: BlsStateUiSnapshot;
+  initialCalcRunStatus: CalculatorRunStatusDTO;
 }
 
 const TOOL_TABS: Array<{
@@ -116,9 +119,13 @@ export default function CalculatorsWorkspace({
   initialPell,
   initialDisaster,
   initialBls,
+  initialCalcRunStatus,
 }: CalculatorsWorkspaceProps) {
   const router = useRouter();
+  const { openUnlockModal } = useAccessGate();
   const [activeTool, setActiveTool] = useState<CalculatorToolId>(initialTool);
+  const [calcRunStatus, setCalcRunStatus] =
+    useState<CalculatorRunStatusDTO>(initialCalcRunStatus);
   const [liveFpl, setLiveFpl] = useState<FplCalculationResponse>(initialFpl);
   const [liveFplState, setLiveFplState] = useState<string>("CA");
   const [liveEitc, setLiveEitc] = useState<EitcCalculationResult>(initialEitc);
@@ -369,15 +376,52 @@ export default function CalculatorsWorkspace({
 
   return (
     <section className="mx-auto w-full max-w-7xl space-y-5 px-4 py-7 sm:px-6 lg:px-8">
-      {/* Estimates Only Boundary Notice */}
-      <div className="flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950 sm:text-sm">
-        <AlertCircleIcon size={16} className="mt-0.5 shrink-0 text-amber-800" />
-        <span>
-          <strong>Official Estimates Only:</strong> Thresholds reflect verified 2026–2027
-          federal guidelines (HHS ASPE, IRS Rev. Proc. 2025-32, SSA, CMS, Dept. of
-          Education <code className="font-mono">GEN-26-01</code>, FEMA, NREL). Always confirm
-          final eligibility on the official <code className="font-mono">.gov</code> portal.
-        </span>
+      {/* Estimates Only + Tier Run Quota Notice */}
+      <div className="flex flex-col justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950 sm:flex-row sm:items-center sm:text-sm">
+        <div className="flex items-start gap-2.5">
+          <AlertCircleIcon size={16} className="mt-0.5 shrink-0 text-amber-800" />
+          <span>
+            <strong>Official Estimates Only:</strong> Thresholds reflect verified 2026–2027
+            federal guidelines (HHS ASPE, IRS Rev. Proc. 2025-32, SSA, CMS, Dept. of
+            Education <code className="font-mono">GEN-26-01</code>, FEMA, NREL). Always confirm
+            final eligibility on the official <code className="font-mono">.gov</code> portal.
+          </span>
+        </div>
+
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <span
+            className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${
+              calcRunStatus.exhausted
+                ? "border-red-300 bg-red-100 text-red-900"
+                : "border-[#d6c5af] bg-[#ffffff] text-[#3f2d22]"
+            }`}
+          >
+            {calcRunStatus.isUnlimited
+              ? "Premium · Unlimited Runs"
+              : calcRunStatus.tier === "guest"
+                ? `Guest Trial · ${calcRunStatus.remaining}/${calcRunStatus.limit} run left`
+                : calcRunStatus.tier === "free"
+                  ? `Free Plan · ${calcRunStatus.remaining}/${calcRunStatus.limit} runs left`
+                  : `${calcRunStatus.tier === "basic" ? "Basic" : "Professional"} · ${calcRunStatus.remaining}/${calcRunStatus.limit} runs left this month`}
+          </span>
+          {calcRunStatus.exhausted && (
+            <button
+              type="button"
+              onClick={() =>
+                openUnlockModal({
+                  headline: "Unlock more calculator runs",
+                  subline:
+                    calcRunStatus.tier === "guest"
+                      ? "Sign up free for 3 runs, or choose Basic (25/mo), Professional (150/mo), or Premium (Unlimited)."
+                      : "Upgrade your plan for 25–unlimited monthly calculator runs.",
+                })
+              }
+              className="rounded-full bg-[#231710] px-3.5 py-1 text-xs font-semibold text-[#fbf7f2] hover:bg-[#3c291d]"
+            >
+              {calcRunStatus.tier === "guest" ? "Sign Up Free" : "Upgrade Plan"}
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Tool Selector Strip (Scrollable on Mobile, Clean Multi-Col Grid on Desktop) */}
@@ -430,6 +474,7 @@ export default function CalculatorsWorkspace({
           <FplCalculatorPanel
             initialResult={liveFpl}
             initialState={liveFplState}
+            onRunStatusChange={setCalcRunStatus}
             onResultChange={(next, stateCode) => {
               setLiveFpl(next);
               setLiveFplState(stateCode);
@@ -441,6 +486,7 @@ export default function CalculatorsWorkspace({
         {activeTool === "eitc" && (
           <EitcCalculatorPanel
             initialResult={liveEitc}
+            onRunStatusChange={setCalcRunStatus}
             onResultChange={(next) => {
               setLiveEitc(next);
               setSaveState("idle");
@@ -451,6 +497,7 @@ export default function CalculatorsWorkspace({
         {activeTool === "senior" && (
           <SeniorBenefitsPanel
             initialResult={liveSenior}
+            onRunStatusChange={setCalcRunStatus}
             onResultChange={(next) => {
               setLiveSenior(next);
               setSaveState("idle");
@@ -461,6 +508,7 @@ export default function CalculatorsWorkspace({
         {activeTool === "disability" && (
           <DisabilityVeteransPanel
             initialResult={liveDisability}
+            onRunStatusChange={setCalcRunStatus}
             onResultChange={(next) => {
               setLiveDisability(next);
               setSaveState("idle");
@@ -471,6 +519,7 @@ export default function CalculatorsWorkspace({
         {activeTool === "education" && (
           <EducationPellScorecardPanel
             initialPell={livePell}
+            onRunStatusChange={setCalcRunStatus}
             onPellChange={(next) => {
               setLivePell(next);
               setSaveState("idle");
@@ -481,6 +530,7 @@ export default function CalculatorsWorkspace({
         {activeTool === "energy" && (
           <EnergyEvLookupPanel
             initialData={liveEnergy}
+            onRunStatusChange={setCalcRunStatus}
             onLookupChange={(next) => {
               setLiveEnergy(next);
               setSaveState("idle");
@@ -492,6 +542,7 @@ export default function CalculatorsWorkspace({
           <DisasterRecallUiPanel
             initialDisaster={liveDisaster}
             initialBls={liveBls}
+            onRunStatusChange={setCalcRunStatus}
             onResultChange={(nextDisaster, nextBls, county) => {
               setLiveDisaster(nextDisaster);
               setLiveBls(nextBls);

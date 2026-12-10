@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useAccessGate } from "@/components/auth/AccessGateContext";
 import { CheckCircleIcon, ExternalLinkIcon, ShieldCheckIcon } from "@/components/ui/Icons";
 import { US_STATES_AND_DC } from "@/config/geography/us-states";
 import { isSafeHttpUrl } from "@/lib/formatting/display";
@@ -21,12 +22,15 @@ export default function Cat15QuickCheckPanel({
   const [housingStatus, setHousingStatus] = useState<"homeowner" | "renter">(
     initialResult.housingStatus
   );
+  const { openUnlockModal } = useAccessGate();
   const [result, setResult] = useState<Cat15QuickCheckResult>(initialResult);
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   async function runCheck(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
+    setErrorMsg(null);
     try {
       const qs = new URLSearchParams({
         state,
@@ -37,10 +41,25 @@ export default function Cat15QuickCheckPanel({
         housingStatus,
       });
       const res = await fetch(`/api/cat-15/quick-check?${qs.toString()}`);
-      const json = (await res.json()) as { ok: boolean } & Partial<Cat15QuickCheckResult>;
-      if (res.ok && json.ok && json.stateCode) {
-        setResult(json as Cat15QuickCheckResult);
+      const json = (await res.json()) as {
+        ok: boolean;
+        code?: string;
+        error?: string;
+      } & Partial<Cat15QuickCheckResult>;
+      if (!res.ok || !json.ok || !json.stateCode) {
+        const msg = json.error ?? "Unable to compute senior eligibility check.";
+        if (res.status === 403 || json.code === "CALCULATOR_LIMIT_REACHED") {
+          openUnlockModal({
+            headline: "Calculator run limit reached",
+            subline: msg,
+          });
+        }
+        setErrorMsg(msg);
+        return;
       }
+      setResult(json as Cat15QuickCheckResult);
+    } catch {
+      setErrorMsg("Network error running senior quick-check.");
     } finally {
       setLoading(false);
     }
@@ -174,6 +193,15 @@ export default function Cat15QuickCheckPanel({
           </button>
         </div>
       </form>
+
+      {errorMsg && (
+        <div
+          role="alert"
+          className="mt-3 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-900"
+        >
+          {errorMsg}
+        </div>
+      )}
 
       <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
         <div className="rounded-xl border border-[#e4d8c8] bg-[#faf6f0] p-3.5">

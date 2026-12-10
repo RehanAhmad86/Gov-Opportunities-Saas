@@ -13,6 +13,7 @@ import { CAT10_PROVIDER_TYPE_LABELS } from "@/config/categories/cat10-meta";
 import { getUsStateName } from "@/config/geography/us-states";
 import { getSafeHostname, isSafeHttpUrl } from "@/lib/formatting/display";
 import type { PaginationMeta, ServiceProviderDTO } from "@/types/cat01-discovery";
+import { scrollToPageTop } from "@/lib/ui/scroll";
 
 interface Cat10ProvidersDirectoryProps {
   initialItems: ServiceProviderDTO[];
@@ -240,7 +241,10 @@ export default function Cat10ProvidersDirectory({
             <button
               type="button"
               disabled={!pagination.hasPrevPage}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              onClick={() => {
+                setPage((p) => Math.max(1, p - 1));
+                scrollToPageTop();
+              }}
               className="inline-flex items-center gap-1 rounded-lg border border-[#d4c1aa] px-3 py-1.5 font-medium disabled:opacity-40"
             >
               <ChevronLeftIcon size={14} />
@@ -249,7 +253,10 @@ export default function Cat10ProvidersDirectory({
             <button
               type="button"
               disabled={!pagination.hasNextPage}
-              onClick={() => setPage((p) => p + 1)}
+              onClick={() => {
+                setPage((p) => p + 1);
+                scrollToPageTop();
+              }}
               className="inline-flex items-center gap-1 rounded-lg border border-[#d4c1aa] px-3 py-1.5 font-medium disabled:opacity-40"
             >
               <span>Next</span>

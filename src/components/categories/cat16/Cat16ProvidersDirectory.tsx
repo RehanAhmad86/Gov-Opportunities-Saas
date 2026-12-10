@@ -13,6 +13,7 @@ import { CAT16_PROVIDER_TYPE_LABELS } from "@/config/categories/cat16-meta";
 import { getUsStateName } from "@/config/geography/us-states";
 import { getSafeHostname, isSafeHttpUrl } from "@/lib/formatting/display";
 import type { PaginationMeta, ServiceProviderDTO } from "@/types/cat01-discovery";
+import { scrollToPageTop } from "@/lib/ui/scroll";
 
 interface Cat16ProvidersDirectoryProps {
   initialItems: ServiceProviderDTO[];
@@ -274,7 +275,10 @@ export default function Cat16ProvidersDirectory({
           <button
             type="button"
             disabled={!pagination.hasPrevPage || loading}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            onClick={() => {
+              setPage((p) => Math.max(1, p - 1));
+              scrollToPageTop();
+            }}
             className="inline-flex items-center gap-1 rounded-lg border border-[#d6c5af] px-3 py-1.5 font-semibold text-[#3f2d22] disabled:opacity-40"
           >
             <ChevronLeftIcon size={14} /> Previous
@@ -285,7 +289,10 @@ export default function Cat16ProvidersDirectory({
           <button
             type="button"
             disabled={!pagination.hasNextPage || loading}
-            onClick={() => setPage((p) => p + 1)}
+            onClick={() => {
+              setPage((p) => p + 1);
+              scrollToPageTop();
+            }}
             className="inline-flex items-center gap-1 rounded-lg border border-[#d6c5af] px-3 py-1.5 font-semibold text-[#3f2d22] disabled:opacity-40"
           >
             Next <ChevronRightIcon size={14} />

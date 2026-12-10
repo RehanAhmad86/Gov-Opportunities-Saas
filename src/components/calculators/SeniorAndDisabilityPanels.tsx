@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useAccessGate } from "@/components/auth/AccessGateContext";
 import {
   ArrowRightIcon,
   CheckCircleIcon,
@@ -9,6 +10,7 @@ import {
   ShieldCheckIcon,
 } from "@/components/ui/Icons";
 import { US_STATES_AND_DC } from "@/config/geography/us-states";
+import type { CalculatorRunStatusDTO } from "@/lib/auth/calculator-gate";
 import { formatUsd, isSafeHttpUrl } from "@/lib/formatting/display";
 import type { Cat15QuickCheckResult } from "@/services/cat15/senior-query.service";
 import type { Cat16ScreenerResult } from "@/services/cat16/disability-veterans-query.service";
@@ -16,10 +18,13 @@ import type { Cat16ScreenerResult } from "@/services/cat16/disability-veterans-q
 export function SeniorBenefitsPanel({
   initialResult,
   onResultChange,
+  onRunStatusChange,
 }: {
   initialResult: Cat15QuickCheckResult;
   onResultChange?: (result: Cat15QuickCheckResult) => void;
+  onRunStatusChange?: (status: CalculatorRunStatusDTO) => void;
 }) {
+  const { openUnlockModal } = useAccessGate();
   const [taxYear, setTaxYear] = useState<"2026" | "2027">(
     String(initialResult.taxYear) as "2026" | "2027"
   );
@@ -33,10 +38,12 @@ export function SeniorBenefitsPanel({
   const [housingStatus, setHousingStatus] = useState(initialResult.housingStatus);
   const [result, setResult] = useState<Cat15QuickCheckResult>(initialResult);
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
+    setErrorMsg(null);
     try {
       const qs = new URLSearchParams({
         taxYear,
@@ -50,12 +57,29 @@ export function SeniorBenefitsPanel({
       const res = await fetch(`/api/cat-15/quick-check?${qs.toString()}`);
       const json = (await res.json()) as {
         ok: boolean;
+        code?: string;
+        error?: string;
+        calculatorRuns?: CalculatorRunStatusDTO;
       } & Partial<Cat15QuickCheckResult>;
-      if (res.ok && json.ok && json.stateCode) {
-        const nextResult = json as Cat15QuickCheckResult;
-        setResult(nextResult);
-        onResultChange?.(nextResult);
+      if (json.calculatorRuns) {
+        onRunStatusChange?.(json.calculatorRuns);
       }
+      if (!res.ok || !json.ok || !json.stateCode) {
+        const msg = json.error ?? "Could not calculate senior rules.";
+        if (res.status === 403 || json.code === "CALCULATOR_LIMIT_REACHED") {
+          openUnlockModal({
+            headline: "Calculator run limit reached",
+            subline: msg,
+          });
+        }
+        setErrorMsg(msg);
+        return;
+      }
+      const nextResult = json as Cat15QuickCheckResult;
+      setResult(nextResult);
+      onResultChange?.(nextResult);
+    } catch {
+      setErrorMsg("Network error checking senior rules.");
     } finally {
       setLoading(false);
     }
@@ -213,6 +237,15 @@ export function SeniorBenefitsPanel({
         </div>
       </form>
 
+      {errorMsg && (
+        <div
+          role="alert"
+          className="mt-3 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-900"
+        >
+          {errorMsg}
+        </div>
+      )}
+
       {/* Output Grid */}
       <div className="mt-5 grid grid-cols-1 gap-3 lg:grid-cols-3">
         <div className="rounded-xl border border-[#4c3525] bg-[#231710] p-4 text-[#fbf7f2]">
@@ -313,10 +346,13 @@ export function SeniorBenefitsPanel({
 export function DisabilityVeteransPanel({
   initialResult,
   onResultChange,
+  onRunStatusChange,
 }: {
   initialResult: Cat16ScreenerResult;
   onResultChange?: (result: Cat16ScreenerResult) => void;
+  onRunStatusChange?: (status: CalculatorRunStatusDTO) => void;
 }) {
+  const { openUnlockModal } = useAccessGate();
   const [track, setTrack] = useState(initialResult.track);
   const [state, setState] = useState(initialResult.stateCode);
   const [vaRatingPct, setVaRatingPct] = useState(String(initialResult.vaRatingPct));
@@ -330,10 +366,12 @@ export function DisabilityVeteransPanel({
   const [schoolQuery, setSchoolQuery] = useState("university");
   const [result, setResult] = useState<Cat16ScreenerResult>(initialResult);
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
+    setErrorMsg(null);
     try {
       const qs = new URLSearchParams({
         track,
@@ -347,12 +385,29 @@ export function DisabilityVeteransPanel({
       const res = await fetch(`/api/cat-16/gids-screener?${qs.toString()}`);
       const json = (await res.json()) as {
         ok: boolean;
+        code?: string;
+        error?: string;
+        calculatorRuns?: CalculatorRunStatusDTO;
       } & Partial<Cat16ScreenerResult>;
-      if (res.ok && json.ok && json.stateCode) {
-        const nextResult = json as Cat16ScreenerResult;
-        setResult(nextResult);
-        onResultChange?.(nextResult);
+      if (json.calculatorRuns) {
+        onRunStatusChange?.(json.calculatorRuns);
       }
+      if (!res.ok || !json.ok || !json.stateCode) {
+        const msg = json.error ?? "Could not run disability & veteran screener.";
+        if (res.status === 403 || json.code === "CALCULATOR_LIMIT_REACHED") {
+          openUnlockModal({
+            headline: "Calculator run limit reached",
+            subline: msg,
+          });
+        }
+        setErrorMsg(msg);
+        return;
+      }
+      const nextResult = json as Cat16ScreenerResult;
+      setResult(nextResult);
+      onResultChange?.(nextResult);
+    } catch {
+      setErrorMsg("Network error running screener.");
     } finally {
       setLoading(false);
     }
@@ -511,6 +566,15 @@ export function DisabilityVeteransPanel({
           </label>
         </div>
       </form>
+
+      {errorMsg && (
+        <div
+          role="alert"
+          className="mt-3 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-900"
+        >
+          {errorMsg}
+        </div>
+      )}
 
       {/* Output Grid */}
       <div className="mt-5 grid grid-cols-1 gap-3 lg:grid-cols-3">

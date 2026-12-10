@@ -1,4 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import {
+  attachCalculatorCookieIfNeeded,
+  buildCalculatorLimitResponse,
+  checkAndConsumeCalculatorRun,
+} from "@/lib/auth/calculator-gate";
 import { EitcCalculatorSchema } from "@/lib/validation/calculators-params";
 import { evaluate2026Eitc } from "@/services/calculators/calculators.service";
 
@@ -15,8 +20,18 @@ export async function GET(request: NextRequest) {
       investmentIncomeUsd: sp.get("investmentIncomeUsd") ?? 0,
     });
 
+    const gate = await checkAndConsumeCalculatorRun(request);
+    if (!gate.allowed) {
+      return buildCalculatorLimitResponse(gate, request);
+    }
+
     const result = evaluate2026Eitc(parsed);
-    return NextResponse.json({ ok: true, ...result });
+    const res = NextResponse.json({
+      ok: true,
+      ...result,
+      calculatorRuns: gate.status,
+    });
+    return attachCalculatorCookieIfNeeded(res, gate, request);
   } catch (err) {
     console.error("[GET /api/calculators/eitc]", err);
     return NextResponse.json(

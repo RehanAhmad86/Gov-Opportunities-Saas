@@ -21,6 +21,7 @@ const TOOLS_AND_LINKS = [
   { label: "Local Help Directory", href: "/grants/local-help" },
   { label: "Deadlines & Policy Alerts", href: "/grants/alerts" },
   { label: "Use-Case Playbooks", href: "/grants/use-cases" },
+  { label: "All Services & Benefits", href: "/benefits" },
   { label: "Membership Plans & Pricing", href: "/grants/pricing" },
 ];
 

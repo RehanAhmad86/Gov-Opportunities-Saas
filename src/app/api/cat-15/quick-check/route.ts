@@ -1,4 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import {
+  attachCalculatorCookieIfNeeded,
+  buildCalculatorLimitResponse,
+  checkAndConsumeCalculatorRun,
+} from "@/lib/auth/calculator-gate";
 import { Cat15QuickCheckSchema } from "@/lib/validation/cat15-query-params";
 import { evaluateSeniorQuickCheck } from "@/services/cat15/senior-query.service";
 
@@ -16,8 +21,18 @@ export async function GET(request: NextRequest) {
       bothSpouses65Plus: sp.get("bothSpouses65Plus") ?? undefined,
     });
 
+    const gate = await checkAndConsumeCalculatorRun(request);
+    if (!gate.allowed) {
+      return buildCalculatorLimitResponse(gate, request);
+    }
+
     const result = await evaluateSeniorQuickCheck(parsed);
-    return NextResponse.json({ ok: true, ...result });
+    const res = NextResponse.json({
+      ok: true,
+      ...result,
+      calculatorRuns: gate.status,
+    });
+    return attachCalculatorCookieIfNeeded(res, gate, request);
   } catch (err) {
     console.error("[GET /api/cat-15/quick-check]", err);
     return NextResponse.json(

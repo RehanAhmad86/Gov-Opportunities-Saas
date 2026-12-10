@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import TopServicesBanner from "@/components/layout/TopServicesBanner";
 import {
   AlertCircleIcon,
   ArrowRightIcon,
@@ -149,6 +150,8 @@ const USE_CASES = [
 
 export default function SiteHeader() {
   const router = useRouter();
+  const pathname = usePathname();
+  const hideTopBanner = Boolean(pathname?.startsWith("/dashboard"));
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSection, setMobileSection] = useState<MobileSectionKey>(null);
   const [openMenu, setOpenMenu] = useState<DesktopMenuKey>(null);
@@ -277,6 +280,7 @@ export default function SiteHeader() {
 
   return (
     <>
+      {!hideTopBanner && <TopServicesBanner />}
       <header
         ref={headerRef}
         className="sticky top-0 z-30 w-full border-b border-[#4c3525] bg-[#231710]/95 text-[#fbf7f2] backdrop-blur-md"

@@ -1,4 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import {
+  attachCalculatorCookieIfNeeded,
+  buildCalculatorLimitResponse,
+  checkAndConsumeCalculatorRun,
+} from "@/lib/auth/calculator-gate";
 import { Cat05UtilityLookupSchema } from "@/lib/validation/cat05-query-params";
 import { queryCat05Opportunities } from "@/services/cat05/energy-query.service";
 
@@ -36,6 +41,11 @@ export async function GET(request: NextRequest) {
         { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid U.S. ZIP code." },
         { status: 400 }
       );
+    }
+
+    const gate = await checkAndConsumeCalculatorRun(request);
+    if (!gate.allowed) {
+      return buildCalculatorLimitResponse(gate, request);
     }
 
     const zipRes = await fetch(
@@ -84,31 +94,36 @@ export async function GET(request: NextRequest) {
       page: 1,
     });
 
-    return NextResponse.json({
-      ok: true,
-      location: {
-        zip: parsed.data.zip,
-        city,
-        state,
-        stateName: place?.state ?? state,
-        latitude: Number(lat),
-        longitude: Number(lon),
-      },
-      utility: {
-        companyId: nlrData.outputs?.company_id ?? null,
-        utilityName: nlrData.outputs?.utility_name ?? null,
-        utilities: nlrData.outputs?.utility_info ?? [],
-        residentialRatePerKwh:
-          typeof nlrData.outputs?.residential === "number"
-            ? nlrData.outputs.residential
-            : null,
-        commercialRatePerKwh:
-          typeof nlrData.outputs?.commercial === "number"
-            ? nlrData.outputs.commercial
-            : null,
-      },
-      stateProgrammes: stateMatches.items,
-    });
+    return attachCalculatorCookieIfNeeded(
+      NextResponse.json({
+        ok: true,
+        location: {
+          zip: parsed.data.zip,
+          city,
+          state,
+          stateName: place?.state ?? state,
+          latitude: Number(lat),
+          longitude: Number(lon),
+        },
+        utility: {
+          companyId: nlrData.outputs?.company_id ?? null,
+          utilityName: nlrData.outputs?.utility_name ?? null,
+          utilities: nlrData.outputs?.utility_info ?? [],
+          residentialRatePerKwh:
+            typeof nlrData.outputs?.residential === "number"
+              ? nlrData.outputs.residential
+              : null,
+          commercialRatePerKwh:
+            typeof nlrData.outputs?.commercial === "number"
+              ? nlrData.outputs.commercial
+              : null,
+        },
+        stateProgrammes: stateMatches.items,
+        calculatorRuns: gate.status,
+      }),
+      gate,
+      request
+    );
   } catch (err) {
     console.error("[GET /api/cat-05/utility-lookup]", err);
     return NextResponse.json(

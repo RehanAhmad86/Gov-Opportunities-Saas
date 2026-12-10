@@ -1,284 +1,130 @@
-"use client";
-
-import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
 import {
   ArrowRightIcon,
   BuildingIcon,
   CheckCircleIcon,
-  LayersIcon,
-  ShieldCheckIcon,
 } from "@/components/ui/Icons";
 
 const GOV_TIERS = [
   {
     level: "Federal",
-    badge: "Nationwide",
-    title: "National Programs & Grants",
+    scope: "Nationwide",
+    title: "National Grants & Benefits",
     summary:
-      "Verified federal support for food, healthcare, education, disaster relief, veterans, and small businesses.",
-    tags: ["Federal Grants", "Disaster Relief", "National Aid"],
+      "Food, healthcare, education, disaster relief, veterans, and small-business programs.",
     href: "/grants/categories/financial-assistance?level=federal",
+    cta: "Explore Federal",
   },
   {
-    level: "State (50 + DC)",
-    badge: "Statewide",
-    title: "State Housing, Energy & Tax Relief",
+    level: "State",
+    scope: "All 50 States + DC",
+    title: "State Aid, Rebates & Tax Relief",
     summary:
-      "Homebuyer grants, clean energy rebates, scholarships, and state assistance programs across all 50 states.",
-    tags: ["All 50 States + DC", "Energy Rebates", "Tax Relief"],
+      "Homebuyer assistance, energy rebates, state scholarships, and property tax relief.",
     href: "/grants/categories/financial-assistance?level=state",
+    cta: "Explore State",
   },
   {
     level: "County & City",
-    badge: "Local",
-    title: "Local Offices, Utilities & Free Clinics",
+    scope: "Local Offices",
+    title: "Local Waitlists, Utilities & Legal Aid",
     summary:
-      "Utility discounts, senior services, housing waitlists, and free local legal help in your city or county.",
-    tags: ["Local Offices", "Utility Help", "Waitlists"],
-    href: "/grants/categories/housing-assistance?level=county",
+      "City utility discounts, housing authorities, senior centers, and free legal clinics.",
+    href: "/grants/local-help",
+    cta: "Explore Local",
   },
 ];
 
-const ENTITY_MODES = [
-  {
-    id: "programme",
-    label: "Ongoing Aid",
-    badge: "Year-Round",
-    title: "Everyday Government Support Programs",
-    desc: "Programs that stay open all year—such as food assistance, health coverage, housing vouchers, and veteran support.",
-    checks: [
-      "Clear income and household rules",
-      "Direct official websites and phone numbers",
-    ],
-    href: "/grants/categories/financial-assistance?entityType=programme",
-    cta: "See Ongoing Aid",
-  },
-  {
-    id: "opportunity",
-    label: "Open Grant Windows",
-    badge: "Deadlines Tracked",
-    title: "Limited-Time Grants & Disaster Funds",
-    desc: "Specific grant rounds, seasonal rebates, and emergency disaster relief listed with clear open and close dates.",
-    checks: [
-      "Repayable loans marked apart from free grants",
-      "Closed rounds clearly archived",
-    ],
-    href: "/grants/categories/business-grants-and-funding?entityType=opportunity",
-    cta: "See Grant Windows",
-  },
-  {
-    id: "provider",
-    label: "Local Offices",
-    badge: "Near You",
-    title: "Housing Authorities, Food Banks & Legal Aid",
-    desc: "Real local intake offices so you can check city waitlists, walk-in clinics, and community support centers nearby.",
-    checks: [
-      "Community nonprofits labeled alongside agencies",
-      "County and state office directory",
-    ],
-    href: "/grants/categories/financial-assistance?tab=providers",
-    cta: "Find Local Help",
-  },
-] as const;
-
 export default function GovernanceTrustSection() {
-  const [selectedEntityId, setSelectedEntityId] =
-    useState<(typeof ENTITY_MODES)[number]["id"]>("programme");
-
-  const activeEntity =
-    ENTITY_MODES.find((e) => e.id === selectedEntityId) ?? ENTITY_MODES[0];
-
   return (
     <section
       id="gov-levels"
-      className="scroll-mt-16 border-b border-[#e4d8c8] bg-[#ffffff] px-4 py-7 sm:px-6 sm:py-9 lg:px-8"
+      aria-labelledby="gov-levels-heading"
+      className="scroll-mt-16 border-b border-[#e4d8c8] bg-[#ffffff] px-4 py-8 sm:px-6 sm:py-10 lg:px-8"
     >
       <div className="mx-auto max-w-7xl">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
-          {/* Left 5 Cols: Compact Interactive Dark Trust Console */}
-          <div className="flex flex-col justify-between rounded-2xl border border-[#4c3525] bg-gradient-to-br from-[#231710] via-[#2b1d14] to-[#3a2518] p-5 text-[#fbf7f2] lg:col-span-5">
-            <div>
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#5c3e2a] bg-[#332217] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#e7ba8c]">
-                <ShieldCheckIcon size={12} className="shrink-0" />
-                <span>Organized Clearly</span>
-              </div>
+        {/* Clean Single Header Row */}
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div className="min-w-0 max-w-2xl">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#d6c5af] bg-[#faf6f0] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#5c371d]">
+              <BuildingIcon size={12} className="shrink-0" />
+              <span>3-Level US Coverage</span>
+            </div>
+            <h2
+              id="gov-levels-heading"
+              className="mt-2 text-xl font-semibold tracking-tight text-[#1f140e] sm:text-2xl"
+            >
+              Federal, state, and local aid in one place.
+            </h2>
+          </div>
 
-              <h2 className="mt-2.5 text-xl font-semibold leading-snug text-[#fbf7f2] sm:text-2xl">
-                Rules, deadlines &amp; local offices kept simple.
-              </h2>
+          <Link
+            href="/grants/finder"
+            className="inline-flex shrink-0 items-center gap-1.5 self-start text-xs font-semibold text-[#5c371d] hover:underline sm:self-auto sm:text-sm"
+          >
+            <span>Filter All Levels</span>
+            <ArrowRightIcon size={14} />
+          </Link>
+        </div>
 
-              <p className="mt-1.5 text-xs leading-relaxed text-[#decbb7] sm:text-[13px]">
-                Compare ongoing programs, limited grant rounds, and nearby offices at a glance:
-              </p>
-
-              {/* Interactive Entity Mode Switcher */}
-              <div
-                role="tablist"
-                aria-label="Entity separation modes"
-                className="no-scrollbar mt-3.5 flex gap-1.5 overflow-x-auto pb-1 sm:flex-wrap"
-              >
-                {ENTITY_MODES.map((mode) => {
-                  const active = mode.id === activeEntity.id;
-                  return (
-                    <button
-                      key={mode.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => setSelectedEntityId(mode.id)}
-                      className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-all duration-150 ${
-                        active
-                          ? "bg-[#b3743c] text-[#ffffff] shadow-sm"
-                          : "border border-[#5c3e2a] bg-[#291b12] text-[#decbb7] hover:bg-[#3c291d] hover:text-[#fbf7f2]"
-                      }`}
-                    >
-                      {mode.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Active Entity Detail Card */}
-              <div
-                key={activeEntity.id}
-                className="anim-fade-up mt-3 rounded-xl border border-[#4c3525] bg-[#1e140e]/85 p-4"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[#e7ba8c]">
-                    {activeEntity.label}
+        {/* 3 Aligned Equal-Height Level Cards */}
+        <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+          {GOV_TIERS.map((tier) => (
+            <Link
+              key={tier.level}
+              href={tier.href}
+              className="group flex h-full min-w-0 flex-col justify-between rounded-2xl border border-[#e4d8c8] bg-[#faf6f0] p-5 transition-colors hover:border-[#b3743c] hover:bg-[#ffffff]"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="rounded-md bg-[#231710] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#e7ba8c]">
+                    {tier.level}
                   </span>
-                  <span className="rounded-full border border-[#5c3e2a] bg-[#2f2016] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#decbb7]">
-                    {activeEntity.badge}
+                  <span className="text-xs font-medium text-[#764827]">
+                    {tier.scope}
                   </span>
                 </div>
 
-                <h3 className="mt-2 text-sm font-semibold text-[#fbf7f2] sm:text-base">
-                  {activeEntity.title}
+                <h3 className="mt-3 text-base font-semibold text-[#1f140e] group-hover:text-[#5c371d]">
+                  {tier.title}
                 </h3>
-                <p className="mt-1 text-xs leading-relaxed text-[#decbb7]">
-                  {activeEntity.desc}
-                </p>
 
-                <ul className="mt-3 space-y-1.5 border-t border-[#3c291d] pt-2.5">
-                  {activeEntity.checks.map((chk) => (
-                    <li
-                      key={chk}
-                      className="flex items-center gap-2 text-xs text-[#fbf7f2]"
-                    >
-                      <CheckCircleIcon
-                        size={13}
-                        className="shrink-0 text-[#86b888]"
-                      />
-                      <span>{chk}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5 border-t border-[#4c3525] pt-3.5">
-              <span className="text-[11px] text-[#decbb7]">
-                Official .gov · 211 Nonprofit · Loans Tagged
-              </span>
-              <Link
-                href={activeEntity.href}
-                className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#b3743c] px-4 py-2 text-xs font-semibold text-[#ffffff] transition-colors hover:bg-[#9c612e] sm:w-auto sm:py-1.5"
-              >
-                <span>{activeEntity.cta}</span>
-                <ArrowRightIcon size={13} />
-              </Link>
-            </div>
-          </div>
-
-          {/* Right 7 Cols: Civic Coverage Image Header + 3-Level Vertical Tier Stack */}
-          <div className="flex flex-col justify-between gap-4 lg:col-span-7">
-            <div className="grid grid-cols-1 items-center gap-4 rounded-2xl border border-[#e4d8c8] bg-[#faf6f0] p-4 sm:grid-cols-12">
-              <div className="min-w-0 sm:col-span-7">
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-[#e4d8c8] bg-[#ffffff] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#5c371d]">
-                  <BuildingIcon size={11} className="shrink-0" />
-                  <span>All 3 Levels Included</span>
-                </div>
-                <h2 className="mt-1.5 text-lg font-semibold tracking-tight text-[#1f140e] sm:text-xl">
-                  National, state &amp; city support in one place.
-                </h2>
-                <p className="mt-1 text-xs leading-relaxed text-[#594436]">
-                  Choose a level below to browse matching assistance right away.
+                <p className="mt-1.5 text-xs leading-relaxed text-[#594436] sm:text-[13px]">
+                  {tier.summary}
                 </p>
               </div>
 
-              <div className="overflow-hidden rounded-xl border border-[#4c3525] bg-[#231710] sm:col-span-5">
-                <Image
-                  src="/images/civic-coverage-tiers.jpg"
-                  alt="Federal Capitol connected with verified pathways to State agencies and local community homes, clinics, and libraries"
-                  width={1280}
-                  height={720}
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 42vw, 24vw"
-                  className="aspect-[16/9] w-full object-cover"
+              <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#5c371d]">
+                <span>{tier.cta}</span>
+                <ArrowRightIcon
+                  size={13}
+                  className="transition-transform duration-150 group-hover:translate-x-0.5"
                 />
-              </div>
-            </div>
+              </span>
+            </Link>
+          ))}
+        </div>
 
-            {/* Connected Tier List with Left Spine */}
-            <div className="relative space-y-2.5 pl-7 before:absolute before:bottom-4 before:left-[7px] before:top-4 before:w-[2px] before:bg-[#e4d8c8] sm:pl-8">
-              {GOV_TIERS.map((tier, idx) => (
-                <Link
-                  key={tier.level}
-                  href={tier.href}
-                  className="group relative block rounded-xl border border-[#e4d8c8] bg-[#faf6f0] p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#b3743c] hover:bg-[#ffffff] hover:shadow-xs"
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`absolute -left-[28px] top-4 grid h-4 w-4 place-items-center rounded-full border-2 border-[#ffffff] sm:-left-[32px] ${
-                      idx === 0
-                        ? "bg-[#5c371d]"
-                        : idx === 1
-                          ? "bg-[#764827]"
-                          : "bg-[#b3743c]"
-                    }`}
-                  />
-
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="rounded-md bg-[#231710] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#e7ba8c]">
-                        {tier.level}
-                      </span>
-                      <span className="text-[11px] font-medium text-[#764827]">
-                        {tier.badge}
-                      </span>
-                    </div>
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#5c371d]">
-                      <span>Filter tier</span>
-                      <ArrowRightIcon
-                        size={12}
-                        className="transition-transform duration-150 group-hover:translate-x-0.5"
-                      />
-                    </span>
-                  </div>
-
-                  <h3 className="mt-1.5 text-sm font-semibold text-[#1f140e] group-hover:text-[#5c371d]">
-                    {tier.title}
-                  </h3>
-                  <p className="mt-0.5 text-xs leading-relaxed text-[#594436]">
-                    {tier.summary}
-                  </p>
-
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {tier.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="inline-flex items-center gap-1 rounded-md border border-[#e4d8c8] bg-[#ffffff] px-2 py-0.5 text-[10px] font-medium text-[#3f2d22]"
-                      >
-                        <LayersIcon size={10} className="text-[#b3743c]" />
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </Link>
-              ))}
-            </div>
+        {/* Clean Single-Line Distinction Bar */}
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-2xl border border-[#e4d8c8] bg-[#faf6f0] px-4 py-3 text-xs text-[#3f2d22]">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+            <span className="inline-flex items-center gap-1.5 font-medium">
+              <CheckCircleIcon size={13} className="shrink-0 text-[#5c371d]" />
+              <span>Ongoing programs &amp; limited deadlines separated</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 font-medium">
+              <CheckCircleIcon size={13} className="shrink-0 text-[#5c371d]" />
+              <span>Repayable loans clearly labeled apart from grants</span>
+            </span>
           </div>
+
+          <Link
+            href="/grants/local-help"
+            className="inline-flex items-center gap-1 font-semibold text-[#5c371d] hover:underline"
+          >
+            <span>Find Local Offices</span>
+            <ArrowRightIcon size={12} />
+          </Link>
         </div>
       </div>
     </section>

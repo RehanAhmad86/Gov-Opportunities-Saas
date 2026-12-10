@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useAccessGate } from "@/components/auth/AccessGateContext";
 import {
   AlertCircleIcon,
   ArrowRightIcon,
@@ -9,6 +10,7 @@ import {
   ShieldCheckIcon,
 } from "@/components/ui/Icons";
 import { US_STATES_AND_DC } from "@/config/geography/us-states";
+import type { CalculatorRunStatusDTO } from "@/lib/auth/calculator-gate";
 import { formatUsd } from "@/lib/formatting/display";
 import type {
   EitcCalculationResult,
@@ -20,11 +22,14 @@ export function FplCalculatorPanel({
   initialResult,
   initialState = "CA",
   onResultChange,
+  onRunStatusChange,
 }: {
   initialResult: FplCalculationResponse;
   initialState?: string;
   onResultChange?: (result: FplCalculationResponse, stateCode: string) => void;
+  onRunStatusChange?: (status: CalculatorRunStatusDTO) => void;
 }) {
+  const { openUnlockModal } = useAccessGate();
   const [state, setState] = useState(initialState);
   const [householdSize, setHouseholdSize] = useState(
     String(initialResult.householdSize)
@@ -49,10 +54,22 @@ export function FplCalculatorPanel({
       const res = await fetch(`/api/cat-01/fpl?${qs.toString()}`);
       const json = (await res.json()) as {
         ok: boolean;
+        code?: string;
         error?: string;
+        calculatorRuns?: CalculatorRunStatusDTO;
       } & Partial<FplCalculationResponse>;
+      if (json.calculatorRuns) {
+        onRunStatusChange?.(json.calculatorRuns);
+      }
       if (!res.ok || !json.ok || !json.benchmarks) {
-        throw new Error(json.error ?? "Could not calculate 2026 FPL.");
+        const msg = json.error ?? "Could not calculate 2026 FPL.";
+        if (res.status === 403 || json.code === "CALCULATOR_LIMIT_REACHED") {
+          openUnlockModal({
+            headline: "Calculator run limit reached",
+            subline: msg,
+          });
+        }
+        throw new Error(msg);
       }
       const nextResult = json as FplCalculationResponse;
       setResult(nextResult);
@@ -258,10 +275,13 @@ export function FplCalculatorPanel({
 export function EitcCalculatorPanel({
   initialResult,
   onResultChange,
+  onRunStatusChange,
 }: {
   initialResult: EitcCalculationResult;
   onResultChange?: (result: EitcCalculationResult) => void;
+  onRunStatusChange?: (status: CalculatorRunStatusDTO) => void;
 }) {
+  const { openUnlockModal } = useAccessGate();
   const [filingStatus, setFilingStatus] = useState<EitcFilingStatus>(
     initialResult.filingStatus
   );
@@ -277,10 +297,12 @@ export function EitcCalculatorPanel({
   );
   const [result, setResult] = useState<EitcCalculationResult>(initialResult);
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
+    setErrorMsg(null);
     try {
       const qs = new URLSearchParams({
         filingStatus,
@@ -292,12 +314,29 @@ export function EitcCalculatorPanel({
       const res = await fetch(`/api/calculators/eitc?${qs.toString()}`);
       const json = (await res.json()) as {
         ok: boolean;
+        code?: string;
+        error?: string;
+        calculatorRuns?: CalculatorRunStatusDTO;
       } & Partial<EitcCalculationResult>;
-      if (res.ok && json.ok && json.allRows2026) {
-        const nextResult = json as EitcCalculationResult;
-        setResult(nextResult);
-        onResultChange?.(nextResult);
+      if (json.calculatorRuns) {
+        onRunStatusChange?.(json.calculatorRuns);
       }
+      if (!res.ok || !json.ok || !json.allRows2026) {
+        const msg = json.error ?? "Could not calculate 2026 EITC.";
+        if (res.status === 403 || json.code === "CALCULATOR_LIMIT_REACHED") {
+          openUnlockModal({
+            headline: "Calculator run limit reached",
+            subline: msg,
+          });
+        }
+        setErrorMsg(msg);
+        return;
+      }
+      const nextResult = json as EitcCalculationResult;
+      setResult(nextResult);
+      onResultChange?.(nextResult);
+    } catch {
+      setErrorMsg("Network error estimating EITC.");
     } finally {
       setLoading(false);
     }
@@ -429,6 +468,15 @@ export function EitcCalculatorPanel({
             </button>
           </div>
         </form>
+
+        {errorMsg && (
+          <div
+            role="alert"
+            className="mt-3 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-900"
+          >
+            {errorMsg}
+          </div>
+        )}
 
         {/* Verdict */}
         <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">

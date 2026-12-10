@@ -106,7 +106,7 @@ export default function HeroLiveConsole() {
               <p className="text-[10px] font-semibold uppercase tracking-wider text-[#c5af99]">
                 Audience
               </p>
-              <p className="mt-0.5 break-words text-xs font-semibold text-[#fbf7f2]">
+              <p className="mt-0.5 line-clamp-2 min-h-[2rem] break-words text-xs font-semibold text-[#fbf7f2]">
                 {activeScenario.profileTag}
               </p>
             </div>
@@ -115,7 +115,7 @@ export default function HeroLiveConsole() {
               <p className="text-[10px] font-semibold uppercase tracking-wider text-[#c5af99]">
                 Gov Scope
               </p>
-              <p className="mt-0.5 break-words text-[11px] font-medium text-[#e7ba8c]">
+              <p className="mt-0.5 line-clamp-2 min-h-[2rem] break-words text-[11px] font-medium text-[#e7ba8c]">
                 {activeScenario.jurisdiction}
               </p>
             </div>
@@ -132,7 +132,7 @@ export default function HeroLiveConsole() {
             </ul>
           </div>
 
-          <p className="break-words border-t border-[#3c291d] pt-2 text-[10.5px] leading-snug text-[#c5af99]">
+          <p className="line-clamp-2 min-h-[2rem] break-words border-t border-[#3c291d] pt-2 text-[10.5px] leading-snug text-[#c5af99]">
             {activeScenario.agencySource}
           </p>
         </div>
@@ -140,11 +140,11 @@ export default function HeroLiveConsole() {
         {/* Right Typewriter Stream */}
         <div className="flex min-w-0 flex-col justify-between gap-2.5 bg-[#1a110b] p-3.5 sm:p-4">
           <div className="min-w-0 space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-1.5">
-              <span className="truncate font-mono text-[10px] font-semibold text-[#e7ba8c]">
+            <div className="flex min-h-[1.375rem] items-center justify-between gap-1.5">
+              <span className="min-w-0 truncate font-mono text-[10px] font-semibold text-[#e7ba8c]">
                 {activeScenario.categoryLabel}
               </span>
-              <span className="rounded-full border border-[#5a3e2b] bg-[#2b1d14] px-2 py-0.5 text-[10px] font-medium text-[#decbb7]">
+              <span className="shrink-0 whitespace-nowrap rounded-full border border-[#5a3e2b] bg-[#2b1d14] px-2 py-0.5 text-[10px] font-medium text-[#decbb7]">
                 {activeScenario.assistanceBadge}
               </span>
             </div>
@@ -153,22 +153,44 @@ export default function HeroLiveConsole() {
               href={activeScenario.href}
               className="group flex items-center justify-between gap-2 rounded-lg transition-colors hover:text-[#e7ba8c]"
             >
-              <h2 className="break-words text-sm font-semibold leading-snug text-[#fbf7f2] group-hover:text-[#e7ba8c] sm:text-base">
-                {activeScenario.programTitle}
-              </h2>
+              <div className="grid min-w-0 flex-1 items-center">
+                {HERO_SCENARIOS.map((item) => (
+                  <span
+                    key={item.id}
+                    aria-hidden="true"
+                    className="invisible pointer-events-none col-start-1 row-start-1 select-none break-words text-sm font-semibold leading-snug sm:text-base"
+                  >
+                    {item.programTitle}
+                  </span>
+                ))}
+                <h2 className="col-start-1 row-start-1 break-words text-sm font-semibold leading-snug text-[#fbf7f2] group-hover:text-[#e7ba8c] sm:text-base">
+                  {activeScenario.programTitle}
+                </h2>
+              </div>
               <ArrowRightIcon
                 size={14}
                 className="shrink-0 text-[#d1975e] transition-transform duration-150 group-hover:translate-x-0.5"
               />
             </Link>
 
-            {/* Compact Typewriter Box */}
-            <div className="min-h-[54px] rounded-xl border border-[#3c291d] bg-[#24170f] p-2.5 text-xs leading-relaxed text-[#f1e5d6] sm:min-h-[60px] sm:p-3">
-              <span>{typedText}</span>
-              <span
-                aria-hidden="true"
-                className="ml-0.5 inline-block h-3.5 w-1.5 animate-pulse bg-[#d1975e] align-middle"
-              />
+            {/* Fixed-Height Responsive Typewriter Box */}
+            <div className="grid rounded-xl border border-[#3c291d] bg-[#24170f] p-2.5 text-xs leading-relaxed text-[#f1e5d6] sm:p-3">
+              {HERO_SCENARIOS.map((item) => (
+                <p
+                  key={item.id}
+                  aria-hidden="true"
+                  className="invisible pointer-events-none col-start-1 row-start-1 select-none"
+                >
+                  {item.typedSummary}
+                </p>
+              ))}
+              <p className="col-start-1 row-start-1">
+                <span>{typedText}</span>
+                <span
+                  aria-hidden="true"
+                  className="ml-0.5 inline-block h-3.5 w-1.5 animate-pulse bg-[#d1975e] align-middle"
+                />
+              </p>
             </div>
 
             {/* Compact Checklist */}

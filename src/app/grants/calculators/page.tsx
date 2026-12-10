@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cookies, headers } from "next/headers";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import CalculatorsWorkspace, {
@@ -8,6 +9,11 @@ import CalculatorsWorkspace, {
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
 import { CalculatorIcon, ChevronLeftIcon, ShieldCheckIcon } from "@/components/ui/Icons";
+import {
+  getCalculatorRunStatus,
+  GUEST_CALC_COOKIE_NAME,
+} from "@/lib/auth/calculator-gate";
+import { getCurrentUser } from "@/lib/auth/session";
 import {
   evaluate2026Eitc,
   evaluate2026Pell,
@@ -71,6 +77,17 @@ async function CalculatorsLiveBody({
     rawTool && VALID_TOOLS.has(rawTool as CalculatorToolId)
       ? (rawTool as CalculatorToolId)
       : "fpl";
+
+  const [cookieStore, headerStore, session] = await Promise.all([
+    cookies(),
+    headers(),
+    getCurrentUser(),
+  ]);
+  const initialCalcRunStatus = await getCalculatorRunStatus({
+    user: session?.user ?? null,
+    guestCookieValue: cookieStore.get(GUEST_CALC_COOKIE_NAME)?.value,
+    headerSource: headerStore,
+  });
 
   const [
     initialFpl,
@@ -139,6 +156,7 @@ async function CalculatorsLiveBody({
       initialPell={initialPell}
       initialDisaster={initialDisaster}
       initialBls={initialBls}
+      initialCalcRunStatus={initialCalcRunStatus}
     />
   );
 }

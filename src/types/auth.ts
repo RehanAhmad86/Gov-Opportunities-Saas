@@ -40,6 +40,8 @@ export interface AuthUserDTO {
     readinessItemsCount: number;
     activeRenewalsCount: number;
     freeSearchesUsed: number;
+    freeCalculatorRunsUsed: number;
+    calculatorRunsUsedThisWindow: number;
   };
   calendarFeedEnabled: boolean;
 }

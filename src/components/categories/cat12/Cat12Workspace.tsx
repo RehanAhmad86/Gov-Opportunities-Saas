@@ -1,6 +1,6 @@
 "use client";
 
-import { AccessGateHydrator } from "@/components/auth/AccessGateContext";
+import { AccessGateHydrator, useAccessGate } from "@/components/auth/AccessGateContext";
 import GatedCategoryPreviewBrowser from "@/components/categories/GatedCategoryPreviewBrowser";
 import GatedCategoryProvidersPreview from "@/components/categories/GatedCategoryProvidersPreview";
 import type { SearchTrialStatusDTO } from "@/lib/auth/search-gate";
@@ -77,6 +77,7 @@ export default function Cat12Workspace({
   const [lookupState, setLookupState] = useState<string>(
     initialBlsSnapshot.stateRule.state
   );
+  const { openUnlockModal } = useAccessGate();
   const [lookupLoading, setLookupLoading] = useState<boolean>(false);
 
   const handleStateLookup = async (nextState: string) => {
@@ -86,9 +87,18 @@ export default function Cat12Workspace({
       const res = await fetch(
         `/api/cat-12/bls-rates?state=${encodeURIComponent(nextState)}`
       );
-      const data = (await res.json()) as { ok: boolean } & BlsStateUiSnapshot;
+      const data = (await res.json()) as {
+        ok: boolean;
+        code?: string;
+        error?: string;
+      } & BlsStateUiSnapshot;
       if (res.ok && data.ok && data.stateRule) {
         setBlsSnapshot(data);
+      } else if (res.status === 403 || data.code === "CALCULATOR_LIMIT_REACHED") {
+        openUnlockModal({
+          headline: "Calculator run limit reached",
+          subline: data.error,
+        });
       }
     } catch {
       // keep previous snapshot safely

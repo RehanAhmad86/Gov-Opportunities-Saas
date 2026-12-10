@@ -76,6 +76,9 @@ const usageCountersSchema = new Schema(
     activeRenewalsCount: { type: Number, default: 0, min: 0 },
     freeSearchesUsed: { type: Number, default: 0, min: 0 },
     lastFreeSearchAt: { type: Date, default: null },
+    freeCalculatorRunsUsed: { type: Number, default: 0, min: 0 },
+    calculatorRunsUsedThisWindow: { type: Number, default: 0, min: 0 },
+    lastCalculatorRunAt: { type: Date, default: null },
   },
   { _id: false }
 );

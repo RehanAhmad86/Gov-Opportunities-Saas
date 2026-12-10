@@ -4,38 +4,8 @@ import {
   CalculatorIcon,
   CheckCircleIcon,
   LayersIcon,
-  LifeBuoyIcon,
-  MedalStarIcon,
-  SeniorClockIcon,
 } from "@/components/ui/Icons";
 import HeroLiveConsole from "@/components/home/HeroLiveConsole";
-
-const QUICK_TOOL_LINKS = [
-  {
-    title: "FPL Calculator",
-    sub: "Income & SNAP check",
-    href: "/grants/calculators?tool=fpl",
-    icon: CalculatorIcon,
-  },
-  {
-    title: "2026 EITC Credit",
-    sub: "Up to $8,231 IRS est.",
-    href: "/grants/calculators?tool=eitc",
-    icon: SeniorClockIcon,
-  },
-  {
-    title: "VA & ABLE Screener",
-    sub: "GI Bill & <46 rules",
-    href: "/grants/calculators?tool=disability",
-    icon: MedalStarIcon,
-  },
-  {
-    title: "Disaster & 211 Lookup",
-    sub: "OpenFEMA & recalls",
-    href: "/grants/calculators?tool=disaster",
-    icon: LifeBuoyIcon,
-  },
-];
 
 export default function HeroSection() {
   return (
@@ -95,7 +65,7 @@ export default function HeroSection() {
             </div>
 
             {/* Trust Safeguards */}
-            <div className="mt-3.5 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[11px] font-medium text-[#decbb7] sm:text-xs">
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-medium text-[#decbb7] sm:text-xs">
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircleIcon size={12} className="shrink-0 text-[#d1975e]" />
                 <span>Official Government Links</span>
@@ -108,34 +78,6 @@ export default function HeroSection() {
                 <CheckCircleIcon size={12} className="shrink-0 text-[#d1975e]" />
                 <span>Zero Middleman Fees</span>
               </span>
-            </div>
-
-            {/* Actionable Interactive Tool Shortcuts */}
-            <div className="mt-4 grid grid-cols-1 gap-2 border-t border-[#4c3525] pt-3.5 min-[400px]:grid-cols-2 sm:grid-cols-4">
-              {QUICK_TOOL_LINKS.map((tool) => {
-                const IconComp = tool.icon;
-                return (
-                  <Link
-                    key={tool.href}
-                    href={tool.href}
-                    className="group min-w-0 rounded-xl border border-[#442e20] bg-[#291b12] px-3 py-2 transition-all duration-150 hover:-translate-y-0.5 hover:border-[#b3743c] hover:bg-[#332217]"
-                  >
-                    <span className="flex items-center justify-between gap-1 text-xs font-semibold text-[#e7ba8c]">
-                      <span className="flex min-w-0 items-center gap-1.5">
-                        <IconComp size={12} className="shrink-0 text-[#d1975e]" />
-                        <span className="truncate">{tool.title}</span>
-                      </span>
-                      <ArrowRightIcon
-                        size={11}
-                        className="shrink-0 opacity-75 transition-transform duration-150 group-hover:translate-x-0.5"
-                      />
-                    </span>
-                    <span className="mt-0.5 block truncate text-[10.5px] text-[#decbb7]">
-                      {tool.sub}
-                    </span>
-                  </Link>
-                );
-              })}
             </div>
           </div>
 

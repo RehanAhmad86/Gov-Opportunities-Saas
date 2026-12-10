@@ -16,6 +16,7 @@ import {
   SearchIcon,
 } from "@/components/ui/Icons";
 import { CATEGORY_REGISTRY } from "@/config/categories/category-registry";
+import { scrollToPageTop } from "@/lib/ui/scroll";
 import type { SearchTrialStatusDTO } from "@/lib/auth/search-gate";
 import {
   formatCompactUsd,
@@ -345,7 +346,10 @@ export default function AlertsWorkspace({
                 <button
                   type="button"
                   disabled={!pagination.hasPrevPage}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  onClick={() => {
+                    setPage((p) => Math.max(1, p - 1));
+                    scrollToPageTop();
+                  }}
                   className="inline-flex items-center gap-1 rounded-lg border border-[#d6c5af] bg-[#faf6f0] px-3 py-1.5 text-xs font-semibold text-[#3f2d22] disabled:opacity-40"
                 >
                   <ChevronLeftIcon size={13} />
@@ -354,7 +358,10 @@ export default function AlertsWorkspace({
                 <button
                   type="button"
                   disabled={!pagination.hasNextPage}
-                  onClick={() => setPage((p) => p + 1)}
+                  onClick={() => {
+                    setPage((p) => p + 1);
+                    scrollToPageTop();
+                  }}
                   className="inline-flex items-center gap-1 rounded-lg border border-[#d6c5af] bg-[#faf6f0] px-3 py-1.5 text-xs font-semibold text-[#3f2d22] disabled:opacity-40"
                 >
                   Next

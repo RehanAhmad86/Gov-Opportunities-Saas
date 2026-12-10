@@ -1,4 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import {
+  attachCalculatorCookieIfNeeded,
+  buildCalculatorLimitResponse,
+  checkAndConsumeCalculatorRun,
+} from "@/lib/auth/calculator-gate";
 import { Cat06LocatorSchema } from "@/lib/validation/cat06-query-params";
 import { queryCat06Opportunities } from "@/services/cat06/transportation-query.service";
 
@@ -44,6 +49,11 @@ export async function GET(request: NextRequest) {
         { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid 5-digit ZIP." },
         { status: 400 }
       );
+    }
+
+    const gate = await checkAndConsumeCalculatorRun(request);
+    if (!gate.allowed) {
+      return buildCalculatorLimitResponse(gate, request);
     }
 
     const zipRes = await fetch(
@@ -98,7 +108,7 @@ export async function GET(request: NextRequest) {
       ? ((await utilityRes.json()) as NlrUtilityRatesRes)
       : { outputs: undefined };
 
-    return NextResponse.json({
+    const res = NextResponse.json({
       ok: true,
       location: {
         zip: parsed.data.zip,
@@ -129,7 +139,9 @@ export async function GET(request: NextRequest) {
         url: s.id ? `https://afdc.energy.gov/stations/${s.id}` : "https://afdc.energy.gov/stations",
       })),
       stateProgrammes: stateMatches.items,
+      calculatorRuns: gate.status,
     });
+    return attachCalculatorCookieIfNeeded(res, gate, request);
   } catch (err) {
     console.error("[GET /api/cat-06/station-utility-lookup]", err);
     return NextResponse.json(

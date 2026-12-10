@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useAccessGate } from "@/components/auth/AccessGateContext";
 import {
   AlertCircleIcon,
   ArrowRightIcon,
   ExternalLinkIcon,
 } from "@/components/ui/Icons";
 import { US_STATES_AND_DC } from "@/config/geography/us-states";
+import type { CalculatorRunStatusDTO } from "@/lib/auth/calculator-gate";
 import { formatUsd, isSafeHttpUrl } from "@/lib/formatting/display";
 import type { PellCalculationResult } from "@/services/calculators/calculators.service";
 import type { BlsStateUiSnapshot } from "@/services/cat12/employment-query.service";
@@ -43,10 +45,13 @@ export interface EnergyEvLookupResult {
 export function EducationPellScorecardPanel({
   initialPell,
   onPellChange,
+  onRunStatusChange,
 }: {
   initialPell: PellCalculationResult;
   onPellChange?: (result: PellCalculationResult) => void;
+  onRunStatusChange?: (status: CalculatorRunStatusDTO) => void;
 }) {
+  const { openUnlockModal } = useAccessGate();
   const [state, setState] = useState(initialPell.stateCode);
   const [householdSize, setHouseholdSize] = useState(
     String(initialPell.householdSize)
@@ -65,10 +70,12 @@ export function EducationPellScorecardPanel({
     useState<PellCalculationResult>(initialPell);
   const [schools, setSchools] = useState<ScorecardSchool[]>([]);
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
+    setErrorMsg(null);
     try {
       const pellQs = new URLSearchParams({
         state,
@@ -76,33 +83,46 @@ export function EducationPellScorecardPanel({
         familyAgiUsd: familyAgiUsd.trim() || "0",
         isSingleParent: isSingleParent ? "true" : "false",
         enrollmentIntensity,
-      });
-      const scQs = new URLSearchParams({
-        state,
+        includeScorecard: "1",
         q: schoolName.trim(),
       });
 
-      const [pellRes, scRes] = await Promise.all([
-        fetch(`/api/calculators/pell?${pellQs.toString()}`),
-        fetch(`/api/cat-07/scorecard-lookup?${scQs.toString()}`),
-      ]);
-
+      const pellRes = await fetch(`/api/calculators/pell?${pellQs.toString()}`);
       const pellJson = (await pellRes.json()) as {
         ok: boolean;
+        code?: string;
+        error?: string;
+        schools?: ScorecardSchool[];
+        calculatorRuns?: CalculatorRunStatusDTO;
       } & Partial<PellCalculationResult>;
-      if (pellRes.ok && pellJson.ok && pellJson.awardYear) {
-        const nextPell = pellJson as PellCalculationResult;
-        setPellResult(nextPell);
-        onPellChange?.(nextPell);
+
+      if (pellJson.calculatorRuns) {
+        onRunStatusChange?.(pellJson.calculatorRuns);
       }
 
-      if (scRes.ok) {
-        const scJson = (await scRes.json()) as {
-          ok: boolean;
-          schools?: ScorecardSchool[];
-        };
-        if (scJson.ok && scJson.schools) setSchools(scJson.schools);
+      if (!pellRes.ok || !pellJson.ok || !pellJson.awardYear) {
+        const msg = pellJson.error ?? "Could not estimate Pell eligibility.";
+        if (
+          pellRes.status === 403 ||
+          pellJson.code === "CALCULATOR_LIMIT_REACHED"
+        ) {
+          openUnlockModal({
+            headline: "Calculator run limit reached",
+            subline: msg,
+          });
+        }
+        setErrorMsg(msg);
+        return;
       }
+
+      const nextPell = pellJson as PellCalculationResult;
+      setPellResult(nextPell);
+      onPellChange?.(nextPell);
+      if (Array.isArray(pellJson.schools)) {
+        setSchools(pellJson.schools);
+      }
+    } catch {
+      setErrorMsg("Network error checking Pell eligibility.");
     } finally {
       setLoading(false);
     }
@@ -250,6 +270,15 @@ export function EducationPellScorecardPanel({
         </label>
       </form>
 
+      {errorMsg && (
+        <div
+          role="alert"
+          className="mt-3 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-900"
+        >
+          {errorMsg}
+        </div>
+      )}
+
       <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="rounded-xl border border-[#4c3525] bg-[#231710] p-4 text-[#fbf7f2]">
           <p className="text-[11px] uppercase tracking-wider text-[#decbb7]">
@@ -320,10 +349,13 @@ export function EducationPellScorecardPanel({
 export function EnergyEvLookupPanel({
   initialData = null,
   onLookupChange,
+  onRunStatusChange,
 }: {
   initialData?: EnergyEvLookupResult | null;
   onLookupChange?: (result: EnergyEvLookupResult) => void;
+  onRunStatusChange?: (status: CalculatorRunStatusDTO) => void;
 } = {}) {
+  const { openUnlockModal } = useAccessGate();
   const [zip, setZip] = useState(initialData?.location.zip ?? "94103");
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -339,13 +371,25 @@ export function EnergyEvLookupPanel({
       );
       const json = (await res.json()) as {
         ok: boolean;
+        code?: string;
         error?: string;
+        calculatorRuns?: CalculatorRunStatusDTO;
         location?: { zip: string; city: string; state: string };
         utility?: { utilityName: string | null; residentialRatePerKwh: number | null };
         nearestStations?: NonNullable<typeof data>["nearestStations"];
       };
+      if (json.calculatorRuns) {
+        onRunStatusChange?.(json.calculatorRuns);
+      }
       if (!res.ok || !json.ok || !json.location || !json.utility) {
-        throw new Error(json.error ?? "Could not resolve ZIP utility & EV stations.");
+        const msg = json.error ?? "Could not resolve ZIP utility & EV stations.";
+        if (res.status === 403 || json.code === "CALCULATOR_LIMIT_REACHED") {
+          openUnlockModal({
+            headline: "Calculator run limit reached",
+            subline: msg,
+          });
+        }
+        throw new Error(msg);
       }
       const nextData: EnergyEvLookupResult = {
         location: json.location,
@@ -512,6 +556,7 @@ export function DisasterRecallUiPanel({
   initialDisaster,
   initialBls,
   onResultChange,
+  onRunStatusChange,
 }: {
   initialDisaster: Cat17DisasterRecallLookupResult;
   initialBls: BlsStateUiSnapshot;
@@ -520,7 +565,9 @@ export function DisasterRecallUiPanel({
     bls: BlsStateUiSnapshot,
     county: string
   ) => void;
+  onRunStatusChange?: (status: CalculatorRunStatusDTO) => void;
 }) {
+  const { openUnlockModal } = useAccessGate();
   const [state, setState] = useState(initialDisaster.stateCode);
   const [county, setCounty] = useState("");
   const [recallProduct, setRecallProduct] = useState("smoke");
@@ -528,37 +575,61 @@ export function DisasterRecallUiPanel({
     useState<Cat17DisasterRecallLookupResult>(initialDisaster);
   const [bls, setBls] = useState<BlsStateUiSnapshot>(initialBls);
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
+    setErrorMsg(null);
     try {
       const disQs = new URLSearchParams({
         state,
         county: county.trim(),
         recallProduct: recallProduct.trim() || "smoke",
+        includeBls: "1",
       });
-      const [disRes, blsRes] = await Promise.all([
-        fetch(`/api/cat-17/disaster-recall-lookup?${disQs.toString()}`),
-        fetch(`/api/cat-12/bls-rates?state=${encodeURIComponent(state)}`),
-      ]);
+      const disRes = await fetch(
+        `/api/cat-17/disaster-recall-lookup?${disQs.toString()}`
+      );
       const disJson = (await disRes.json()) as {
         ok: boolean;
+        code?: string;
+        error?: string;
+        blsSnapshot?: BlsStateUiSnapshot;
+        calculatorRuns?: CalculatorRunStatusDTO;
       } & Partial<Cat17DisasterRecallLookupResult>;
-      let nextDisaster = disaster;
-      if (disRes.ok && disJson.ok && disJson.stateCode) {
-        nextDisaster = disJson as Cat17DisasterRecallLookupResult;
-        setDisaster(nextDisaster);
+
+      if (disJson.calculatorRuns) {
+        onRunStatusChange?.(disJson.calculatorRuns);
       }
-      const blsJson = (await blsRes.json()) as {
-        ok: boolean;
-      } & Partial<BlsStateUiSnapshot>;
-      let nextBls = bls;
-      if (blsRes.ok && blsJson.ok && blsJson.stateRule) {
-        nextBls = blsJson as BlsStateUiSnapshot;
-        setBls(nextBls);
+
+      if (!disRes.ok || !disJson.ok || !disJson.stateCode) {
+        const msg =
+          disJson.error ?? "Could not query disaster, recall, or UI feeds.";
+        if (
+          disRes.status === 403 ||
+          disJson.code === "CALCULATOR_LIMIT_REACHED"
+        ) {
+          openUnlockModal({
+            headline: "Calculator run limit reached",
+            subline: msg,
+          });
+        }
+        setErrorMsg(msg);
+        return;
+      }
+
+      const nextDisaster = disJson as Cat17DisasterRecallLookupResult;
+      setDisaster(nextDisaster);
+      const nextBls = disJson.blsSnapshot?.stateRule
+        ? disJson.blsSnapshot
+        : bls;
+      if (disJson.blsSnapshot?.stateRule) {
+        setBls(disJson.blsSnapshot);
       }
       onResultChange?.(nextDisaster, nextBls, county.trim());
+    } catch {
+      setErrorMsg("Network error querying disaster, recall, and UI feeds.");
     } finally {
       setLoading(false);
     }
@@ -653,6 +724,15 @@ export function DisasterRecallUiPanel({
           </button>
         </div>
       </form>
+
+      {errorMsg && (
+        <div
+          role="alert"
+          className="mt-3 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-900"
+        >
+          {errorMsg}
+        </div>
+      )}
 
       <div className="mt-5 grid grid-cols-1 gap-3 lg:grid-cols-3">
         <div className="rounded-xl border border-[#e4d8c8] bg-[#faf6f0] p-4">

@@ -18,6 +18,7 @@ import type {
   PaginationMeta,
   PolicyAlertDTO,
 } from "@/types/cat01-discovery";
+import { scrollToPageTop } from "@/lib/ui/scroll";
 
 interface Cat08AlertsAndFundingProps {
   initialAlerts: PolicyAlertDTO[];
@@ -248,7 +249,10 @@ export default function Cat08AlertsAndFunding({
               <button
                 type="button"
                 disabled={!pagination.hasPrevPage}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                onClick={() => {
+                  setPage((p) => Math.max(1, p - 1));
+                  scrollToPageTop();
+                }}
                 className="inline-flex items-center gap-1 rounded-lg border border-[#d4c1aa] px-3 py-1.5 font-medium disabled:opacity-40"
               >
                 <ChevronLeftIcon size={14} />
@@ -257,7 +261,10 @@ export default function Cat08AlertsAndFunding({
               <button
                 type="button"
                 disabled={!pagination.hasNextPage}
-                onClick={() => setPage((p) => p + 1)}
+                onClick={() => {
+                  setPage((p) => p + 1);
+                  scrollToPageTop();
+                }}
                 className="inline-flex items-center gap-1 rounded-lg border border-[#d4c1aa] px-3 py-1.5 font-medium disabled:opacity-40"
               >
                 <span>Next</span>
