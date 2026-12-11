@@ -16,11 +16,12 @@ export const RESERVED_GRANTS_SLUGS = new Set<string>([
   "alerts",
   "use-cases",
   "pricing",
+  "states",
 ]);
 
 const PLACEHOLDER_SLUG_PREFIXES = ["test-", "draft-", "sample-", "placeholder-"];
 const PLACEHOLDER_TITLE_PATTERN = /\b(test|placeholder|dummy|draft)\b/i;
-const CLEAN_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const CLEAN_SLUG_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 
 /**
  * Shared MongoDB projection containing every field inspected by

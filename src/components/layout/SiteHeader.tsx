@@ -342,18 +342,28 @@ export default function SiteHeader() {
                     aria-label="All Benefit and Grant Categories"
                     className="anim-popover-in max-h-[calc(100dvh-4.75rem)] w-[min(640px,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-[#563d2b] bg-[#291b12] p-3 shadow-2xl"
                   >
-                    <div className="mb-2 flex items-center justify-between border-b border-[#442e20] pb-2">
+                    <div className="mb-2 flex items-center justify-between gap-2 border-b border-[#442e20] pb-2">
                       <span className="text-[11px] font-semibold uppercase tracking-wider text-[#e7ba8c]">
                         All Benefit &amp; Grant Categories
                       </span>
-                      <Link
-                        href="/#categories"
-                        onClick={closeAllMenus}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#decbb7] hover:text-[#fbf7f2]"
-                      >
-                        <span>All Categories Overview</span>
-                        <ArrowRightIcon size={12} />
-                      </Link>
+                      <div className="flex items-center gap-3">
+                        <Link
+                          href="/grants/states"
+                          onClick={closeAllMenus}
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#e7ba8c] hover:underline"
+                        >
+                          <span>All 50 States</span>
+                          <ArrowRightIcon size={12} />
+                        </Link>
+                        <Link
+                          href="/#categories"
+                          onClick={closeAllMenus}
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#decbb7] hover:text-[#fbf7f2]"
+                        >
+                          <span>Overview</span>
+                          <ArrowRightIcon size={12} />
+                        </Link>
+                      </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-1 xl:grid-cols-3">

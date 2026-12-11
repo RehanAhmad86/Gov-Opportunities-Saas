@@ -24,9 +24,9 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   return buildPublicPageMetadata({
     pathname: "/grants/finder",
-    title: "Aid & Grant Finder — Search US Programs by State",
+    title: "US Grant & Aid Finder — Search by State",
     description:
-      "Search US federal, state, and local grants, safety-net programs, tax credits, and scholarships with Grants Only and official portal filters.",
+      "Search US federal, state, and local grants, cash aid, scholarships, and small business funding by state with official .gov links free.",
     searchParams: await props.searchParams,
     allowPurePagination: false,
   });
@@ -91,12 +91,12 @@ export default function FinderPage({
         data={buildWebOrCollectionPageJsonLd({
           pageType: "CollectionPage",
           pathname: "/grants/finder",
-          name: "Aid & Grant Finder — Search US Programs by State",
+          name: "US Grant & Aid Finder — Search by State",
           description:
-            "Search US federal, state, and local grants, safety-net programs, tax credits, and scholarships with Grants Only and official portal filters.",
+            "Search US federal, state, and local grants, cash aid, scholarships, and small business funding by state with official .gov links free.",
           breadcrumbs: [
             { name: "Home", pathname: "/" },
-            { name: "Aid & Grant Finder", pathname: "/grants/finder" },
+            { name: "US Grant & Aid Finder", pathname: "/grants/finder" },
           ],
         })}
       />
@@ -135,19 +135,17 @@ export default function FinderPage({
           <div className="mt-5 max-w-3xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#563d2b] bg-[#241811] px-3 py-1 text-xs font-medium text-[#e7ba8c]">
               <SearchIcon size={13} />
-              <span>Unified Cross-Category Discovery</span>
+              <span>Search All US Programs</span>
             </div>
             <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#fbf7f2] sm:text-4xl">
-              Aid &amp; Grant Matcher
+              US Grant &amp; Aid Finder
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-[#decbb7] sm:text-base">
-              Search live verified programs across all categories by state, household goal,
-              audience, and government level—with one-click toggles to exclude repayable loans
-              or restrict results strictly to official government programs.
+              Search open federal, state, and local grants by state, topic, or household need — with simple toggles to hide loans or show only government programs.
             </p>
             <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#4c3525] bg-[#241811] px-3.5 py-2 text-xs text-[#decbb7]">
               <ShieldCheckIcon size={14} className="shrink-0 text-[#d1975e]" />
-              <span>Direct links to official agencies &amp; accredited local partners.</span>
+              <span>Direct official .gov links and vetted nonprofit portals — free to browse.</span>
             </div>
           </div>
         </div>

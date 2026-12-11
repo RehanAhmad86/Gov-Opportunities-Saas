@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { cacheLife } from "next/cache";
 import { CATEGORY_REGISTRY } from "@/config/categories/category-registry";
+import { US_STATE_HUB_ENTRIES } from "@/config/geography/us-states";
 import { USE_CASE_PLAYBOOKS } from "@/config/use-cases/use-case-playbooks";
 import { connectToDatabase } from "@/lib/db/mongodb";
 import {
@@ -49,11 +50,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_ORIGIN}/grants/alerts` },
     { url: `${SITE_ORIGIN}/grants/pricing` },
     { url: `${SITE_ORIGIN}/grants/use-cases` },
+    { url: `${SITE_ORIGIN}/grants/states` },
+    { url: `${SITE_ORIGIN}/rfps` },
     { url: `${SITE_ORIGIN}/benefits` },
     { url: `${SITE_ORIGIN}/about` },
     { url: `${SITE_ORIGIN}/editorial-policy` },
     { url: `${SITE_ORIGIN}/privacy` },
     { url: `${SITE_ORIGIN}/terms` },
+    ...US_STATE_HUB_ENTRIES.map((state) => ({
+      url: `${SITE_ORIGIN}${state.href}`,
+    })),
     ...CATEGORY_REGISTRY.map((cat) => ({
       url: `${SITE_ORIGIN}${cat.href}`,
     })),

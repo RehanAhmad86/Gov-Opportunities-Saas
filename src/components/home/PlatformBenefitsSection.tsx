@@ -55,11 +55,11 @@ export default function PlatformBenefitsSection() {
               id="services-benefits-heading"
               className="mt-1 text-xl font-semibold tracking-tight text-[#1f140e] sm:text-2xl lg:text-[28px]"
             >
-              Everything included to find, track, and apply cleanly.
+              Everything you need to find, track, and apply cleanly.
             </h2>
             <p className="mt-1.5 text-xs leading-relaxed text-[#594436] sm:text-sm">
-              Browse all public programs and official portals free, or upgrade for
-              automated pipeline tracking, higher calculator runs, PDFs, and deadline alerts.
+              Every public grant and official portal is free to view. Upgrade for
+              saved application tracking, deadline alerts, higher calculator limits, and printable PDFs.
             </p>
           </div>
 

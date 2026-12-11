@@ -57,10 +57,10 @@ export default function HowItWorksSection() {
                 How GrabGrant Works
               </p>
               <h2 className="mt-1 text-xl font-semibold tracking-tight text-[#1f140e] sm:text-2xl">
-                Find the right support in 4 simple steps.
+                Find US grants and aid in 4 easy steps.
               </h2>
               <p className="mt-1.5 max-w-xl text-xs leading-relaxed text-[#594436] sm:text-sm">
-                Check eligibility fast, prepare documents up front, and apply directly on official websites.
+                Check if you qualify fast, gather the right documents early, and apply directly on official websites.
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-3">
                 <Link

@@ -20,9 +20,9 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   return buildPublicPageMetadata({
     pathname: "/rfps",
-    title: "Federal Contract RFPs & Solicitations (SAM.gov)",
+    title: "Federal Contract RFPs & Grants (SAM.gov)",
     description:
-      "Search active US federal contract RFPs, combined synopses, presolicitations, and sources sought notices from SAM.gov by industry, state, set-aside, and deadline.",
+      "Search open US federal contract RFPs, solicitations, and presolicitations from SAM.gov by industry, state, set-aside, and deadline free.",
     searchParams: await props.searchParams,
     allowPurePagination: true,
   });

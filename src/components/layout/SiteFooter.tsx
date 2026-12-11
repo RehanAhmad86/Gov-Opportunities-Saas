@@ -17,6 +17,8 @@ const TOP_CATEGORIES = [
 
 const TOOLS_AND_LINKS = [
   { label: "Aid & Grant Matcher", href: "/grants/finder" },
+  { label: "Browse Grants by US State", href: "/grants/states" },
+  { label: "Federal RFPs (SAM.gov)", href: "/rfps" },
   { label: "2026–27 Calculators Hub", href: "/grants/calculators" },
   { label: "Local Assistance Offices", href: "/grants/local-help" },
   { label: "Deadlines & Policy Alerts", href: "/grants/alerts" },

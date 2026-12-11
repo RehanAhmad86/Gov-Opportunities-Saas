@@ -71,6 +71,51 @@ export function getUsStateName(code: string): string {
   return STATE_NAME_MAP.get(code.toUpperCase()) ?? code;
 }
 
+export function toUsStateSlug(nameOrCode: string): string {
+  const matched =
+    STATE_NAME_MAP.get(nameOrCode.trim().toUpperCase()) ?? nameOrCode.trim();
+  return matched
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+const SLUG_TO_STATE_MAP = new Map<string, UsStateOption>(
+  US_STATES_AND_DC.map((s) => [toUsStateSlug(s.name), s])
+);
+
+export const US_STATE_HUB_ENTRIES = US_STATES_AND_DC.map((s) => ({
+  ...s,
+  slug: toUsStateSlug(s.name),
+  href: `/grants/states/${toUsStateSlug(s.name)}`,
+}));
+
+export function resolveUsStateFromSlug(
+  slug: string | null | undefined
+): (UsStateOption & { slug: string; href: string }) | null {
+  if (!slug) return null;
+  const clean = slug.trim().toLowerCase();
+  const bySlug = SLUG_TO_STATE_MAP.get(clean);
+  if (bySlug) {
+    return {
+      ...bySlug,
+      slug: clean,
+      href: `/grants/states/${clean}`,
+    };
+  }
+  const byCode = STATE_NAME_MAP.get(clean.toUpperCase());
+  if (byCode) {
+    const canonicalSlug = toUsStateSlug(byCode);
+    return {
+      code: clean.toUpperCase(),
+      name: byCode,
+      slug: canonicalSlug,
+      href: `/grants/states/${canonicalSlug}`,
+    };
+  }
+  return null;
+}
+
 export function resolveFplRegionFromState(stateCode: string | null | undefined): "us" | "ak" | "hi" {
   const upper = (stateCode ?? "").trim().toUpperCase();
   if (upper === "AK") return "ak";

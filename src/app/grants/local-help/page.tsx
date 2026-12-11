@@ -24,9 +24,9 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   return buildPublicPageMetadata({
     pathname: "/grants/local-help",
-    title: "Local Aid Offices, Legal Clinics & State Agencies",
+    title: "Local Grant & Aid Offices Near You",
     description:
-      "Find verified US state agencies, public housing authorities, legal aid clinics, SBDCs, American Job Centers, and local 211 helplines near you.",
+      "Find verified US state agencies, public housing offices, free legal clinics, Small Business Centers, job centers, and 211 helplines near you.",
     searchParams: await props.searchParams,
     allowPurePagination: true,
   });
@@ -104,9 +104,9 @@ export default function LocalHelpPage({
         data={buildWebOrCollectionPageJsonLd({
           pageType: "CollectionPage",
           pathname: "/grants/local-help",
-          name: "Local Aid Offices, Legal Clinics & State Agencies",
+          name: "Local Grant & Aid Offices Near You",
           description:
-            "Find verified US state agencies, public housing authorities, legal aid clinics, SBDCs, American Job Centers, and local 211 helplines near you.",
+            "Find verified US state agencies, public housing offices, free legal clinics, Small Business Centers, job centers, and 211 helplines near you.",
           breadcrumbs: [
             { name: "Home", pathname: "/" },
             { name: "Local Assistance Offices", pathname: "/grants/local-help" },
@@ -154,9 +154,9 @@ export default function LocalHelpPage({
               Local Assistance Offices
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-[#decbb7] sm:text-base">
-              Locate verified state benefits agencies, county Housing Authorities, Legal
-              Services Corporation legal aid, American Job Centers, SBDCs, Area Agencies on
-              Aging, accredited VSOs, and 211 / Feeding America emergency hubs.
+              Find verified state benefit agencies, county housing offices, free legal aid
+              clinics, job centers, small business advisors, senior offices, veteran services,
+              and 211 emergency help near you.
             </p>
             <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#4c3525] bg-[#241811] px-3.5 py-2 text-xs text-[#decbb7]">
               <ShieldCheckIcon size={14} className="shrink-0 text-[#d1975e]" />

@@ -48,13 +48,13 @@ export default function GovernanceTrustSection() {
           <div className="min-w-0 max-w-2xl">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-[#d6c5af] bg-[#faf6f0] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#5c371d]">
               <BuildingIcon size={12} className="shrink-0" />
-              <span>3-Level US Coverage</span>
+              <span>Federal, State &amp; Local</span>
             </div>
             <h2
               id="gov-levels-heading"
               className="mt-2 text-xl font-semibold tracking-tight text-[#1f140e] sm:text-2xl"
             >
-              Federal, state, and local aid in one place.
+              National, state, and local funding in one place.
             </h2>
           </div>
 

@@ -21,9 +21,9 @@ import { buildWebOrCollectionPageJsonLd } from "@/lib/seo/schema";
 
 export const metadata: Metadata = buildPublicPageMetadata({
   pathname: "/grants/use-cases",
-  title: "Grant & Aid Guides by Household or Organization",
+  title: "US Grants by Household & Business Type",
   description:
-    "Step-by-step US grant and assistance guides for families, students, seniors, veterans, small businesses, nonprofits, and disaster survivors.",
+    "Simple US grant and funding guides for families, students, seniors, veterans, small businesses, nonprofits, and disaster recovery.",
 });
 
 const ROLE_ICONS = {

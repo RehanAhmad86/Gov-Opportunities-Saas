@@ -20,21 +20,21 @@ export default function HeroSection() {
             <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#5c3e2a] bg-[#332217] px-3 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-[#e7ba8c] sm:text-[11px]">
               <LayersIcon size={12} className="shrink-0" />
               <span className="truncate">
-                Eligibility Estimators · Readiness Checklists · All 50 States
+                US Grants &amp; Funding · Eligibility Checks · All 50 States
               </span>
             </div>
 
             <h1 className="mt-3 text-[1.65rem] font-semibold leading-[1.18] tracking-tight text-[#fbf7f2] sm:text-4xl sm:leading-[1.12] lg:text-[42px]">
-              Benefit eligibility &amp; grant readiness —{" "}
+              Find US grants &amp; funding —{" "}
               <span className="italic font-normal text-[#e7ba8c]">
-                organized in one workspace.
+                check if you qualify in one place.
               </span>
             </h1>
 
             <p className="mt-2.5 max-w-xl text-xs leading-relaxed text-[#decbb7] sm:text-sm md:text-base">
-              Run 2026–2027 threshold calculators, build document checklists,
-              track application pipelines, and open official .gov portals across
-              all 50 states — zero middleman fees.
+              Browse federal and state grants, check 2026–2027 income rules with
+              free calculators, prepare your documents, and apply directly on
+              official .gov websites.
             </p>
 
             {/* Clickable Pill CTAs */}
@@ -62,6 +62,14 @@ export default function HeroSection() {
                 <span>Or browse all categories</span>
                 <ArrowRightIcon size={13} />
               </a>
+
+              <Link
+                href="/grants/states"
+                className="inline-flex items-center justify-center gap-1 px-2 py-1 text-xs font-medium text-[#decbb7] underline-offset-4 hover:text-[#fbf7f2] hover:underline sm:text-sm"
+              >
+                <span>Browse by US State</span>
+                <ArrowRightIcon size={13} />
+              </Link>
             </div>
 
             {/* Trust Safeguards */}

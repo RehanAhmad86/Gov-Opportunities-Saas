@@ -42,7 +42,7 @@ function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function serializeOpportunity(doc: Record<string, unknown>): OpportunityListItemDTO {
+export function serializeOpportunity(doc: Record<string, unknown>): OpportunityListItemDTO {
   const geo = (doc.geography ?? {}) as Record<string, unknown>;
   const dates = (doc.dates ?? {}) as Record<string, unknown>;
   const benefit = doc.benefitAmount as BenefitAmount | null | undefined;

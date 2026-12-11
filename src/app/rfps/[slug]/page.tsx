@@ -18,6 +18,8 @@ import {
 import { formatIsoDate, isSafeHttpUrl } from "@/lib/formatting/display";
 import { formatDeadlineCountdown } from "@/lib/rfps/normalize-rfp";
 import { buildPublicPageMetadata, truncateAtWord } from "@/lib/seo/metadata";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildWebOrCollectionPageJsonLd } from "@/lib/seo/schema";
 import {
   getCachedRfpMetadataBySlug,
   getRfpBySlug,
@@ -108,8 +110,26 @@ async function RfpDetailContent({
   const hasMailto =
     Boolean(item.primaryContact.email) && item.primaryContact.email.includes("@");
 
+  const jsonLd = buildWebOrCollectionPageJsonLd({
+    pageType: "WebPage",
+    pathname: `/rfps/${slug}`,
+    name: item.solicitationNumber
+      ? `${item.title} (${item.solicitationNumber})`
+      : item.title,
+    description:
+      item.overview ||
+      `${item.noticeType || "Federal RFP"} issued by ${item.agency || "US Federal Agency"}.`,
+    breadcrumbs: [
+      { name: "Home", pathname: "/" },
+      { name: "Federal RFPs", pathname: "/rfps" },
+      { name: item.title, pathname: `/rfps/${slug}` },
+    ],
+    dateModified: item.updatedAt ? String(item.updatedAt) : null,
+  });
+
   return (
     <article>
+      <JsonLd data={jsonLd} />
       {/* Top Breadcrumb + Hero Summary */}
       <section className="border-b border-[#e4d8c8] bg-[#f3ece2] px-4 py-7 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">

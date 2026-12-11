@@ -33,9 +33,9 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   return buildPublicPageMetadata({
     pathname: "/grants/calculators",
-    title: "US Benefit & Grant Eligibility Calculators",
+    title: "2026 Grant & Benefit Calculators",
     description:
-      "Run 2026 FPL, IRS EITC, Pell Grant, Senior Medicare IRMAA, Disability ABLE/SGA, VA GIDS, utility rebate, and OpenFEMA eligibility screeners.",
+      "Check 2026–2027 income limits for SNAP, Medicaid, EITC tax credits, Pell Grants, Medicare savings, VA benefits, utility rebates, and disaster aid.",
     searchParams: await props.searchParams,
     allowPurePagination: false,
   });
@@ -168,9 +168,9 @@ export default function CalculatorsPage(props: PageProps<"/grants/calculators">)
         data={buildWebOrCollectionPageJsonLd({
           pageType: "WebPage",
           pathname: "/grants/calculators",
-          name: "US Benefit & Grant Eligibility Calculators",
+          name: "2026 Grant & Benefit Calculators",
           description:
-            "Run 2026 FPL, IRS EITC, Pell Grant, Senior Medicare IRMAA, Disability ABLE/SGA, VA GIDS, utility rebate, and OpenFEMA eligibility screeners.",
+            "Check 2026–2027 income limits for SNAP, Medicaid, EITC tax credits, Pell Grants, Medicare savings, VA benefits, utility rebates, and disaster aid.",
           breadcrumbs: [
             { name: "Home", pathname: "/" },
             { name: "Eligibility Calculators", pathname: "/grants/calculators" },
@@ -192,23 +192,22 @@ export default function CalculatorsPage(props: PageProps<"/grants/calculators">)
 
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-950/60 px-3 py-1 text-[11px] font-semibold text-emerald-200">
                 <ShieldCheckIcon size={13} />
-                <span>2026–2027 Verified Statutory Rules · 7 Live Tools</span>
+                <span>2026–2027 Official Rules · 7 Free Tools</span>
               </span>
             </div>
 
             <div className="mt-4 max-w-3xl">
               <div className="inline-flex items-center gap-2 rounded-full border border-[#5c3e2a] bg-[#332217] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#e7ba8c]">
                 <CalculatorIcon size={13} />
-                <span>Verified Federal, State &amp; Live API Screeners</span>
+                <span>Federal &amp; State Eligibility Tools</span>
               </div>
               <h1 className="mt-2.5 text-2xl font-semibold tracking-tight text-[#fbf7f2] sm:text-4xl">
-                Public Aid, Tax Credit &amp; Eligibility Calculators
+                2026–2027 Grant &amp; Benefit Calculators
               </h1>
               <p className="mt-2 text-xs leading-relaxed text-[#decbb7] sm:text-sm md:text-base">
-                Run verified 2026–2027 calculators across HHS FPL, IRS EITC, Medicare
-                Part B &amp; IRMAA, OBBBA Senior Bonus, SSA SGA &amp; ABLE (&lt;46),
-                Dept. of Education Pell Grants, NREL EV/Utility rates, and OpenFEMA
-                disasters.
+                Check income limits and credit amounts for SNAP &amp; Medicaid poverty levels,
+                IRS tax credits (EITC), Medicare savings, disability &amp; VA benefits, Pell
+                Grants, energy &amp; EV rebates, and disaster assistance.
               </p>
             </div>
           </div>

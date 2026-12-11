@@ -49,7 +49,7 @@ export default function CategoryExplorerSection() {
           <div className="min-w-0">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-[#d6c5af] bg-[#f3ece2] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#5c371d]">
               <LayersIcon size={12} className="shrink-0" />
-              <span>17 Aid &amp; Grant Categories</span>
+              <span>All Aid &amp; Grant Categories</span>
             </div>
             <h2
               id="categories-heading"
@@ -59,13 +59,22 @@ export default function CategoryExplorerSection() {
             </h2>
           </div>
 
-          <Link
-            href="/grants/finder"
-            className="inline-flex shrink-0 items-center gap-1.5 self-start text-xs font-semibold text-[#5c371d] hover:underline sm:self-auto sm:text-sm"
-          >
-            <span>Open Aid Matcher</span>
-            <ArrowRightIcon size={14} />
-          </Link>
+          <div className="flex flex-wrap items-center gap-4 self-start sm:self-auto">
+            <Link
+              href="/grants/states"
+              className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-[#5c371d] hover:underline sm:text-sm"
+            >
+              <span>Browse by US State</span>
+              <ArrowRightIcon size={14} />
+            </Link>
+            <Link
+              href="/grants/finder"
+              className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-[#5c371d] hover:underline sm:text-sm"
+            >
+              <span>Open Aid Matcher</span>
+              <ArrowRightIcon size={14} />
+            </Link>
+          </div>
         </div>
 
         {/* Single-Row Audience Filter Bar */}
