@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import mongoose from "mongoose";
 import { syncCaliforniaGrantsPortal } from "../src/services/ingestion/connectors/universal/california-grants.adapter";
+import { syncOpenDataStatePortals } from "../src/services/ingestion/connectors/universal/state-open-data-grants.adapter";
 
 function loadEnvFile(filename: string) {
   const envPath = resolve(process.cwd(), filename);
@@ -32,13 +33,30 @@ async function main() {
   loadEnvFile(".env.production");
 
   const dryRun = process.argv.includes("--dry-run");
-  console.log(`[sync-state-grants] Starting California Grants Portal sync (dryRun=${dryRun})...`);
+  const caOnly = process.argv.includes("--ca-only");
+  const openDataOnly = process.argv.includes("--ny-md-or-only");
 
-  const result = await syncCaliforniaGrantsPortal({ dryRun });
-  console.log(JSON.stringify(result, null, 2));
+  const runCa = !openDataOnly;
+  const runOpenData = !caOnly;
+
+  console.log(
+    `[sync-state-grants] Starting State Grants sync (dryRun=${dryRun}, ca=${runCa}, openDataNyMdOr=${runOpenData})...`
+  );
+
+  const caResult = runCa
+    ? await syncCaliforniaGrantsPortal({ dryRun })
+    : null;
+  const openDataResult = runOpenData
+    ? await syncOpenDataStatePortals({ dryRun })
+    : null;
+
+  console.log(JSON.stringify({ caResult, openDataResult }, null, 2));
 
   await mongoose.disconnect();
-  process.exit(result.skippedAlreadyRunning ? 2 : 0);
+  const locked =
+    Boolean(caResult?.skippedAlreadyRunning) ||
+    Boolean(openDataResult?.skippedAlreadyRunning);
+  process.exit(locked ? 2 : 0);
 }
 
 main().catch(async (err) => {

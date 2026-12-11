@@ -1,5 +1,4 @@
 import { Readable } from "node:stream";
-import type { ReadableStream as NodeWebReadableStream } from "node:stream/web";
 import { parse } from "csv-parse";
 import { connectToDatabase } from "@/lib/db/mongodb";
 import { fetchJsonWithRetry } from "@/lib/http/rate-limited-fetch";
@@ -549,18 +548,18 @@ export async function runUniversalCatchAllSweep(
       const csvResponse = await fetch(FALLBACK_SAM_ALN_CSV_URL, {
         method: "GET",
         cache: "no-store",
-        signal: AbortSignal.timeout(180_000),
+        signal: AbortSignal.timeout(120_000),
       });
 
-      if (!csvResponse.ok || !csvResponse.body) {
+      if (!csvResponse.ok) {
         throw new Error(
           `SAM Assistance Listings CSV HTTP ${csvResponse.status}`
         );
       }
 
-      const webBody =
-        csvResponse.body as unknown as NodeWebReadableStream<Uint8Array>;
-      const nodeStream = Readable.fromWeb(webBody);
+      // Buffer full CSV text before running MongoDB upserts so Atlas RTTs never trigger HTTP stream timeouts
+      const csvText = await csvResponse.text();
+      const nodeStream = Readable.from([csvText]);
       const csvParser = parse({
         columns: true,
         bom: true,

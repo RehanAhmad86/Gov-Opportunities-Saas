@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { connectToDatabase } from "@/lib/db/mongodb";
 import {
   buildRfpSlug,
@@ -263,7 +264,11 @@ function buildRecompeteDocument(row: UsaSpendingAwardRow): {
       : `${industryCategory} Contract (${subTier || agency})`;
 
   const title = cleanText(`Re-compete Signal: ${rawFragment}`, 220);
-  const slug = buildRfpSlug(title, noticeId);
+  const slugHashSuffix = createHash("sha256")
+    .update(noticeId)
+    .digest("hex")
+    .slice(0, 8);
+  const slug = buildRfpSlug(title, slugHashSuffix);
 
   const endStr = row["End Date"] ?? "";
   const startStr = row["Start Date"] ?? "N/A";

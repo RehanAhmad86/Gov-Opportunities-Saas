@@ -37,6 +37,10 @@ import {
   type CaliforniaGrantsSyncResult,
 } from "@/services/ingestion/connectors/universal/california-grants.adapter";
 import {
+  syncOpenDataStatePortals,
+  type StateOpenDataSyncResult,
+} from "@/services/ingestion/connectors/universal/state-open-data-grants.adapter";
+import {
   syncUsaspendingRecompeteRadar,
   type UsaspendingRecompeteSyncResult,
 } from "@/services/rfps/usaspending-recompete.service";
@@ -44,6 +48,10 @@ import {
   sync50StateFoundations,
   type ProPublica50StateSyncResult,
 } from "@/services/ingestion/connectors/cat-11/propublica-foundations.adapter";
+import {
+  syncFederalPrizeChallenges,
+  type FederalChallengesSyncResult,
+} from "@/services/ingestion/connectors/universal/federal-challenges.adapter";
 import type { SyncSourceResult } from "@/types/ingestion";
 
 type CategoryRunnerFn = (options: {
@@ -111,6 +119,7 @@ export interface AdminSyncOverviewDTO {
   };
   stateGrants: {
     totalCaPortal: number;
+    totalOpenDataStates: number;
     isRunning: boolean;
     lastRun: AdminIngestionRunSummaryDTO | null;
   };
@@ -122,6 +131,11 @@ export interface AdminSyncOverviewDTO {
   foundations: {
     totalProviders: number;
     totalFoundationOpps: number;
+    isRunning: boolean;
+    lastRun: AdminIngestionRunSummaryDTO | null;
+  };
+  challenges: {
+    totalActive: number;
     isRunning: boolean;
     lastRun: AdminIngestionRunSummaryDTO | null;
   };
@@ -164,12 +178,14 @@ export async function getAdminSyncOverview(): Promise<AdminSyncOverviewDTO> {
     catAgg,
     catchAllGeneralCount,
     totalCaPortal,
+    totalOpenDataStates,
     rfpTotal,
     rfpOpen,
     rfpClosed,
     recompeteOpen,
     foundationProvidersCount,
     foundationOppsCount,
+    challengesActiveCount,
     recentRunsRaw,
     activeLocksRaw,
     dbStats,
@@ -194,6 +210,9 @@ export async function getAdminSyncOverview(): Promise<AdminSyncOverviewDTO> {
     OpportunityModel.countDocuments({
       sourceKey: "ca_grants_portal_state",
     }),
+    OpportunityModel.countDocuments({
+      sourceKey: "state_open_data_ny_md_or",
+    }),
     RfpModel.countDocuments({}),
     RfpModel.countDocuments({ status: "open" }),
     RfpModel.countDocuments({ status: "closed" }),
@@ -205,6 +224,10 @@ export async function getAdminSyncOverview(): Promise<AdminSyncOverviewDTO> {
     OpportunityModel.countDocuments({
       sourceKey: "cat11_providers",
       subsection: "foundation_direct_opportunities",
+    }),
+    OpportunityModel.countDocuments({
+      sourceKey: "gsa_federal_challenges",
+      status: { $ne: "closed" },
     }),
     IngestionRunModel.find(
       { dryRun: false },
@@ -249,6 +272,7 @@ export async function getAdminSyncOverview(): Promise<AdminSyncOverviewDTO> {
   let stateGrantsRunning = false;
   let recompeteRunning = false;
   let foundationsRunning = false;
+  let challengesRunning = false;
   for (const lock of activeLocksRaw as Array<Record<string, unknown>>) {
     const cat = String(lock.category ?? "");
     const sk = String(lock.sourceKey ?? "");
@@ -264,9 +288,19 @@ export async function getAdminSyncOverview(): Promise<AdminSyncOverviewDTO> {
       sk === "propublica_foundations_50states"
     ) {
       foundationsRunning = true;
+    } else if (
+      cat === "federal_challenges" ||
+      sk === "gsa_federal_challenges"
+    ) {
+      challengesRunning = true;
     } else if (cat === "universal" || sk === "universal_catchall_sweep") {
       universalRunning = true;
-    } else if (cat === "state_grants" || sk === "ca_grants_portal_state") {
+    } else if (
+      cat === "state_grants" ||
+      cat === "state_open_data" ||
+      sk === "ca_grants_portal_state" ||
+      sk === "state_open_data_ny_md_or"
+    ) {
       stateGrantsRunning = true;
     } else if (cat) {
       runningByCat.add(cat);
@@ -279,6 +313,7 @@ export async function getAdminSyncOverview(): Promise<AdminSyncOverviewDTO> {
   let latestStateGrantsRun: AdminIngestionRunSummaryDTO | null = null;
   let latestRecompeteRun: AdminIngestionRunSummaryDTO | null = null;
   let latestFoundationsRun: AdminIngestionRunSummaryDTO | null = null;
+  let latestChallengesRun: AdminIngestionRunSummaryDTO | null = null;
   for (const rawRun of recentRunsRaw as Array<Record<string, unknown>>) {
     const cat = String(rawRun.category ?? "");
     const sourceKey = String(rawRun.sourceKey ?? "");
@@ -306,6 +341,14 @@ export async function getAdminSyncOverview(): Promise<AdminSyncOverviewDTO> {
       continue;
     }
     if (
+      (cat === "federal_challenges" ||
+        sourceKey === "gsa_federal_challenges") &&
+      !latestChallengesRun
+    ) {
+      latestChallengesRun = serializeRun(rawRun);
+      continue;
+    }
+    if (
       (cat === "universal" || sourceKey === "universal_catchall_sweep") &&
       !latestUniversalRun
     ) {
@@ -313,7 +356,10 @@ export async function getAdminSyncOverview(): Promise<AdminSyncOverviewDTO> {
       continue;
     }
     if (
-      (cat === "state_grants" || sourceKey === "ca_grants_portal_state") &&
+      (cat === "state_grants" ||
+        cat === "state_open_data" ||
+        sourceKey === "ca_grants_portal_state" ||
+        sourceKey === "state_open_data_ny_md_or") &&
       !latestStateGrantsRun
     ) {
       latestStateGrantsRun = serializeRun(rawRun);
@@ -367,6 +413,7 @@ export async function getAdminSyncOverview(): Promise<AdminSyncOverviewDTO> {
     },
     stateGrants: {
       totalCaPortal,
+      totalOpenDataStates,
       isRunning: stateGrantsRunning,
       lastRun: latestStateGrantsRun,
     },
@@ -380,6 +427,11 @@ export async function getAdminSyncOverview(): Promise<AdminSyncOverviewDTO> {
       totalFoundationOpps: foundationOppsCount,
       isRunning: foundationsRunning,
       lastRun: latestFoundationsRun,
+    },
+    challenges: {
+      totalActive: challengesActiveCount,
+      isRunning: challengesRunning,
+      lastRun: latestChallengesRun,
     },
     storage: {
       dataSizeMB,
@@ -443,10 +495,52 @@ export async function runAdminUniversalSweep(params?: {
   });
 }
 
+export interface CombinedStateGrantsSyncResult {
+  dryRun: boolean;
+  scope: "all" | "ca" | "open_data";
+  skippedAlreadyRunning: boolean;
+  activeOrForecastedCount: number;
+  openDataDiscoveredCount: number;
+  insertedCount: number;
+  updatedCount: number;
+  closedMarkedCount: number;
+  durationMs: number;
+  ca: CaliforniaGrantsSyncResult | null;
+  openData: StateOpenDataSyncResult | null;
+}
+
 export async function runAdminStateGrantsSync(params?: {
   dryRun?: boolean;
-}): Promise<CaliforniaGrantsSyncResult> {
-  return syncCaliforniaGrantsPortal({ dryRun: Boolean(params?.dryRun) });
+  scope?: "all" | "ca" | "open_data";
+}): Promise<CombinedStateGrantsSyncResult> {
+  const dryRun = Boolean(params?.dryRun);
+  const scope = params?.scope ?? "all";
+  const startedAt = Date.now();
+
+  const [ca, openData] = await Promise.all([
+    scope === "open_data"
+      ? Promise.resolve(null)
+      : syncCaliforniaGrantsPortal({ dryRun }),
+    scope === "ca"
+      ? Promise.resolve(null)
+      : syncOpenDataStatePortals({ dryRun }),
+  ]);
+
+  return {
+    dryRun,
+    scope,
+    skippedAlreadyRunning:
+      Boolean(ca?.skippedAlreadyRunning) &&
+      Boolean(openData?.skippedAlreadyRunning),
+    activeOrForecastedCount: ca?.activeOrForecastedCount ?? 0,
+    openDataDiscoveredCount: openData?.programsDiscovered ?? 0,
+    insertedCount: (ca?.insertedCount ?? 0) + (openData?.insertedCount ?? 0),
+    updatedCount: (ca?.updatedCount ?? 0) + (openData?.updatedCount ?? 0),
+    closedMarkedCount: ca?.closedMarkedCount ?? 0,
+    durationMs: Date.now() - startedAt,
+    ca,
+    openData,
+  };
 }
 
 export async function runAdminRecompeteSync(params?: {
@@ -472,5 +566,13 @@ export async function runAdminFoundationsSync(params?: {
     dryRun: Boolean(params?.dryRun),
     perStateLimit: params?.perStateLimit,
     enrichLimit: params?.enrichLimit,
+  });
+}
+
+export async function runAdminChallengesSync(params?: {
+  dryRun?: boolean;
+}): Promise<FederalChallengesSyncResult> {
+  return syncFederalPrizeChallenges({
+    dryRun: Boolean(params?.dryRun),
   });
 }

@@ -17,10 +17,15 @@ export async function POST(request: NextRequest) {
 
     const body = (await request.json().catch(() => ({}))) as {
       dryRun?: boolean;
+      scope?: "all" | "ca" | "open_data";
     };
+
+    const scope =
+      body.scope === "ca" || body.scope === "open_data" ? body.scope : "all";
 
     const result = await runAdminStateGrantsSync({
       dryRun: Boolean(body.dryRun),
+      scope,
     });
 
     if (result.skippedAlreadyRunning) {

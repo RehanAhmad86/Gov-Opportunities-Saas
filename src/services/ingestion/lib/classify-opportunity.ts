@@ -53,7 +53,7 @@ const TITLE_BODY_RULES: ClassificationRule[] = [
     primaryCategory: "15",
     subsection: "senior_nutrition_caregiver",
     pattern:
-      /\b(older americans|senior citizen|elderly|aging\s+network|elder\s+abuse|caregiver\s+support|medicare\s+pace|scsep|alzheimer)\b/i,
+      /\b(older americans|senior citizen|elderly|aging\s+network|elder\s+abuse|caregiver\s+support|family\s+caregiver|caregiving|medicare\s+pace|scsep|alzheimer|department\s+of\s+aging)\b/i,
     defaultAudiences: ["senior", "family"],
     assistanceType: "grant",
   },
@@ -69,7 +69,7 @@ const TITLE_BODY_RULES: ClassificationRule[] = [
     primaryCategory: "02",
     subsection: "affordable_housing",
     pattern:
-      /\b(section\s*8|housing\s+choice\s+voucher|affordable\s+housing|rental\s+assistance|homelessness|continuum\s+of\s+care|eviction\s+prevention|homebuyer|public\s+housing|hud\s+home)\b/i,
+      /\b(section\s*8|housing\s+choice\s+voucher|affordable\s+housing|rental\s+assistance|homelessness|continuum\s+of\s+care|eviction\s+prevention|homebuyer|public\s+housing|hud\s+home|housing\s+rehab|neighborhood\s+revitalization|housing\s+and\s+community\s+development)\b/i,
     defaultAudiences: ["homeowner", "individual", "family"],
     assistanceType: "grant",
   },
@@ -101,7 +101,7 @@ const TITLE_BODY_RULES: ClassificationRule[] = [
     primaryCategory: "14",
     subsection: "environmental_grants_epa",
     pattern:
-      /\b(brownfield|watershed|clean\s+water|drinking\s+water|superfund|climate\s+pollution|air\s+quality|wildfire\s+resilience|ecosystem|wetland|endangered\s+species|environmental\s+justice|recycling|solar|renewable\s+energy)\b/i,
+      /\b(brownfield|watershed|clean\s+water|drinking\s+water|superfund|climate\s+pollution|air\s+quality|wildfire\s+resilience|ecosystem|wetland|endangered\s+species|invasive\s+species|environmental\s+justice|recycling|solar|renewable\s+energy|department\s+of\s+the\s+environment|natural\s+resources)\b/i,
     defaultAudiences: ["nonprofit", "business"],
     assistanceType: "grant",
   },
@@ -117,7 +117,7 @@ const TITLE_BODY_RULES: ClassificationRule[] = [
     primaryCategory: "08",
     subsection: "wioa_workforce_vocational_training",
     pattern:
-      /\b(workforce\s+training|wioa\b|apprenticeship|job\s+corps|vocational\s+training|career\s+and\s+technical\s+education|cybersecurity\s+workforce|skill\s+development)\b/i,
+      /\b(workforce\s+training|wioa\b|apprenticeship|job\s+corps|vocational\s+training|career\s+and\s+technical\s+education|cybersecurity\s+workforce|skill\s+development|talent\s+marketplace|department\s+of\s+labor)\b/i,
     defaultAudiences: ["individual", "student"],
     assistanceType: "training",
   },
@@ -133,7 +133,7 @@ const TITLE_BODY_RULES: ClassificationRule[] = [
     primaryCategory: "07",
     subsection: "academic_research_funding",
     pattern:
-      /\b(pell\s+grant|scholarship|fellowship|higher\s+education|university\s+research|hbcu|stem\s+education|doctoral|postdoctoral|nih\s+r01|academic\s+research|student\s+aid)\b/i,
+      /\b(pell\s+grant|scholarship|fellowship|higher\s+education|university\s+research|hbcu|stem\s+education|doctoral|postdoctoral|nih\s+r01|academic\s+research|student\s+aid|nasa\s+internships?|aeronautics|lunar|human\s+lander|state\s+library|public\s+schools|department\s+of\s+education)\b/i,
     defaultAudiences: ["student", "nonprofit"],
     assistanceType: "grant",
   },
@@ -141,7 +141,7 @@ const TITLE_BODY_RULES: ClassificationRule[] = [
     primaryCategory: "03",
     subsection: "public_health_coverage",
     pattern:
-      /\b(medicaid|chip\b|community\s+health\s+center|fqhc|samhsa|mental\s+health|substance\s+use|opioid|ryan\s+white|hiv|maternal\s+health|clinical\s+trial|biomedical|disease\s+control|cdc\b|public\s+health)\b/i,
+      /\b(medicaid|chip\b|community\s+health\s+center|fqhc|samhsa|mental\s+health|substance\s+use|opioid|ryan\s+white|hiv|maternal\s+health|clinical\s+trial|biomedical|disease\s+control|cdc\b|public\s+health|surgical|surgeries|digital\s+health|autoimmun|preclinical|department\s+of\s+health|behavioral\s+health)\b/i,
     defaultAudiences: ["individual", "nonprofit"],
     assistanceType: "grant",
   },
@@ -149,7 +149,7 @@ const TITLE_BODY_RULES: ClassificationRule[] = [
     primaryCategory: "10",
     subsection: "small_business_startup_grants",
     pattern:
-      /\b(small\s+business|entrepreneur|startup|sba\b|sbdc|ssbci|cdfi|minority\s+business|export\s+promotion|economic\s+development)\b/i,
+      /\b(small\s+business|entrepreneur|startup|sba\b|sbdc|ssbci|cdfi|minority\s+business|export\s+promotion|economic\s+development|xtech|wargaming)\b/i,
     defaultAudiences: ["business"],
     assistanceType: "grant",
   },
@@ -157,7 +157,7 @@ const TITLE_BODY_RULES: ClassificationRule[] = [
     primaryCategory: "11",
     subsection: "arts_humanities_science_research",
     pattern:
-      /\b(nonprofit|501\(c\)|arts\s+endowment|humanities|museum|historic\s+preservation|charitable|civic\s+engagement|community\s+foundation|americorps)\b/i,
+      /\b(nonprofit|501\(c\)|arts\s+endowment|council\s+on\s+the\s+arts|nysca\b|arts\s+support|arts\s+council|humanities|museum|historic\s+preservation|charitable|civic\s+engagement|community\s+foundation|americorps)\b/i,
     defaultAudiences: ["nonprofit"],
     assistanceType: "grant",
   },

@@ -70,6 +70,9 @@ export default function AdminSyncConsole({
   const [foundationsSyncing, setFoundationsSyncing] = useState(false);
   const [foundationsMsg, setFoundationsMsg] = useState<string | null>(null);
 
+  const [challengesSyncing, setChallengesSyncing] = useState(false);
+  const [challengesMsg, setChallengesMsg] = useState<string | null>(null);
+
   const [alertsSyncing, setAlertsSyncing] = useState(false);
   const [alertsStatusMsg, setAlertsStatusMsg] = useState<string | null>(null);
 
@@ -116,6 +119,7 @@ export default function AdminSyncConsole({
           stateGrants: json.stateGrants,
           usaspendingRecompetes: json.usaspendingRecompetes,
           foundations: json.foundations,
+          challenges: json.challenges,
           storage: json.storage,
           generatedAt: json.generatedAt,
         });
@@ -337,22 +341,27 @@ export default function AdminSyncConsole({
     }
   };
 
-  const handleSyncStateGrants = async () => {
+  const handleSyncStateGrants = async (
+    scope: "all" | "ca" | "open_data" = "all"
+  ) => {
     if (stateGrantsSyncing) return;
     setStateGrantsSyncing(true);
     setStateGrantsMsg(
-      "Fetching official California Grants Portal CSV (data.ca.gov) & closing expired state windows..."
+      scope === "open_data"
+        ? "Syncing active state grant programs from New York (data.ny.gov), Maryland (opendata.maryland.gov), and Oregon (data.oregon.gov)..."
+        : "Syncing California (data.ca.gov) + New York, Maryland & Oregon state open-data grant portals..."
     );
     try {
       const res = await fetch("/api/admin/sync/state-grants", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ dryRun }),
+        body: JSON.stringify({ dryRun, scope }),
       });
       const json = (await res.json()) as {
         ok?: boolean;
         error?: string;
         activeOrForecastedCount?: number;
+        openDataDiscoveredCount?: number;
         insertedCount?: number;
         updatedCount?: number;
         closedMarkedCount?: number;
@@ -361,19 +370,27 @@ export default function AdminSyncConsole({
       if (!res.ok || !json.ok) {
         const msg = json.error || `Sync failed (HTTP ${res.status})`;
         setStateGrantsMsg(msg);
-        pushLog("State Grants (CA Portal)", false, msg);
+        pushLog("State Grants Portals", false, msg);
         return;
       }
       const sec = ((json.durationMs ?? 0) / 1000).toFixed(1);
-      const msg = `${dryRun ? "[Dry Run] " : ""}${json.activeOrForecastedCount ?? 0} live CA grants · +${json.insertedCount ?? 0} new, ${json.updatedCount ?? 0} updated, ${json.closedMarkedCount ?? 0} closed (${sec}s).`;
+      const parts = [
+        json.activeOrForecastedCount ? `${json.activeOrForecastedCount} CA` : null,
+        json.openDataDiscoveredCount
+          ? `${json.openDataDiscoveredCount} NY/MD/OR`
+          : null,
+      ]
+        .filter(Boolean)
+        .join(" + ");
+      const msg = `${dryRun ? "[Dry Run] " : ""}${parts || "0"} state grants · +${json.insertedCount ?? 0} new, ${json.updatedCount ?? 0} updated, ${json.closedMarkedCount ?? 0} closed (${sec}s).`;
       setStateGrantsMsg(msg);
-      pushLog("State Grants (CA Portal)", true, msg);
+      pushLog("State Grants Portals", true, msg);
       await refreshOverview();
     } catch (err) {
       const msg =
         err instanceof Error ? err.message : "State grants sync failed.";
       setStateGrantsMsg(msg);
-      pushLog("State Grants (CA Portal)", false, msg);
+      pushLog("State Grants Portals", false, msg);
     } finally {
       setStateGrantsSyncing(false);
     }
@@ -465,6 +482,48 @@ export default function AdminSyncConsole({
       pushLog("ProPublica 50-State Foundations", false, msg);
     } finally {
       setFoundationsSyncing(false);
+    }
+  };
+
+  const handleSyncChallenges = async () => {
+    if (challengesSyncing) return;
+    setChallengesSyncing(true);
+    setChallengesMsg(
+      "Fetching active Federal Prize Competitions from GSA TTS (tts.gsa.gov/challenges — official Challenge.gov successor)..."
+    );
+    try {
+      const res = await fetch("/api/admin/sync/challenges", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dryRun }),
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        activeParsedCount?: number;
+        insertedCount?: number;
+        updatedCount?: number;
+        closedMarkedCount?: number;
+        durationMs?: number;
+      };
+      if (!res.ok || !json.ok) {
+        const msg = json.error || `Sync failed (HTTP ${res.status})`;
+        setChallengesMsg(msg);
+        pushLog("GSA Federal Prize Challenges", false, msg);
+        return;
+      }
+      const sec = ((json.durationMs ?? 0) / 1000).toFixed(1);
+      const msg = `${dryRun ? "[Dry Run] " : ""}${json.activeParsedCount ?? 0} active prize challenges · +${json.insertedCount ?? 0} new, ${json.updatedCount ?? 0} updated, ${json.closedMarkedCount ?? 0} closed (${sec}s).`;
+      setChallengesMsg(msg);
+      pushLog("GSA Federal Prize Challenges", true, msg);
+      await refreshOverview();
+    } catch (err) {
+      const msg =
+        err instanceof Error ? err.message : "Challenges sync failed.";
+      setChallengesMsg(msg);
+      pushLog("GSA Federal Prize Challenges", false, msg);
+    } finally {
+      setChallengesSyncing(false);
     }
   };
 
@@ -695,29 +754,33 @@ export default function AdminSyncConsole({
           </div>
         </section>
 
-        {/* State Grants Portal (CA) Control Card */}
+        {/* State Grants Portals (CA + NY / MD / OR) Control Card */}
         <section className="flex flex-col rounded-2xl border border-[#cbb8a0] bg-[#ffffff] p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f3ece2] px-2.5 py-0.5 text-[11px] font-semibold text-[#5c371d]">
-                Official State Grants Feed (data.ca.gov)
+                CA · NY · MD · OR Open Data Feeds
               </span>
               <h2 className="mt-2 text-lg font-semibold text-[#1f140e]">
-                California Grants Portal Sync
+                State Grants Portals Sync
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-[#594436]">
-                Syncs daily active &amp; forecasted California state grants
-                missing from federal portals, auto-classifies into Categories
-                01–17, filters out test rows, and auto-closes expired grants.
+                Syncs California (data.ca.gov), New York (data.ny.gov), Maryland
+                (opendata.maryland.gov + grants.maryland.gov), and Oregon
+                (data.oregon.gov) across Categories 01–17.
               </p>
             </div>
           </div>
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#f0e7da] pt-3 text-xs text-[#594436]">
             <span>
-              CA grants synced:{" "}
+              CA:{" "}
               <strong className="text-[#1f140e]">
                 {overview.stateGrants.totalCaPortal.toLocaleString("en-US")}
+              </strong>{" "}
+              · NY/MD/OR:{" "}
+              <strong className="text-[#1f140e]">
+                {overview.stateGrants.totalOpenDataStates.toLocaleString("en-US")}
               </strong>
             </span>
             <span>
@@ -738,23 +801,33 @@ export default function AdminSyncConsole({
           )}
 
           <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
-            <button
-              type="button"
-              onClick={() => void handleSyncStateGrants()}
-              disabled={stateGrantsSyncing || overview.stateGrants.isRunning}
-              className="inline-flex min-h-[40px] items-center justify-center rounded-full bg-[#5c371d] px-4 py-2 text-xs font-semibold text-[#ffffff] transition-colors hover:bg-[#462915] disabled:opacity-50"
-            >
-              {stateGrantsSyncing || overview.stateGrants.isRunning
-                ? "Syncing CA Grants..."
-                : dryRun
-                  ? "Preview CA Grants Sync"
-                  : "Sync CA State Grants Now"}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void handleSyncStateGrants("all")}
+                disabled={stateGrantsSyncing || overview.stateGrants.isRunning}
+                className="inline-flex min-h-[40px] items-center justify-center rounded-full bg-[#5c371d] px-4 py-2 text-xs font-semibold text-[#ffffff] transition-colors hover:bg-[#462915] disabled:opacity-50"
+              >
+                {stateGrantsSyncing || overview.stateGrants.isRunning
+                  ? "Syncing State Grants..."
+                  : dryRun
+                    ? "Preview 4 State Portals"
+                    : "Sync All 4 State Portals"}
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleSyncStateGrants("open_data")}
+                disabled={stateGrantsSyncing || overview.stateGrants.isRunning}
+                className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-[#cbb8a0] bg-[#faf6f0] px-3.5 py-2 text-xs font-semibold text-[#3f2d22] transition-colors hover:border-[#b3743c] disabled:opacity-50"
+              >
+                {dryRun ? "Preview NY/MD/OR" : "NY · MD · OR Only"}
+              </button>
+            </div>
             <Link
-              href="/grants/finder?state=CA&stateOnly=true"
+              href="/grants/finder?stateOnly=true"
               className="text-xs font-semibold text-[#5c371d] hover:underline"
             >
-              View CA Programs →
+              View State Programs →
             </Link>
           </div>
         </section>
@@ -961,6 +1034,69 @@ export default function AdminSyncConsole({
                 Cat 11 →
               </Link>
             </div>
+          </div>
+        </section>
+
+        {/* GSA TTS Federal Prize Challenges Control Card (Challenge.gov Successor) */}
+        <section className="flex flex-col rounded-2xl border border-[#cbb8a0] bg-[#ffffff] p-5">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f3ece2] px-2.5 py-0.5 text-[11px] font-semibold text-[#5c371d]">
+              GSA TTS Challenges (ex-Challenge.gov)
+            </span>
+            <h2 className="mt-2 text-lg font-semibold text-[#1f140e]">
+              Federal Prize Challenges Sync
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-[#594436]">
+              Syncs active America COMPETES prize competitions &amp; innovation
+              challenges from{" "}
+              <code className="text-[11px]">tts.gsa.gov/challenges</code> (the
+              official post-sunset replacement for Challenge.gov).
+            </p>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#f0e7da] pt-3 text-xs text-[#594436]">
+            <span>
+              Active prizes:{" "}
+              <strong className="text-[#1f140e]">
+                {overview.challenges.totalActive.toLocaleString("en-US")}
+              </strong>
+            </span>
+            <span>
+              Last:{" "}
+              <strong className="text-[#1f140e]">
+                {formatDateTime(
+                  overview.challenges.lastRun?.finishedAt ??
+                    overview.challenges.lastRun?.startedAt
+                )}
+              </strong>
+            </span>
+          </div>
+
+          {challengesMsg && (
+            <p className="mt-3 rounded-xl border border-[#e4d8c8] bg-[#faf6f0] px-3 py-2 text-xs font-medium text-[#3f2d22]">
+              {challengesMsg}
+            </p>
+          )}
+
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
+            <button
+              type="button"
+              onClick={() => void handleSyncChallenges()}
+              disabled={challengesSyncing || overview.challenges.isRunning}
+              className="inline-flex min-h-[40px] items-center justify-center rounded-full bg-[#5c371d] px-4 py-2 text-xs font-semibold text-[#ffffff] transition-colors hover:bg-[#462915] disabled:opacity-50"
+            >
+              {challengesSyncing || overview.challenges.isRunning
+                ? "Syncing Challenges..."
+                : dryRun
+                  ? "Preview Prize Challenges"
+                  : "Sync Prize Challenges"}
+            </button>
+            <Link
+              href="/grants/finder?q=Challenge"
+              className="text-xs font-semibold text-[#5c371d] hover:underline"
+            >
+              View Challenges →
+            </Link>
           </div>
         </section>
 
