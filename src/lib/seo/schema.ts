@@ -36,8 +36,11 @@ export function buildHomeJsonLd(): Record<string, unknown> {
       {
         "@type": "Organization",
         "@id": ORG_ID,
-        name: "GrabGrant",
+        name: "Grab Grant",
+        alternateName: ["GrabGrant", "GrabGrant.com", "Grab Grant US"],
         url: SITE_ORIGIN,
+        description:
+          "Independent US grant, public funding, SAM.gov RFP, and eligibility calculator platform covering all 50 states and DC.",
         logo: {
           "@type": "ImageObject",
           url: `${SITE_ORIGIN}/brand/grabgrant-logo-512.png`,
@@ -57,7 +60,8 @@ export function buildHomeJsonLd(): Record<string, unknown> {
       {
         "@type": "WebSite",
         "@id": WEBSITE_ID,
-        name: "GrabGrant",
+        name: "Grab Grant",
+        alternateName: ["GrabGrant", "GrabGrant.com"],
         url: SITE_ORIGIN,
         inLanguage: "en-US",
         publisher: { "@id": ORG_ID },

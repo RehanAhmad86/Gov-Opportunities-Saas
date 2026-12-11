@@ -94,7 +94,7 @@ export function buildPublicPageMetadata(
       ? ` — Page ${classification.pageNumber}`
       : "";
 
-  const maxBaseTitleLen = options.useAbsoluteTitle ? 65 : 48;
+  const maxBaseTitleLen = options.useAbsoluteTitle ? 65 : 47;
   const effectiveTitle = pageSuffix
     ? `${truncateAtWord(
         rawCleanTitle,
@@ -122,7 +122,7 @@ export function buildPublicPageMetadata(
 
   const fullOgTitle = options.useAbsoluteTitle
     ? effectiveTitle
-    : `${effectiveTitle} | GrabGrant`;
+    : `${effectiveTitle} | Grab Grant`;
 
   return {
     title: options.useAbsoluteTitle
@@ -136,7 +136,7 @@ export function buildPublicPageMetadata(
     openGraph: {
       type: options.ogType ?? "website",
       locale: "en_US",
-      siteName: "GrabGrant",
+      siteName: "Grab Grant",
       url: classification.canonicalUrl,
       title: fullOgTitle,
       description: effectiveDescription,

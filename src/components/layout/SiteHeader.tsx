@@ -295,7 +295,7 @@ export default function SiteHeader() {
           >
             <Image
               src="/brand/grabgrant-lockup-light-on-dark.png"
-              alt="GrabGrant — US Public Aid Workspace & Calculators"
+              alt="Grab Grant — US Grants, Funding & Calculators"
               width={552}
               height={144}
               priority

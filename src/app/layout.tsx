@@ -23,21 +23,21 @@ const geistMono = localFont({
 });
 
 const DEFAULT_TITLE =
-  "GrabGrant — Find US Grants, Funding & Eligibility Rules";
+  "Grab Grant — Find US Grants, Funding & Eligibility Rules";
 const DEFAULT_DESCRIPTION =
-  "Find US federal and state grants, funding programs, SAM.gov contracts, and 2026–2027 eligibility calculators with official .gov links free.";
+  "Find US federal and state grants, funding programs, SAM.gov contracts, and 2026–2027 eligibility calculators with official .gov links in all 50 states.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
   title: {
     default: DEFAULT_TITLE,
-    template: "%s | GrabGrant",
+    template: "%s | Grab Grant",
   },
   description: DEFAULT_DESCRIPTION,
   openGraph: {
     type: "website",
     locale: "en_US",
-    siteName: "GrabGrant",
+    siteName: "Grab Grant",
     title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
   },

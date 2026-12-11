@@ -16,9 +16,9 @@ import { buildHomeJsonLd } from "@/lib/seo/schema";
 
 export const metadata: Metadata = buildPublicPageMetadata({
   pathname: "/",
-  title: "GrabGrant — Find US Grants, Funding & Eligibility Rules",
+  title: "Grab Grant — Find US Grants, Funding & Eligibility Rules",
   description:
-    "Find US federal and state grants, funding programs, SAM.gov contracts, and 2026–2027 eligibility calculators with official .gov links across all 50 states free.",
+    "Find US federal and state grants, funding programs, SAM.gov contracts, and 2026–2027 eligibility calculators with official .gov links in all 50 states.",
   useAbsoluteTitle: true,
 });
 

@@ -7,7 +7,7 @@ import { ArrowRightIcon, ChevronLeftIcon } from "@/components/ui/Icons";
 export const metadata: Metadata = {
   title: "Page Not Found",
   description:
-    "The requested GrabGrant page could not be found. Browse US grant directories and eligibility tools from the main portal.",
+    "The requested Grab Grant page could not be found. Browse US grants, funding programs, and eligibility tools from the main portal.",
   robots: {
     index: false,
     follow: true,

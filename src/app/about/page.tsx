@@ -14,9 +14,9 @@ import {
 
 export const metadata: Metadata = buildPublicPageMetadata({
   pathname: "/about",
-  title: "About GrabGrant — Eligibility & Grant-Readiness SaaS",
+  title: "About Grab Grant — US Grants & Eligibility Tools",
   description:
-    "Learn how GrabGrant builds independent US eligibility-estimation calculators, grant-readiness checklists, pipeline trackers, and verified official .gov program references.",
+    "Learn how Grab Grant (GrabGrant) helps US households and organizations find federal and state grants, check eligibility, and access official .gov links.",
 });
 
 export default function AboutPage() {
@@ -26,12 +26,12 @@ export default function AboutPage() {
         data={buildWebOrCollectionPageJsonLd({
           pageType: "WebPage",
           pathname: "/about",
-          name: "About GrabGrant — Eligibility & Grant-Readiness SaaS",
+          name: "About Grab Grant — US Grants & Eligibility Tools",
           description:
-            "Learn how GrabGrant builds independent US eligibility-estimation calculators, grant-readiness checklists, pipeline trackers, and verified official .gov program references.",
+            "Learn how Grab Grant (GrabGrant) helps US households and organizations find federal and state grants, check eligibility, and access official .gov links.",
           breadcrumbs: [
             { name: "Home", pathname: "/" },
-            { name: "About GrabGrant", pathname: "/about" },
+            { name: "About Grab Grant", pathname: "/about" },
           ],
         })}
       />
@@ -44,13 +44,13 @@ export default function AboutPage() {
             <span>Independent Eligibility &amp; Grant-Readiness SaaS</span>
           </div>
           <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#fbf7f2] sm:text-4xl">
-            About GrabGrant
+            About Grab Grant
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#decbb7] sm:text-base">
-            GrabGrant is an independent eligibility-estimation and grant-readiness
-            SaaS workflow platform helping US households, students, seniors, veterans,
-            small businesses, and nonprofits calculate published thresholds, prepare
-            documents, and track official deadlines.
+            Grab Grant (GrabGrant) is an independent grant-readiness and
+            eligibility-estimation platform helping US households, students, seniors,
+            veterans, small businesses, and nonprofits check published income rules,
+            prepare documents, and track official funding deadlines.
           </p>
         </div>
       </section>
@@ -61,7 +61,7 @@ export default function AboutPage() {
             Independent Status &amp; Mission
           </h2>
           <p className="mt-2.5 text-sm leading-relaxed text-[#3f2d22]">
-            GrabGrant is an independent private platform and is not affiliated with
+            Grab Grant is an independent private platform and is not affiliated with
             any U.S. government agency. We do not submit applications on your behalf,
             charge brokerage fees, or act as a lender or legal representative. Every
             indexed program highlights verified official{" "}
@@ -72,7 +72,7 @@ export default function AboutPage() {
 
         <section className="rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-6">
           <h2 className="text-xl font-semibold text-[#1f140e]">
-            What Makes GrabGrant Different
+            What Makes Grab Grant Different
           </h2>
           <ul className="mt-4 space-y-3 text-sm text-[#3f2d22]">
             <li className="flex items-start gap-2.5">

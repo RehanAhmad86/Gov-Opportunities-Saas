@@ -23,7 +23,7 @@ export async function generateMetadata(
   const pricingSummary = `Compare ${PLAN_CATALOG.free.name}, ${PLAN_CATALOG.basic.name} ($${PLAN_CATALOG.basic.monthlyPriceUsd}/mo), ${PLAN_CATALOG.professional.name} ($${PLAN_CATALOG.professional.monthlyPriceUsd}/mo), and ${PLAN_CATALOG.premium.name} ($${PLAN_CATALOG.premium.monthlyPriceUsd}/mo) plans for US grant alerts, PDF exports, and tracking.`;
   return buildPublicPageMetadata({
     pathname: "/grants/pricing",
-    title: "GrabGrant Plans & Membership Pricing",
+    title: "Grab Grant Plans & Membership Pricing",
     description: pricingSummary,
     searchParams: await props.searchParams,
     allowPurePagination: false,

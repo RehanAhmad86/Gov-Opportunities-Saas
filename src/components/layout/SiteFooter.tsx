@@ -28,7 +28,7 @@ const TOOLS_AND_LINKS = [
 ];
 
 const TRUST_AND_LEGAL_LINKS = [
-  { label: "About GrabGrant", href: "/about" },
+  { label: "About Grab Grant", href: "/about" },
   { label: "Editorial Policy", href: "/editorial-policy" },
   { label: "Privacy Policy", href: "/privacy" },
   { label: "Terms of Use", href: "/terms" },
@@ -50,7 +50,7 @@ export default function SiteFooter() {
           >
             <Image
               src="/brand/grabgrant-lockup-light-on-dark.png"
-              alt="GrabGrant"
+              alt="Grab Grant"
               width={552}
               height={144}
               className="h-8 w-auto sm:h-9"
@@ -154,10 +154,10 @@ export default function SiteFooter() {
       <div className="border-t border-[#3a281c] bg-[#18100b] px-4 py-4 sm:px-6 lg:px-8">
         <div className="mx-auto flex max-w-7xl flex-col gap-1.5 text-xs text-[#c5af99] lg:flex-row lg:items-center lg:justify-between lg:gap-6">
           <p className="text-[#decbb7]">
-            &copy; 2026 GrabGrant. Discovery &amp; eligibility guidance only.
+            &copy; 2026 Grab Grant (GrabGrant). Discovery &amp; eligibility guidance only.
           </p>
           <p className="lg:text-right">
-            GrabGrant is an independent private platform and is not affiliated with any U.S. government agency.
+            Grab Grant is an independent private platform and is not affiliated with any U.S. government agency.
           </p>
         </div>
       </div>

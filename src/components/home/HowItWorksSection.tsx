@@ -54,7 +54,7 @@ export default function HowItWorksSection() {
           <div className="grid grid-cols-1 items-center gap-4 border-b border-[#f0e7da] pb-4 lg:grid-cols-12">
             <div className="min-w-0 lg:col-span-8">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[#764827]">
-                How GrabGrant Works
+                How Grab Grant Works
               </p>
               <h2 className="mt-1 text-xl font-semibold tracking-tight text-[#1f140e] sm:text-2xl">
                 Find US grants and aid in 4 easy steps.
