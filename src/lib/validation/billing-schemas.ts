@@ -9,7 +9,7 @@ export const CheckoutRequestSchema = z
 
 export const PortalActionSchema = z
   .object({
-    action: z.enum(["cancel", "resume", "downgrade_free"]),
+    action: z.enum(["cancel", "resume", "downgrade_free", "portal_session"]),
   })
   .strict();
 

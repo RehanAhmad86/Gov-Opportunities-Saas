@@ -16,6 +16,7 @@ interface BillingPortalPanelProps {
   entitlements: PlanEntitlements;
   subscription: SubscriptionSummaryDTO | null;
   checkoutStatus?: string;
+  checkoutError?: string;
   returnTo?: string;
   selfServeBillingEnabled: boolean;
 }
@@ -63,26 +64,41 @@ export default function BillingPortalPanel({
   entitlements,
   subscription,
   checkoutStatus,
+  checkoutError,
   returnTo,
   selfServeBillingEnabled,
 }: BillingPortalPanelProps) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+    checkoutStatus === "failed"
+      ? checkoutError ||
+          "We could not verify that Polar checkout session. If your payment went through, Polar webhooks will finish syncing shortly."
+      : null
+  );
+  const [pendingNotice, setPendingNotice] = useState<string | null>(
+    checkoutStatus === "pending"
+      ? "Payment confirmation is processing with Polar. Your updated plan will appear here in a few seconds."
+      : checkoutStatus === "canceled"
+        ? "Checkout was canceled before completion. No changes were made to your plan."
+        : null
+  );
   const [message, setMessage] = useState<string | null>(
-    checkoutStatus === "success"
+    checkoutStatus === "verified" || checkoutStatus === "success"
       ? `Your ${PLAN_CATALOG[user.planSnapshot.tier].name} membership is now active.`
       : null
   );
 
   const planEntry = PLAN_CATALOG[user.planSnapshot.tier];
   const isPaid = user.planSnapshot.tier !== "free";
+  const isPastDue = user.planSnapshot.status === "past_due";
 
   async function runPortalAction(
-    action: "cancel" | "resume" | "downgrade_free"
+    action: "cancel" | "resume" | "downgrade_free" | "portal_session"
   ) {
     setBusy(true);
     setError(null);
+    setPendingNotice(null);
     setMessage(null);
     try {
       const res = await fetch("/api/billing/portal", {
@@ -90,10 +106,18 @@ export default function BillingPortalPanel({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action }),
       });
-      const data = (await res.json()) as { ok?: boolean; error?: string };
+      const data = (await res.json()) as {
+        ok?: boolean;
+        portalUrl?: string;
+        error?: string;
+      };
       if (!res.ok || !data.ok) {
         setError(data.error || "Unable to update subscription status.");
         setBusy(false);
+        return;
+      }
+      if (action === "portal_session" && data.portalUrl) {
+        window.location.assign(data.portalUrl);
         return;
       }
       window.dispatchEvent(new Event("fga-auth-changed"));
@@ -128,6 +152,42 @@ export default function BillingPortalPanel({
               <span>Return to Program</span>
               <ArrowRightIcon size={13} />
             </Link>
+          ) : null}
+        </div>
+      ) : null}
+
+      {pendingNotice ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-900">
+          <span>{pendingNotice}</span>
+          {checkoutStatus === "pending" ? (
+            <button
+              type="button"
+              onClick={() => router.refresh()}
+              className="inline-flex shrink-0 items-center rounded-full border border-amber-400 bg-white px-3.5 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100"
+            >
+              Refresh Plan Status
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+
+      {isPastDue ? (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-900"
+        >
+          <span>
+            Your most recent subscription renewal is past due. Update your card in Polar Customer Portal to avoid losing access.
+          </span>
+          {subscription?.provider === "polar" ? (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void runPortalAction("portal_session")}
+              className="inline-flex shrink-0 items-center rounded-full bg-[#b3743c] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#9c612e] disabled:opacity-50"
+            >
+              Update Card on Polar
+            </button>
           ) : null}
         </div>
       ) : null}
@@ -225,34 +285,46 @@ export default function BillingPortalPanel({
             )}
 
             {isPaid ? (
-              <div className="grid grid-cols-2 gap-2">
-                {user.planSnapshot.cancelAtPeriodEnd ? (
+              <div className="space-y-2">
+                {subscription?.provider === "polar" ? (
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={() => void runPortalAction("resume")}
-                    className="rounded-full border border-[#cbb8a0] px-3 py-2 text-xs font-semibold text-[#3f2d22] hover:bg-[#faf6f0] disabled:opacity-50"
+                    onClick={() => void runPortalAction("portal_session")}
+                    className="inline-flex min-h-[38px] w-full items-center justify-center rounded-full border border-[#cbb8a0] bg-[#faf6f0] px-3 py-2 text-xs font-semibold text-[#3f2d22] hover:border-[#b3743c] disabled:opacity-50"
                   >
-                    Resume Renewal
+                    Manage Invoices &amp; Card on Polar
                   </button>
-                ) : (
+                ) : null}
+                <div className="grid grid-cols-2 gap-2">
+                  {user.planSnapshot.cancelAtPeriodEnd ? (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void runPortalAction("resume")}
+                      className="rounded-full border border-[#cbb8a0] px-3 py-2 text-xs font-semibold text-[#3f2d22] hover:bg-[#faf6f0] disabled:opacity-50"
+                    >
+                      Resume Renewal
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void runPortalAction("cancel")}
+                      className="rounded-full border border-[#cbb8a0] px-3 py-2 text-xs font-semibold text-[#3f2d22] hover:bg-[#faf6f0] disabled:opacity-50"
+                    >
+                      Cancel at Period End
+                    </button>
+                  )}
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={() => void runPortalAction("cancel")}
-                    className="rounded-full border border-[#cbb8a0] px-3 py-2 text-xs font-semibold text-[#3f2d22] hover:bg-[#faf6f0] disabled:opacity-50"
+                    onClick={() => void runPortalAction("downgrade_free")}
+                    className="rounded-full border border-[#e4d8c8] px-3 py-2 text-xs font-semibold text-[#594436] hover:bg-[#faf6f0] disabled:opacity-50"
                   >
-                    Cancel at Period End
+                    Drop to Free
                   </button>
-                )}
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => void runPortalAction("downgrade_free")}
-                  className="rounded-full border border-[#e4d8c8] px-3 py-2 text-xs font-semibold text-[#594436] hover:bg-[#faf6f0] disabled:opacity-50"
-                >
-                  Drop to Free
-                </button>
+                </div>
               </div>
             ) : null}
           </div>

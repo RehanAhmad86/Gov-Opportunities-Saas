@@ -21,6 +21,8 @@ interface PricingWorkspaceProps {
   initialUser: AuthUserDTO | null;
   initialSelectedPlan?: string;
   initialWelcome?: boolean;
+  initialCheckoutStatus?: string;
+  initialInterval?: BillingInterval;
   returnTo?: string;
   manualActivationAllowed: boolean;
   selfServeBillingEnabled: boolean;
@@ -46,16 +48,22 @@ export default function PricingWorkspace({
   initialUser,
   initialSelectedPlan = "",
   initialWelcome = false,
+  initialCheckoutStatus = "",
+  initialInterval,
   returnTo,
   manualActivationAllowed,
   selfServeBillingEnabled,
 }: PricingWorkspaceProps) {
   const router = useRouter();
-  const [interval, setInterval] = useState<BillingInterval>("monthly");
+  const [interval, setInterval] = useState<BillingInterval>(
+    initialInterval ?? "monthly"
+  );
   const [busyTier, setBusyTier] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const currentTier = initialUser?.planSnapshot.tier ?? "free";
+  const currentInterval = initialUser?.planSnapshot.billingInterval ?? null;
+  const isCheckoutCanceled = initialCheckoutStatus === "canceled";
 
   async function handleSelectPaidPlan(planTier: Exclude<PlanTier, "free">) {
     setError(null);
@@ -64,7 +72,7 @@ export default function PricingWorkspace({
     }
     if (!initialAuthenticated) {
       const regTarget = appendReturnToQuery(
-        `/register?next=${encodeURIComponent(`/grants/pricing?plan=${planTier}`)}`,
+        `/register?next=${encodeURIComponent(`/grants/pricing?plan=${planTier}&interval=${interval}`)}`,
         returnTo
       );
       router.push(regTarget);
@@ -187,6 +195,15 @@ export default function PricingWorkspace({
         </div>
       </div>
 
+      {isCheckoutCanceled ? (
+        <div
+          role="status"
+          className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-900"
+        >
+          Checkout was canceled before payment. No charges were made — select any plan below whenever you are ready.
+        </div>
+      ) : null}
+
       {error ? (
         <div
           role="alert"
@@ -201,7 +218,9 @@ export default function PricingWorkspace({
         {ORDERED_PAID_PLANS.map((plan) => {
           const price =
             interval === "annual" ? plan.annualPriceUsd : plan.monthlyPriceUsd;
-          const isCurrent = initialAuthenticated && currentTier === plan.tier;
+          const isCurrentTier = initialAuthenticated && currentTier === plan.tier;
+          const isCurrentExact =
+            isCurrentTier && (!currentInterval || currentInterval === interval);
           const isHighlighted =
             plan.recommended || initialSelectedPlan === plan.tier;
 
@@ -217,15 +236,18 @@ export default function PricingWorkspace({
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-xl font-semibold">{plan.name}</h2>
-                  {plan.recommended ? (
-                    <span className="rounded-full bg-[#b3743c] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#ffffff]">
-                      Most Popular
-                    </span>
-                  ) : isCurrent ? (
-                    <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-semibold uppercase text-[#ffffff]">
-                      Current Plan
-                    </span>
-                  ) : null}
+                  <div className="flex items-center gap-1.5">
+                    {isCurrentTier ? (
+                      <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-semibold uppercase text-[#ffffff]">
+                        Current Plan
+                      </span>
+                    ) : null}
+                    {plan.recommended ? (
+                      <span className="rounded-full bg-[#b3743c] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#ffffff]">
+                        Most Popular
+                      </span>
+                    ) : null}
+                  </div>
                 </div>
 
                 <div className="mt-3 flex items-baseline gap-1">
@@ -265,7 +287,7 @@ export default function PricingWorkspace({
               </div>
 
               <div className="mt-6 pt-2">
-                {isCurrent ? (
+                {isCurrentExact ? (
                   <Link
                     href="/dashboard/billing"
                     className="inline-flex h-11 w-full items-center justify-center rounded-full bg-emerald-600 px-4 text-xs font-semibold text-[#ffffff] hover:bg-emerald-700"
@@ -300,9 +322,13 @@ export default function PricingWorkspace({
                   >
                     <span>
                       {busyTier === plan.tier
-                        ? "Activating..."
+                        ? manualActivationAllowed
+                          ? "Activating..."
+                          : "Redirecting to Checkout..."
                         : initialAuthenticated
-                          ? `Choose ${plan.name}`
+                          ? currentTier !== "free"
+                            ? `Switch to ${plan.name}`
+                            : `Choose ${plan.name}`
                           : `Get Started with ${plan.name}`}
                     </span>
                     <ArrowRightIcon size={13} />

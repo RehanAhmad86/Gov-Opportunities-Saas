@@ -14,7 +14,10 @@ import {
 import { sanitizeNextPath } from "@/lib/auth/safe-redirect";
 import { getCurrentUser } from "@/lib/auth/session";
 import { isSelfServeBillingEnabled } from "@/services/billing/billing-provider";
-import { getActiveSubscriptionForUser } from "@/services/billing/subscription.service";
+import {
+  getActiveSubscriptionForUser,
+  syncPolarCheckoutSessionForUser,
+} from "@/services/billing/subscription.service";
 import { buildPrivatePageMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildPrivatePageMetadata({
@@ -34,15 +37,55 @@ async function BillingLiveBody({
     redirect("/login?next=/dashboard/billing");
   }
 
+  const sp = await searchParams;
+  const checkoutStatus = Array.isArray(sp.checkout)
+    ? sp.checkout[0]
+    : sp.checkout;
+  const rawCheckoutId = Array.isArray(sp.checkout_id)
+    ? sp.checkout_id[0]
+    : sp.checkout_id;
+
+  let checkoutSyncState: "verified" | "pending" | "failed" | "canceled" | null =
+    checkoutStatus === "canceled" ? "canceled" : null;
+  let checkoutSyncError: string | undefined;
+
+  if (rawCheckoutId) {
+    try {
+      const syncRes = await syncPolarCheckoutSessionForUser({
+        user: session.user,
+        checkoutId: rawCheckoutId,
+      });
+      if (syncRes.state === "verified") {
+        checkoutSyncState = "verified";
+      } else if (syncRes.state === "pending") {
+        checkoutSyncState = "pending";
+      } else if (syncRes.state === "failed") {
+        checkoutSyncState = "failed";
+        checkoutSyncError = syncRes.error;
+      }
+    } catch (err) {
+      console.error("[BillingPage] Polar checkout return sync error:", err);
+      checkoutSyncState = "failed";
+      checkoutSyncError =
+        err instanceof Error
+          ? err.message
+          : "Checkout verification encountered an issue. If Polar charged your card, webhook confirmation will sync automatically.";
+    }
+  }
+
   await refreshUsageWindowIfExpired(session.user.id);
   const refreshed = (await getCurrentUser()) ?? session;
   const { entitlements } = getUserEntitlementSummary(refreshed.user);
   const subscription = await getActiveSubscriptionForUser(refreshed.user.id);
 
-  const sp = await searchParams;
-  const checkoutStatus = Array.isArray(sp.checkout)
-    ? sp.checkout[0]
-    : sp.checkout;
+  if (checkoutStatus === "success" && checkoutSyncState === null) {
+    const isPaidActive =
+      refreshed.user.planSnapshot.tier !== "free" &&
+      (refreshed.user.planSnapshot.status === "active" ||
+        refreshed.user.planSnapshot.status === "trialing");
+    checkoutSyncState = isPaidActive ? "verified" : "pending";
+  }
+
   const rawReturnTo = Array.isArray(sp.returnTo) ? sp.returnTo[0] : sp.returnTo;
   const returnTo = rawReturnTo ? sanitizeNextPath(rawReturnTo, "") : "";
 
@@ -51,7 +94,8 @@ async function BillingLiveBody({
       user={refreshed.user}
       entitlements={entitlements}
       subscription={subscription}
-      checkoutStatus={checkoutStatus}
+      checkoutStatus={checkoutSyncState ?? checkoutStatus}
+      checkoutError={checkoutSyncError}
       returnTo={returnTo || undefined}
       selfServeBillingEnabled={isSelfServeBillingEnabled()}
     />

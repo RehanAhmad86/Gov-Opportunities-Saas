@@ -39,6 +39,8 @@ async function PricingLiveBody({
   const sp = await searchParams;
   const rawPlan = Array.isArray(sp.plan) ? sp.plan[0] : sp.plan;
   const rawWelcome = Array.isArray(sp.welcome) ? sp.welcome[0] : sp.welcome;
+  const rawCheckout = Array.isArray(sp.checkout) ? sp.checkout[0] : sp.checkout;
+  const rawInterval = Array.isArray(sp.interval) ? sp.interval[0] : sp.interval;
   const rawReturnTo = Array.isArray(sp.returnTo) ? sp.returnTo[0] : sp.returnTo;
   const returnTo = rawReturnTo ? sanitizeNextPath(rawReturnTo, "") : "";
   const session = await getCurrentUser();
@@ -49,6 +51,8 @@ async function PricingLiveBody({
       initialUser={session?.user ?? null}
       initialSelectedPlan={rawPlan ?? ""}
       initialWelcome={rawWelcome === "1"}
+      initialCheckoutStatus={rawCheckout ?? ""}
+      initialInterval={rawInterval === "annual" ? "annual" : undefined}
       returnTo={returnTo || undefined}
       manualActivationAllowed={isManualActivationAllowed()}
       selfServeBillingEnabled={isSelfServeBillingEnabled()}

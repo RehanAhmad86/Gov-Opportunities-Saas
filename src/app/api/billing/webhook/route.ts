@@ -6,12 +6,14 @@ import { processNormalizedBillingWebhook } from "@/services/billing/subscription
 export async function POST(request: NextRequest) {
   try {
     const rawBody = await request.text();
-    const signature =
-      request.headers.get("stripe-signature") ||
-      request.headers.get("paddle-signature");
-
     const provider = getBillingProvider();
-    const event = await provider.verifyAndParseWebhook(rawBody, signature);
+    const event = await provider.verifyAndParseWebhook(rawBody, {
+      "webhook-id": request.headers.get("webhook-id"),
+      "webhook-timestamp": request.headers.get("webhook-timestamp"),
+      "webhook-signature": request.headers.get("webhook-signature"),
+      "stripe-signature": request.headers.get("stripe-signature"),
+      "paddle-signature": request.headers.get("paddle-signature"),
+    });
     const result = await processNormalizedBillingWebhook(event);
 
     return NextResponse.json({ ok: true, ...result });

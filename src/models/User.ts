@@ -40,7 +40,7 @@ const planSnapshotSchema = new Schema(
     },
     provider: {
       type: String,
-      enum: ["manual", "stripe", "paddle"],
+      enum: ["manual", "stripe", "paddle", "polar"],
       default: "manual",
       required: true,
     },

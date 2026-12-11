@@ -4,7 +4,7 @@ const billingEventSchema = new Schema(
   {
     provider: {
       type: String,
-      enum: ["manual", "stripe", "paddle"],
+      enum: ["manual", "stripe", "paddle", "polar"],
       required: true,
     },
     providerEventId: { type: String, required: true, unique: true, index: true },
