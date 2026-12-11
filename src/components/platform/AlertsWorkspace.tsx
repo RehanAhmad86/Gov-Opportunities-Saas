@@ -342,7 +342,7 @@ export default function AlertsWorkspace({
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#f0e7da] pb-4">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-[#764827]">
-                USAspending FY26 Federal Assistance Obligations
+                FY26 Federal Assistance Obligations
               </p>
               <h2 className="mt-1 text-lg font-semibold text-[#1f140e]">
                 Top Funded Federal Assistance Listing Numbers ({totalAlnRows} ALNs Tracked)

@@ -616,7 +616,7 @@ export default function PreferencesWorkspace({
                     setPref((p) => ({ ...p, includeRfpMatches: e.target.checked }))
                   }
                 />
-                <span>Include Open Federal RFPs (SAM.gov)</span>
+                <span>Include Open Federal RFPs</span>
               </label>
             </div>
 
@@ -909,7 +909,7 @@ export default function PreferencesWorkspace({
                       {r.title}
                     </Link>
                     <p className="mt-0.5 text-[11px] text-[#decbb7]">
-                      SAM.gov RFP{r.popState ? ` · ${r.popState}` : ""}
+                      Federal RFP{r.popState ? ` · ${r.popState}` : ""}
                       {r.responseDeadline
                         ? ` · Due ${new Date(r.responseDeadline).toLocaleDateString("en-US")}`
                         : ""}

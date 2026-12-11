@@ -106,9 +106,8 @@ export default function Cat04ProvidersDirectory({
               Licensed Childcare Centers, Pre-K &amp; Summer Meal Sites
             </h2>
             <p className="mt-0.5 text-xs text-[#594436]">
-              Synced from state open-data registries (Colorado, Pennsylvania, Delaware)
-              &amp; USDA FNS Summer Meals GIS (no fees or applications required at
-              open meal sites).
+              Verified licensed childcare centers (Colorado, Pennsylvania, Delaware)
+              and open summer meal sites (no fees or applications required at open meal sites).
             </p>
           </div>
           <span className="rounded-full bg-[#f3ece2] px-3 py-1 text-xs font-semibold text-[#5c371d]">

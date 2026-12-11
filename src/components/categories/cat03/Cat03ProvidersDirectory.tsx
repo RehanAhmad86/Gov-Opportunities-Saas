@@ -102,8 +102,8 @@ export default function Cat03ProvidersDirectory({
               FQHCs, NHSC Dental, Hill-Burton &amp; SAMHSA Clinics
             </h2>
             <p className="mt-0.5 text-xs text-[#594436]">
-              Synced from HRSA Enterprise GIS Services &amp; SAMHSA FindTreatment.gov
-              (accepting uninsured/sliding-fee patients). Need crisis help? Call/text{" "}
+              Verified community health, dental, and sliding-fee behavioral clinics
+              accepting uninsured patients. Need crisis help? Call/text{" "}
               <strong className="text-[#5c371d]">988</strong> anytime.
             </p>
           </div>

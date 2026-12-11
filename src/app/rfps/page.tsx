@@ -20,9 +20,9 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   return buildPublicPageMetadata({
     pathname: "/rfps",
-    title: "Federal Contract RFPs & Grants (SAM.gov)",
+    title: "Federal Contract RFPs & Solicitations",
     description:
-      "Search open US federal contract RFPs, solicitations, and presolicitations from SAM.gov by industry, state, set-aside, and deadline free.",
+      "Search open US federal contract RFPs, solicitations, and presolicitations by industry, state, set-aside, and deadline free.",
     searchParams: await props.searchParams,
     allowPurePagination: true,
   });
@@ -77,9 +77,9 @@ export default function RfpsPage(props: PageProps<"/rfps">) {
         data={buildWebOrCollectionPageJsonLd({
           pageType: "CollectionPage",
           pathname: "/rfps",
-          name: "Federal Contract RFPs & Solicitations (SAM.gov)",
+          name: "Federal Contract RFPs & Solicitations",
           description:
-            "Search active US federal contract RFPs, combined synopses, presolicitations, and sources sought notices from SAM.gov by industry, state, set-aside, and deadline.",
+            "Search active US federal contract RFPs, combined synopses, presolicitations, and sources sought notices by industry, state, set-aside, and deadline.",
           breadcrumbs: [
             { name: "Home", pathname: "/" },
             { name: "Federal RFPs", pathname: "/rfps" },
@@ -124,22 +124,22 @@ export default function RfpsPage(props: PageProps<"/rfps">) {
           <div className="mt-5 max-w-3xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#563d2b] bg-[#241811] px-3 py-1 text-xs font-medium text-[#e7ba8c]">
               <BriefcaseIcon size={13} />
-              <span>Official SAM.gov Contract Opportunities</span>
+              <span>Federal Contract Opportunities</span>
             </div>
             <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#fbf7f2] sm:text-4xl">
               Federal Contract RFPs &amp; Solicitations
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-[#decbb7] sm:text-base">
               Browse active federal procurement solicitations, combined
-              synopses/solicitations, presolicitations, and sources sought notices
-              from SAM.gov—distinct from non-repayable grants, with direct links to
+              synopses/solicitations, presolicitations, and sources sought
+              notices—distinct from non-repayable grants, with direct links to
               official notices and contracting officer contacts.
             </p>
             <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#4c3525] bg-[#241811] px-3.5 py-2 text-xs text-[#decbb7]">
               <ShieldCheckIcon size={14} className="shrink-0 text-[#d1975e]" />
               <span>
-                Independent reference · Public SAM.gov records remain free and link
-                directly to sam.gov.
+                Independent reference · Public federal solicitation records
+                remain free with direct official links.
               </span>
             </div>
           </div>

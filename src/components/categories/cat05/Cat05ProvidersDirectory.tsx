@@ -106,8 +106,8 @@ export default function Cat05ProvidersDirectory({
               Local WAP Subgrantees, Community Action Agencies &amp; Cooling Centers
             </h2>
             <p className="mt-0.5 text-xs text-[#594436]">
-              Synced from NY Weatherization Provider Registry, Pennsylvania LIHEAP CAOs,
-              Missouri Community Action Agencies, and Chicago Cooling Centers.
+              Verified state weatherization subgrantees, local utility assistance offices,
+              Community Action Agencies, and cooling centers.
             </p>
           </div>
           <span className="rounded-full bg-[#f3ece2] px-3 py-1 text-xs font-semibold text-[#5c371d]">

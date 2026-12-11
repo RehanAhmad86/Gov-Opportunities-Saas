@@ -220,13 +220,13 @@ async function RfpDetailContent({
               <div className="min-w-0">
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#e7ba8c]">
                   {isUsaspending
-                    ? "Official USAspending Award Record"
+                    ? "Official Federal Award Record"
                     : "Official Procurement Record"}
                 </p>
                 <p className="mt-1 text-sm text-[#decbb7]">
                   {isUsaspending
-                    ? "Inspect obligation history, incumbent recipient profile, and federal award transactions directly on USAspending.gov."
-                    : "Review full Statement of Work (SOW), attachments, and official amendments directly on SAM.gov."}
+                    ? "Inspect obligation history, incumbent recipient profile, and federal award transactions on the official portal."
+                    : "Review the full Statement of Work (SOW), attachments, and official amendments on the official portal."}
                 </p>
               </div>
               <a
@@ -259,14 +259,14 @@ async function RfpDetailContent({
             ) : (
               <p className="mt-3 text-sm text-[#594436]">
                 {isUsaspending
-                  ? "No additional award narrative was supplied in the USAspending extract. Open the official USAspending.gov award link for transaction details."
-                  : "No summary description was included in the SAM.gov CSV extract. Please open the official SAM.gov notice link to view attached solicitation files."}
+                  ? "No additional award narrative was supplied. Open the official award link for transaction details."
+                  : "No summary description was supplied. Open the official notice link to view attached solicitation files."}
               </p>
             )}
             <p className="mt-4 border-t border-[#f0e7da] pt-3 text-xs text-[#594436]">
-              Informational reference only: GrabGrant is an independent private
-              platform and is not affiliated with SAM.gov, USAspending.gov, or any
-              U.S. government contracting agency.
+              Informational reference only: Grab Grant is an independent private
+              platform and is not affiliated with any U.S. government contracting
+              agency.
             </p>
           </section>
 
@@ -379,10 +379,7 @@ async function RfpDetailContent({
                 <dd className="mt-0.5 flex items-center gap-1.5 font-semibold text-[#1f140e]">
                   <CalendarIcon size={14} className="shrink-0 text-[#764827]" />
                   <span>
-                    {deadlineStr ||
-                      (isUsaspending
-                        ? "Check official USAspending award"
-                        : "Check official SAM.gov notice")}
+                    {deadlineStr || "Check official notice link"}
                   </span>
                 </dd>
               </div>
@@ -460,10 +457,7 @@ async function RfpDetailContent({
               <div>
                 <dt className="text-xs text-[#594436]">Contact Name</dt>
                 <dd className="mt-0.5 break-words font-medium text-[#1f140e]">
-                  {item.primaryContact.name ||
-                    (isUsaspending
-                      ? "See USAspending / agency contracting office"
-                      : "Listed on official SAM.gov notice")}
+                  {item.primaryContact.name || "Listed on official notice"}
                 </dd>
               </div>
               <div>

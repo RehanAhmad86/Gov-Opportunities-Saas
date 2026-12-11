@@ -397,7 +397,7 @@ export default function RfpsWorkspace({
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#5c371d]">
             <ShieldCheckIcon size={14} className="shrink-0" />
             <span>
-              {pagination.total.toLocaleString("en-US")} matching SAM.gov{" "}
+              {pagination.total.toLocaleString("en-US")} matching federal{" "}
               {pagination.total === 1 ? "solicitation" : "solicitations"}
             </span>
           </div>

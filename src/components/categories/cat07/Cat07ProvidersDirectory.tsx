@@ -102,11 +102,11 @@ export default function Cat07ProvidersDirectory({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#f0e7da] pb-3">
           <div>
             <h2 className="text-lg font-semibold text-[#1f140e]">
-              Title IV Eligible Public Colleges &amp; Community Colleges (College Scorecard)
+              Title IV Eligible Public Colleges &amp; Community Colleges
             </h2>
             <p className="mt-0.5 text-xs text-[#594436]">
-              Synced from the U.S. Department of Education College Scorecard with
-              in-state tuition and Pell Grant recipient shares.
+              Compare in-state tuition estimates and Pell Grant recipient shares across
+              eligible institutions.
             </p>
           </div>
           <span className="rounded-full bg-[#f3ece2] px-3 py-1 text-xs font-semibold text-[#5c371d]">

@@ -19,7 +19,7 @@ export const metadata: Metadata = buildPublicPageMetadata({
   pathname: "/grants/states",
   title: "US Grants & Funding by State (50 States)",
   description:
-    "Pick your US state or DC to browse state grants, federal funding programs, local assistance offices, and open SAM.gov RFPs with official links.",
+    "Pick your US state or DC to browse state grants, federal funding programs, local assistance offices, and open federal RFPs with official links.",
 });
 
 async function StatesIndexBody() {
@@ -39,7 +39,7 @@ async function StatesIndexBody() {
           </span>
           <span className="text-[#cbb8a0]">|</span>
           <span>
-            <strong className="text-[#1f140e]">{totalOpenRfps.toLocaleString("en-US")}</strong> open state-tagged SAM.gov RFPs
+            <strong className="text-[#1f140e]">{totalOpenRfps.toLocaleString("en-US")}</strong> open state-tagged federal RFPs
           </span>
         </div>
         <Link
@@ -106,7 +106,7 @@ export default function AllStatesGrantsPage() {
           pathname: "/grants/states",
           name: "US Grants & Public Funding by State (All 50 States + DC)",
           description:
-            "Browse US grants, state funding programs, federal benefits, local assistance offices, and open SAM.gov RFPs across all 50 US states and DC.",
+            "Browse US grants, state funding programs, federal benefits, local assistance offices, and open federal RFPs across all 50 US states and DC.",
           breadcrumbs: [
             { name: "Home", pathname: "/" },
             { name: "Browse by State", pathname: "/grants/states" },
@@ -146,7 +146,7 @@ export default function AllStatesGrantsPage() {
               US Grants &amp; Funding Programs by State
             </h1>
             <p className="mt-2.5 text-sm leading-relaxed text-[#decbb7] sm:text-base">
-              Select your state to inspect state-administered grants, nationwide federal programs, nearby assistance offices, and open SAM.gov solicitations with direct official portals.
+              Select your state to inspect state-administered grants, nationwide federal programs, nearby assistance offices, and open federal solicitations with direct official portals.
             </p>
             <div className="mt-4 flex flex-wrap gap-2.5">
               <Link

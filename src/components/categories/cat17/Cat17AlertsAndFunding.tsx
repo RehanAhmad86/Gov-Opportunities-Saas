@@ -104,7 +104,7 @@ export default function Cat17AlertsAndFunding({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-[#764827]">
-              USAspending FY26 Federal Obligations (Exclusively Owned by Cat 17)
+              FY26 Federal Obligations &amp; Program Allocations
             </p>
             <h2 className="mt-1 text-lg font-semibold text-[#1f140e]">
               FEMA Disaster, EFSP, TEFAP Commodity, IMLS Library &amp; CDBG ALNs

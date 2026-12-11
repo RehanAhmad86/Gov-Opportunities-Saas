@@ -101,7 +101,7 @@ export default function Cat11AlertsAndFunding({
       <div className="rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-5 shadow-sm">
         <div className="mb-4">
           <h2 className="text-lg font-semibold text-[#1f140e]">
-            FY 2026 Federal Nonprofit, Arts, CDBG &amp; NSGP Obligations (USAspending.gov)
+            FY 2026 Federal Nonprofit, Arts, CDBG &amp; NSGP Obligations
           </h2>
           <p className="mt-1 text-xs text-[#645042]">
             Live FY26 Assistance Listing (ALN) federal funding obligated across HUD CDBG

@@ -44,7 +44,7 @@ export async function generateMetadata({
   return buildPublicPageMetadata({
     pathname: resolved.href,
     title: `Grants & Funding in ${resolved.name} (${resolved.code})`,
-    description: `Explore state grants, federal aid, local offices, and open SAM.gov funding in ${resolved.name} (${resolved.code}). Check 2026 eligibility rules and direct .gov portals free.`,
+    description: `Explore state grants, federal aid, local offices, and open federal RFPs in ${resolved.name} (${resolved.code}). Check 2026 eligibility rules and direct .gov portals free.`,
   });
 }
 
@@ -81,7 +81,7 @@ async function StateHubLiveContent({
         </div>
         <div className="rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-4">
           <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#8a572a]">
-            Open SAM.gov RFPs
+            Open Federal RFPs
           </dt>
           <dd className="mt-1 text-2xl font-bold text-[#1f140e]">
             {data.openRfpCount.toLocaleString("en-US")}
@@ -194,7 +194,7 @@ async function StateHubLiveContent({
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-[#8a572a]">
-                SAM.gov Procurement &amp; Contracts
+                Federal Procurement &amp; Contracts
               </p>
               <h2 id="state-rfps-heading" className="mt-1 text-xl font-semibold text-[#1f140e]">
                 Open Federal RFPs in {stateName}
@@ -364,7 +364,7 @@ export default async function StateDetailPage({
           pageType: "CollectionPage",
           pathname: resolved.href,
           name: `Grants & Funding in ${resolved.name} (${resolved.code})`,
-          description: `State-administered grants, nationwide federal programs, local offices, and open SAM.gov RFPs available in ${resolved.name}.`,
+          description: `State-administered grants, nationwide federal programs, local offices, and open federal RFPs available in ${resolved.name}.`,
           breadcrumbs: [
             { name: "Home", pathname: "/" },
             { name: "Browse by State", pathname: "/grants/states" },
@@ -405,7 +405,7 @@ export default async function StateDetailPage({
               Grants &amp; Public Funding in {resolved.name}
             </h1>
             <p className="mt-2.5 text-sm leading-relaxed text-[#decbb7] sm:text-base">
-              Review state-specific grants, nationwide federal programs open in {resolved.name}, active SAM.gov contracts, and local assistance offices — free with direct official portals.
+              Review state-specific grants, nationwide federal programs open in {resolved.name}, active federal contracts, and local assistance offices — free with direct official portals.
             </p>
             <div className="mt-4 inline-flex items-center gap-1.5 text-[11px] text-[#decbb7]">
               <ShieldCheckIcon size={13} className="text-[#e7ba8c]" />

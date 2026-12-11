@@ -105,7 +105,7 @@ export default function Cat15AlertsAndFunding({
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-[#764827]">
-              USAspending.gov FY2026 Senior, Aging & Retirement ALNs
+              FY2026 Federal Senior, Aging &amp; Retirement ALNs
             </p>
             <h2 className="mt-1 text-lg font-semibold text-[#1f140e]">
               OAA Title III Nutrition/Caregivers, SFMNP, CSFP, SCSEP & SSA Allocations

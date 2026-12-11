@@ -312,7 +312,7 @@ export default function Cat01FplCalculator({
           2026 ASPE Federal Poverty Guidelines Reference (100% FPL Annual)
         </h3>
         <p className="mt-1 text-xs text-[#594436]">
-          Live rows synced from ASPE Poverty Guidelines API (`aspe_fpl`). For households
+          2026 Federal Poverty Guidelines reference table. For households
           larger than 8, add {formatUsd(initialData.referenceTable.us[7]?.incomeUsd - initialData.referenceTable.us[6]?.incomeUsd || 5680)} (US-48/DC),{" "}
           {formatUsd(initialData.referenceTable.ak[7]?.incomeUsd - initialData.referenceTable.ak[6]?.incomeUsd || 7100)} (Alaska), or{" "}
           {formatUsd(initialData.referenceTable.hi[7]?.incomeUsd - initialData.referenceTable.hi[6]?.incomeUsd || 6530)} (Hawaii) per additional person.

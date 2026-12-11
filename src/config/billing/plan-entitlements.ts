@@ -113,7 +113,7 @@ export const PLAN_CATALOG: Record<PlanTier, PlanCatalogEntry> = {
     recommended: false,
     highlights: [
       "Save up to 15 programs in Grant Pipeline",
-      "Weekly grant & SAM.gov RFP email alerts (5 categories)",
+      "Weekly grant & federal RFP email alerts (5 categories)",
       "Downloadable deadline calendar (.ics)",
       "Compare up to 3 programs side by side",
       "3 single-program PDF packets per month",
@@ -160,7 +160,7 @@ export const PLAN_CATALOG: Record<PlanTier, PlanCatalogEntry> = {
     highlights: [
       "Save up to 100 programs in Grant Pipeline",
       "3 automated benefit renewal reminders",
-      "Daily grant & SAM.gov RFP email alerts (all categories)",
+      "Daily grant & federal RFP email alerts (all categories)",
       "Compare up to 4 programs side by side",
       "Unlimited single-program PDF packets",
       "20 pipeline & comparison PDF reports per month",
@@ -208,7 +208,7 @@ export const PLAN_CATALOG: Record<PlanTier, PlanCatalogEntry> = {
     highlights: [
       "Unlimited programs in Grant Pipeline",
       "Unlimited automated benefit renewal reminders",
-      "Instant grant & SAM.gov RFP email alerts (all categories)",
+      "Instant grant & federal RFP email alerts (all categories)",
       "Compare up to 6 programs side by side",
       "Unlimited single-program PDF packets",
       "Unlimited full pipeline & comparison PDF reports",

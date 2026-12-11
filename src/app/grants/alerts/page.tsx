@@ -155,7 +155,7 @@ export default function AlertsPage({
             </p>
             <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#4c3525] bg-[#241811] px-3.5 py-2 text-xs text-[#decbb7]">
               <ShieldCheckIcon size={14} className="shrink-0 text-[#d1975e]" />
-              <span>Sourced from Grants.gov, FederalRegister.gov &amp; USAspending.gov.</span>
+              <span>Live federal deadlines, policy updates &amp; funding alerts.</span>
             </div>
           </div>
         </div>

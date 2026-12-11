@@ -104,7 +104,7 @@ export default function Cat16AlertsAndFunding({
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-[#764827]">
-              USAspending.gov FY2026 VA, Disability VR, AT &amp; SSDI ALNs
+              FY2026 VA, Disability VR, AT &amp; SSDI ALNs
             </p>
             <h2 className="mt-1 text-lg font-semibold text-[#1f140e]">
               VA Compensation/Pension/GI Bill, State VR (84.126), JVSG (17.801) &amp; SSDI Obligations

@@ -534,7 +534,7 @@ async function OpportunityDetailContent({
           {item.alnFunding.length > 0 && (
             <section className="rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-5 sm:p-6">
               <h2 className="text-lg font-semibold text-[#1f140e]">
-                USAspending Federal Funding History
+                Federal Funding History
               </h2>
               <div className="mt-3 space-y-2.5">
                 {item.alnFunding.map((f) => (

@@ -111,8 +111,8 @@ export default function Cat01AlertsAndFunding({
           </span>
         </div>
         <p className="mt-1 text-xs leading-relaxed text-[#594436]">
-          Live Assistance Listing (ALN) federal funding totals pulled from
-          USAspending.gov for federal &amp; state assistance programs.
+          Live Assistance Listing (ALN) federal funding totals across
+          federal &amp; state assistance programs.
         </p>
 
         <ul className="mt-4 space-y-3.5">

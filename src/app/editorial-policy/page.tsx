@@ -58,9 +58,8 @@ export default function EditorialPolicyPage() {
             We prioritize official US federal domains (<span className="font-mono">.gov</span>),
             state government portals, municipal housing and workforce agencies, and
             vetted nonprofit resources (such as 211 networks, LSC legal aid, and IRS
-            Form 990 records). Core ingestion feeds draw from Grants.gov,
-            FederalRegister.gov, USAspending.gov, SAM.gov, OpenFEMA, ASPE Poverty
-            Guidelines, and NREL/DOE datasets.
+            Form 990 records). Program entries link directly to official agency
+            portals and current eligibility rules across all 50 states.
           </p>
         </section>
 

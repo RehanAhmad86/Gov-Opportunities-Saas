@@ -16,7 +16,7 @@ export const metadata: Metadata = buildPublicPageMetadata({
   pathname: "/",
   title: "Grab Grant — Find US Grants, Funding & Eligibility Rules",
   description:
-    "Find US federal and state grants, funding programs, SAM.gov contracts, and 2026–2027 eligibility calculators with official .gov links in all 50 states.",
+    "Find US federal and state grants, funding programs, federal contracts, and 2026–2027 eligibility calculators with official .gov links in all 50 states.",
   useAbsoluteTitle: true,
 });
 

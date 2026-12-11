@@ -95,10 +95,9 @@ export default function AboutPage() {
             <li className="flex items-start gap-2.5">
               <BuildingIcon size={17} className="mt-0.5 shrink-0 text-[#5c371d]" />
               <span>
-                <strong>Primary Source Verification:</strong> Program records sync
-                with official US sources including USA.gov, Grants.gov,
-                FederalRegister.gov, USAspending.gov, ASPE Poverty Guidelines, HUD,
-                USDA, VA, SBA, and official state agency portals.
+                <strong>Primary Source Verification:</strong> Program records align
+                with published federal, state, and municipal guidelines across all
+                50 states and link straight to official public application portals.
               </span>
             </li>
           </ul>

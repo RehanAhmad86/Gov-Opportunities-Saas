@@ -151,7 +151,7 @@ export default function Cat11ProvidersDirectory({
         <span>
           Showing <strong className="text-[#1f140e]">{items.length}</strong> of{" "}
           <strong className="text-[#1f140e]">{pagination.total}</strong> IRS Form 990
-          grantmaking foundations ($0 public ProPublica Explorer profiles)
+          grantmaking foundations
         </span>
         {loading && <span className="text-[#9e5f2e]">Updating…</span>}
       </div>

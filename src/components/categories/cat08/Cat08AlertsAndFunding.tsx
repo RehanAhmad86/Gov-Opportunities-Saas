@@ -102,7 +102,7 @@ export default function Cat08AlertsAndFunding({
       <div className="rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-5 shadow-sm">
         <div className="mb-4">
           <h2 className="text-lg font-semibold text-[#1f140e]">
-            FY 2026 Federal Workforce &amp; Apprenticeship Obligations (USAspending.gov)
+            FY 2026 Federal Workforce &amp; Apprenticeship Obligations
           </h2>
           <p className="mt-1 text-xs text-[#645042]">
             Live FY26 Assistance Listing (ALN) federal funding obligated across WIOA Adult,
