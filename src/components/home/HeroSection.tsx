@@ -1,9 +1,9 @@
 import Link from "next/link";
 import {
   ArrowRightIcon,
-  CalculatorIcon,
   CheckCircleIcon,
   LayersIcon,
+  UsersFamilyIcon,
 } from "@/components/ui/Icons";
 import HeroLiveConsole from "@/components/home/HeroLiveConsole";
 
@@ -48,11 +48,11 @@ export default function HeroSection() {
               </Link>
 
               <Link
-                href="/grants/calculators"
+                href="/grants/use-cases"
                 className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full border border-[#6e4b31] bg-[#2f2016] px-5 py-2 text-xs font-semibold text-[#fbf7f2] transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#3c291d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e7ba8c] sm:min-h-[42px] sm:px-6 sm:text-sm"
               >
-                <CalculatorIcon size={14} />
-                <span>Open Calculators Hub</span>
+                <UsersFamilyIcon size={14} />
+                <span>Browse by Use Case</span>
               </Link>
 
               <a
@@ -62,18 +62,10 @@ export default function HeroSection() {
                 <span>Or browse all categories</span>
                 <ArrowRightIcon size={13} />
               </a>
-
-              <Link
-                href="/grants/states"
-                className="inline-flex items-center justify-center gap-1 px-2 py-1 text-xs font-medium text-[#decbb7] underline-offset-4 hover:text-[#fbf7f2] hover:underline sm:text-sm"
-              >
-                <span>Browse by US State</span>
-                <ArrowRightIcon size={13} />
-              </Link>
             </div>
 
             {/* Trust Safeguards */}
-            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-medium text-[#decbb7] sm:text-xs">
+            {/* <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-medium text-[#decbb7] sm:text-xs">
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircleIcon size={12} className="shrink-0 text-[#d1975e]" />
                 <span>Official Government Links</span>
@@ -86,7 +78,7 @@ export default function HeroSection() {
                 <CheckCircleIcon size={12} className="shrink-0 text-[#d1975e]" />
                 <span>Zero Middleman Fees</span>
               </span>
-            </div>
+            </div> */}
           </div>
 
           {/* Right Column */}

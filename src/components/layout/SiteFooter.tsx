@@ -31,7 +31,7 @@ const TRUST_AND_LEGAL_LINKS = [
   { label: "About Grab Grant", href: "/about" },
   { label: "Editorial Policy", href: "/editorial-policy" },
   { label: "Privacy Policy", href: "/privacy" },
-  { label: "Terms of Use", href: "/terms" },
+  { label: "Terms & Refunds", href: "/terms" },
 ];
 
 export default function SiteFooter() {
@@ -157,7 +157,7 @@ export default function SiteFooter() {
             &copy; 2026 Grab Grant (GrabGrant). Discovery &amp; eligibility guidance only.
           </p>
           <p className="lg:text-right">
-            Grab Grant is an independent private platform and is not affiliated with any U.S. government agency.
+            Independent private platform: Not affiliated with any U.S. government agency. We never submit applications, charge brokerage fees, or guarantee funding.
           </p>
         </div>
       </div>

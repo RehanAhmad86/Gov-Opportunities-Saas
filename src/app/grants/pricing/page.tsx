@@ -71,8 +71,8 @@ export default function PricingPage({
         data={buildWebOrCollectionPageJsonLd({
           pageType: "WebPage",
           pathname: "/grants/pricing",
-          name: "GrabGrant Plans & Membership Pricing",
-          description: `Compare ${PLAN_CATALOG.free.name}, ${PLAN_CATALOG.basic.name} ($${PLAN_CATALOG.basic.monthlyPriceUsd}/mo), ${PLAN_CATALOG.professional.name} ($${PLAN_CATALOG.professional.monthlyPriceUsd}/mo), and ${PLAN_CATALOG.premium.name} ($${PLAN_CATALOG.premium.monthlyPriceUsd}/mo) GrabGrant plans.`,
+          name: "Grab Grant Plans & Membership Pricing",
+          description: `Compare ${PLAN_CATALOG.free.name}, ${PLAN_CATALOG.basic.name} ($${PLAN_CATALOG.basic.monthlyPriceUsd}/mo), ${PLAN_CATALOG.professional.name} ($${PLAN_CATALOG.professional.monthlyPriceUsd}/mo), and ${PLAN_CATALOG.premium.name} ($${PLAN_CATALOG.premium.monthlyPriceUsd}/mo) Grab Grant plans.`,
           breadcrumbs: [
             { name: "Home", pathname: "/" },
             { name: "Plans & Pricing", pathname: "/grants/pricing" },
@@ -88,7 +88,7 @@ export default function PricingPage({
             className="inline-flex items-center gap-1.5 text-xs font-medium text-[#decbb7] hover:text-[#fbf7f2]"
           >
             <ChevronLeftIcon size={14} />
-            <span>Back to GrabGrant Home</span>
+            <span>Back to Grab Grant Home</span>
           </Link>
 
           <div className="mt-4 max-w-3xl">
@@ -97,12 +97,10 @@ export default function PricingPage({
               <span>Workspace Tools &amp; Automation Plans</span>
             </div>
             <h1 className="mt-2.5 text-2xl font-semibold tracking-tight text-[#fbf7f2] sm:text-4xl">
-              Upgrade your grant pipeline, calculators, alerts &amp; PDF exports.
+              Simple plans for grant tracking, alerts &amp; PDF exports.
             </h1>
             <p className="mt-2 text-sm text-[#decbb7] sm:text-base">
-              Public grant browsing and official .gov portals are free for everyone.
-              Paid plans fund workflow software—higher calculator runs, pipeline tracking,
-              deadline digests, statutory threshold references, and printable PDF packets.
+              Public grants and official .gov links are free forever. Paid plans fund saved grant tracking, higher calculator runs, custom email alerts, and printable PDF packets.
             </p>
           </div>
         </div>

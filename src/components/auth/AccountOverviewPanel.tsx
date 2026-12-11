@@ -27,13 +27,51 @@ const COMMON_US_TIMEZONES = [
   "Pacific/Honolulu",
 ];
 
-const WORKSPACE_LINKS = [
-  { href: "/dashboard/pipeline", label: "My Pipeline & Appeals" },
-  { href: "/dashboard/calculators", label: "Saved Checks & Stacking" },
-  { href: "/dashboard/readiness", label: "Doc Readiness & SAM UEI" },
-  { href: "/dashboard/preferences", label: "Alert Preferences & Calendar" },
-  { href: "/dashboard/exports", label: "PDF Exports & Audit Log" },
-  { href: "/dashboard/requests", label: "Custom Aid Requests" },
+const WORKSPACE_LINKS: Array<{
+  href: string;
+  label: string;
+  hint: string;
+}> = [
+  {
+    href: "/dashboard",
+    label: "Dashboard",
+    hint: "View your main member workspace overview",
+  },
+  {
+    href: "/dashboard/pipeline",
+    label: "Saved Grants",
+    hint: "Track applications, notes, and closing dates",
+  },
+  {
+    href: "/dashboard/calculators",
+    label: "Saved Checks",
+    hint: "Review your saved calculator results",
+  },
+  {
+    href: "/dashboard/readiness",
+    label: "Document Checklist",
+    hint: "Organize required IDs and tax filings",
+  },
+  {
+    href: "/grants/alerts",
+    label: "Grant Alerts",
+    hint: "Browse new deadlines and policy notices",
+  },
+  {
+    href: "/dashboard/preferences",
+    label: "Alert Settings",
+    hint: "Choose email frequency, states, and topics",
+  },
+  {
+    href: "/dashboard/exports",
+    label: "PDF Exports",
+    hint: "Download grant briefs and reports",
+  },
+  {
+    href: "/dashboard/requests",
+    label: "Grant Requests",
+    hint: "Ask our team to add a missing program",
+  },
 ];
 
 export default function AccountOverviewPanel({
@@ -151,7 +189,7 @@ export default function AccountOverviewPanel({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-8">
       {statusMsg ? (
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-900">
           {statusMsg}
@@ -409,30 +447,30 @@ export default function AccountOverviewPanel({
           </div>
         </div>
 
-        {/* Right: Security & Usage Summary */}
+        {/* Right: Membership & Account Actions */}
         <div className="flex flex-col justify-between rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-5 lg:col-span-4">
           <div>
             <div className="flex items-center justify-between gap-2 border-b border-[#f0e7da] pb-3.5">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#8a572a]">
                 <ShieldCheckIcon size={14} />
-                <span>Security &amp; Usage</span>
+                <span>Membership</span>
               </span>
-              <span className="rounded-full bg-[#faf6f0] px-2.5 py-0.5 text-[11px] font-semibold text-[#5c371d]">
-                Protected
+              <span className="rounded-full bg-[#faf6f0] px-2.5 py-0.5 text-[11px] font-semibold uppercase text-[#5c371d]">
+                {user.planSnapshot.tier}
               </span>
             </div>
 
             <div className="mt-3.5 space-y-2 rounded-xl border border-[#ece1d1] bg-[#faf6f0] px-3.5 py-3 text-xs text-[#3f2d22]">
               <div className="flex justify-between">
-                <span>Saved pipeline items</span>
+                <span>Saved grants</span>
                 <strong>{user.usage.savedPipelineCount}</strong>
               </div>
               <div className="flex justify-between">
-                <span>Saved eligibility checks</span>
+                <span>Saved calculator checks</span>
                 <strong>{user.usage.savedCalculationsCount}</strong>
               </div>
               <div className="flex justify-between">
-                <span>PDF exports this period</span>
+                <span>PDF exports this month</span>
                 <strong>
                   {user.usage.pdfBriefsUsedThisWindow +
                     user.usage.pdfReportsUsedThisWindow +
@@ -443,15 +481,13 @@ export default function AccountOverviewPanel({
           </div>
 
           <div className="mt-4 flex flex-col gap-2">
-            {!isPaid ? (
-              <Link
-                href="/grants/pricing?welcome=1"
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#241811] px-4 py-2 text-xs font-semibold text-[#fbf7f2] transition-colors hover:bg-[#3c291d]"
-              >
-                <span>Upgrade Membership</span>
-                <ArrowRightIcon size={12} />
-              </Link>
-            ) : null}
+            <Link
+              href={isPaid ? "/dashboard/billing" : "/grants/pricing?welcome=1"}
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#241811] px-4 py-2 text-xs font-semibold text-[#fbf7f2] transition-colors hover:bg-[#3c291d]"
+            >
+              <span>{isPaid ? "Manage Billing" : "View Pricing Plans"}</span>
+              <ArrowRightIcon size={12} />
+            </Link>
             <button
               type="button"
               onClick={handleLogoutAll}
@@ -466,28 +502,72 @@ export default function AccountOverviewPanel({
         </div>
       </div>
 
-      {/* Balanced 3-Column Quick Links */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {WORKSPACE_LINKS.map((item) => (
+      {/* Workspace Tools Section */}
+      <section aria-labelledby="account-tools-heading" className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2
+              id="account-tools-heading"
+              className="text-base font-semibold text-[#1f140e]"
+            >
+              Your Tools
+            </h2>
+            <p className="text-xs text-[#594436]">
+              Open any saved tool, document checklist, or alert setting from one place.
+            </p>
+          </div>
           <Link
-            key={item.href}
-            href={item.href}
-            className="flex items-center justify-between rounded-xl border border-[#e4d8c8] bg-[#ffffff] px-4 py-3 text-sm font-semibold text-[#1f140e] transition-colors hover:border-[#b3743c] hover:text-[#8a572a]"
+            href="/dashboard/billing"
+            className="text-xs font-semibold text-[#8a572a] hover:underline"
           >
-            <span>{item.label}</span>
-            <ArrowRightIcon size={14} className="shrink-0" />
+            Plan Quotas &amp; Billing →
           </Link>
-        ))}
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {WORKSPACE_LINKS.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="group flex flex-col justify-between rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-4 transition-colors hover:border-[#b3743c]"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-[#1f140e] group-hover:text-[#8a572a]">
+                    {item.label}
+                  </span>
+                  <ArrowRightIcon
+                    size={14}
+                    className="shrink-0 text-[#8a572a] transition-transform group-hover:translate-x-0.5"
+                  />
+                </div>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#594436]">
+                  {item.hint}
+                </p>
+              </div>
+            </Link>
+          ))}
+        </div>
+
         {user.role === "admin" ? (
-          <Link
-            href="/admin/requests"
-            className="flex items-center justify-between rounded-xl border border-[#b3743c] bg-[#faf6f0] px-4 py-3 text-sm font-semibold text-[#8a572a] transition-colors hover:bg-[#f3ede2] sm:col-span-2 lg:col-span-3"
-          >
-            <span>Admin Concierge Queue</span>
-            <ArrowRightIcon size={14} />
-          </Link>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Link
+              href="/admin"
+              className="flex items-center justify-between rounded-2xl border border-[#b3743c] bg-[#faf6f0] px-4 py-3.5 text-sm font-semibold text-[#8a572a] transition-colors hover:bg-[#f3ede2]"
+            >
+              <span>Admin Console</span>
+              <ArrowRightIcon size={14} />
+            </Link>
+            <Link
+              href="/admin/requests"
+              className="flex items-center justify-between rounded-2xl border border-[#b3743c] bg-[#faf6f0] px-4 py-3.5 text-sm font-semibold text-[#8a572a] transition-colors hover:bg-[#f3ede2]"
+            >
+              <span>Admin Requests Queue</span>
+              <ArrowRightIcon size={14} />
+            </Link>
+          </div>
         ) : null}
-      </div>
+      </section>
     </div>
   );
 }

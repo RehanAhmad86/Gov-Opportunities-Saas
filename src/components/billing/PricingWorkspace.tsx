@@ -10,7 +10,6 @@ import {
 import {
   ArrowRightIcon,
   CheckCircleIcon,
-  ShieldCheckIcon,
 } from "@/components/ui/Icons";
 import { appendReturnToQuery } from "@/lib/auth/plan-status";
 import type { PlanTier } from "@/models/User";
@@ -114,57 +113,14 @@ export default function PricingWorkspace({
 
   return (
     <div className="space-y-8">
-      {/* Welcome / Unlock Banner */}
-      {(initialWelcome || currentTier === "free") && (
-        <div className="rounded-2xl border border-[#e2ceb5] bg-gradient-to-br from-[#2b1d14] to-[#432c1d] p-5 text-[#fbf7f2] shadow-sm sm:p-6">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#724e35] bg-[#362418] px-3 py-0.5 text-[11px] font-semibold text-[#f3cfa4]">
-                <ShieldCheckIcon size={12} />
-                {initialWelcome
-                  ? "Welcome! Your Account Is Ready"
-                  : "Unlock Full Member Access"}
-              </span>
-                <h2 className="mt-2.5 text-lg font-semibold text-[#fbf7f2] sm:text-xl">
-                  Automate deadline tracking, eligibility math, and application readiness.
-                </h2>
-                <p className="mt-1 text-xs leading-relaxed text-[#e6d6c3] sm:text-sm">
-                  {selfServeBillingEnabled
-                    ? "Browsing public grants and official links is always free. Pick a workspace plan for Grant Pipeline tracking, higher calculator limits, deadline alerts, statutory threshold checks, and printable PDFs."
-                    : "Paid workspace memberships are launching soon. Browse upcoming tiers below—public program browsing and starter calculators remain free now."}
-                </p>
-              </div>
-              <div className="grid shrink-0 grid-cols-3 gap-2.5 text-center">
-                <div className="rounded-xl border border-[#65452e] bg-[#241811]/70 px-3 py-2">
-                  <p className="text-base font-bold text-[#f3cfa4] sm:text-lg">7</p>
-                  <p className="text-[11px] text-[#decbb7]">Calculators</p>
-                </div>
-                <div className="rounded-xl border border-[#65452e] bg-[#241811]/70 px-3 py-2">
-                  <p className="text-base font-bold text-[#f3cfa4] sm:text-lg">PDFs</p>
-                  <p className="text-[11px] text-[#decbb7]">Exports</p>
-                </div>
-                <div className="rounded-xl border border-[#65452e] bg-[#241811]/70 px-3 py-2">
-                  <p className="text-base font-bold text-[#f3cfa4] sm:text-lg">Alerts</p>
-                  <p className="text-[11px] text-[#decbb7]">Calendar Sync</p>
-                </div>
-              </div>
-          </div>
+      {initialWelcome ? (
+        <div className="mx-auto max-w-3xl rounded-xl border border-[#e4d8c8] bg-[#ffffff] px-4 py-3 text-center text-xs font-medium text-[#2b1d14]">
+          Welcome! Your account is ready — pick a workspace plan below whenever you need extra tools.
         </div>
-      )}
+      ) : null}
 
-      {/* Billing Interval Bar */}
-      <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-[#e4d8c8] bg-[#ffffff] px-5 py-3.5 sm:flex-row">
-        <div className="inline-flex items-center gap-2 text-xs text-[#594436]">
-          <ShieldCheckIcon size={15} className="shrink-0 text-[#8a572a]" />
-          <span>
-            {!selfServeBillingEnabled
-              ? "Online payments are coming soon — paid plan checkout is currently paused."
-              : manualActivationAllowed
-                ? "Preview Billing Mode active — plans activate right away without a card."
-                : "Cancel or switch plans anytime from your billing dashboard."}
-          </span>
-        </div>
-
+      {/* Centered Billing Interval Toggle (no full-width container box) */}
+      <div className="flex flex-col items-center gap-2 text-center">
         <div
           role="group"
           aria-label="Billing interval"
@@ -173,7 +129,7 @@ export default function PricingWorkspace({
           <button
             type="button"
             onClick={() => setInterval("monthly")}
-            className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+            className={`rounded-full px-5 py-1.5 text-xs font-semibold transition-colors ${
               interval === "monthly"
                 ? "bg-[#231710] text-[#fbf7f2]"
                 : "text-[#594436] hover:text-[#1f140e]"
@@ -184,7 +140,7 @@ export default function PricingWorkspace({
           <button
             type="button"
             onClick={() => setInterval("annual")}
-            className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+            className={`rounded-full px-5 py-1.5 text-xs font-semibold transition-colors ${
               interval === "annual"
                 ? "bg-[#231710] text-[#fbf7f2]"
                 : "text-[#594436] hover:text-[#1f140e]"
@@ -193,12 +149,22 @@ export default function PricingWorkspace({
             Annual (2 months free)
           </button>
         </div>
+
+        {!selfServeBillingEnabled ? (
+          <p className="text-xs text-[#594436]">
+            Online payments are coming soon — paid plan checkout is currently paused.
+          </p>
+        ) : manualActivationAllowed ? (
+          <p className="text-xs text-[#594436]">
+            Preview Billing Mode active — plans activate right away without a card.
+          </p>
+        ) : null}
       </div>
 
       {isCheckoutCanceled ? (
         <div
           role="status"
-          className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-900"
+          className="mx-auto max-w-3xl rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-center text-xs font-medium text-amber-900"
         >
           Checkout was canceled before payment. No charges were made — select any plan below whenever you are ready.
         </div>
@@ -207,14 +173,14 @@ export default function PricingWorkspace({
       {error ? (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800"
+          className="mx-auto max-w-3xl rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-center text-xs font-medium text-red-800"
         >
           {error}
         </div>
       ) : null}
 
-      {/* 3 Spacious Paid Membership Cards (No Free Card) */}
-      <div className="grid auto-rows-fr grid-cols-1 gap-5 lg:grid-cols-3">
+      {/* 3 Paid Membership Cards (Original Palette & Floating Top Badges) */}
+      <div className="grid auto-rows-fr grid-cols-1 gap-6 pt-3 lg:grid-cols-3">
         {ORDERED_PAID_PLANS.map((plan) => {
           const price =
             interval === "annual" ? plan.annualPriceUsd : plan.monthlyPriceUsd;
@@ -227,31 +193,32 @@ export default function PricingWorkspace({
           return (
             <div
               key={plan.tier}
-              className={`flex h-full flex-col justify-between rounded-2xl border p-6 transition-shadow ${
+              className={`relative flex h-full flex-col justify-between rounded-2xl border p-6 transition-shadow ${
                 isHighlighted
                   ? "border-[#5c371d] bg-[#2b1d14] text-[#fbf7f2] shadow-lg"
                   : "border-[#e4d8c8] bg-[#ffffff] text-[#1f140e] shadow-xs"
               }`}
             >
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-xl font-semibold">{plan.name}</h2>
-                  <div className="flex items-center gap-1.5">
-                    {isCurrentTier ? (
-                      <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-semibold uppercase text-[#ffffff]">
-                        Current Plan
-                      </span>
-                    ) : null}
-                    {plan.recommended ? (
-                      <span className="rounded-full bg-[#b3743c] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#ffffff]">
-                        Most Popular
-                      </span>
-                    ) : null}
-                  </div>
-                </div>
+              {/* Floating Top Edge Badges */}
+              {isCurrentTier ? (
+                <span className="absolute -top-3 left-6 rounded-full bg-emerald-600 px-3 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#ffffff] shadow-sm">
+                  Current Plan
+                </span>
+              ) : null}
 
-                <div className="mt-3 flex items-baseline gap-1">
-                  <span className="text-3xl font-bold tracking-tight">
+              {plan.recommended ? (
+                <span className="absolute -top-3 right-6 rounded-full bg-[#b3743c] px-3 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#ffffff] shadow-sm">
+                  Most Popular
+                </span>
+              ) : null}
+
+              <div>
+                <h2 className="mt-1 text-2xl font-bold tracking-tight">
+                  {plan.name}
+                </h2>
+
+                <div className="mt-4 flex items-baseline gap-1.5">
+                  <span className="text-4xl font-bold tracking-tight">
                     ${price}
                   </span>
                   <span
@@ -264,14 +231,14 @@ export default function PricingWorkspace({
                 </div>
 
                 <p
-                  className={`mt-1.5 text-xs ${
+                  className={`mt-2 text-xs ${
                     isHighlighted ? "text-[#decbb7]" : "text-[#594436]"
                   }`}
                 >
                   {plan.tagline}
                 </p>
 
-                <ul className="mt-5 space-y-2 border-t border-current/15 pt-5 text-[13px]">
+                <ul className="mt-6 space-y-2.5 border-t border-current/15 pt-5 text-[13px]">
                   {plan.highlights.map((feat) => (
                     <li key={feat} className="flex items-start gap-2.5">
                       <CheckCircleIcon
@@ -286,7 +253,7 @@ export default function PricingWorkspace({
                 </ul>
               </div>
 
-              <div className="mt-6 pt-2">
+              <div className="mt-7 pt-2">
                 {isCurrentExact ? (
                   <Link
                     href="/dashboard/billing"
@@ -312,7 +279,9 @@ export default function PricingWorkspace({
                     type="button"
                     disabled={busyTier !== null}
                     onClick={() =>
-                      void handleSelectPaidPlan(plan.tier as Exclude<PlanTier, "free">)
+                      void handleSelectPaidPlan(
+                        plan.tier as Exclude<PlanTier, "free">
+                      )
                     }
                     className={`inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors disabled:opacity-60 ${
                       isHighlighted

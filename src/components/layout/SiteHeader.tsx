@@ -7,7 +7,6 @@ import { useEffect, useRef, useState } from "react";
 import TopServicesBanner from "@/components/layout/TopServicesBanner";
 import { hasAdminUiAccess } from "@/lib/auth/admin-policy";
 import {
-  AlertCircleIcon,
   ArrowRightIcon,
   BriefcaseIcon,
   CalculatorIcon,
@@ -16,7 +15,6 @@ import {
   ChevronRightIcon,
   CloseIcon,
   GraduationCapIcon,
-  HomeIcon,
   LayersIcon,
   LifeBuoyIcon,
   MapPinIcon,
@@ -25,19 +23,16 @@ import {
   SearchIcon,
   SeniorClockIcon,
   ShieldCheckIcon,
-  StorefrontIcon,
-  UsersFamilyIcon,
 } from "@/components/ui/Icons";
 import type { AuthUserDTO } from "@/types/auth";
 
 type DesktopMenuKey =
   | "categories"
   | "calculators"
-  | "use-cases"
   | "account"
   | null;
 
-type MobileSectionKey = "categories" | "calculators" | "use-cases" | null;
+type MobileSectionKey = "categories" | "calculators" | null;
 
 const ALL_CATEGORY_LINKS = [
   { label: "Financial Assistance", href: "/grants/categories/financial-assistance" },
@@ -61,91 +56,39 @@ const ALL_CATEGORY_LINKS = [
 
 const CALCULATOR_TOOLS = [
   {
-    title: "2026 FPL & Safety-Net Calculator",
-    subtitle: "Check 2026 poverty thresholds for SNAP, Medicaid, WIC & Lifeline",
+    title: "Income & Household Aid",
     href: "/grants/calculators?tool=fpl",
     icon: CalculatorIcon,
   },
   {
-    title: "2026 IRS EITC Credit Estimator",
-    subtitle: "Rev. Proc. 2025-32 family tax credit up to $8,231 ($12,200 inv. cap)",
+    title: "Family Tax Credit (EITC)",
     href: "/grants/calculators?tool=eitc",
     icon: CalculatorIcon,
   },
   {
-    title: "Senior COLA, IRMAA & $6,000 OBBBA",
-    subtitle: "Estimate 2026/2027 Part B IRMAA, SSI & Schedule 1-A bonus deduction",
+    title: "Seniors & Medicare Help",
     href: "/grants/calculators?tool=senior",
     icon: SeniorClockIcon,
   },
   {
-    title: "Disability ABLE (<46), SGA & GI Bill",
-    subtitle: "Check 2026/2027 Blind & Non-Blind SGA, VA rating & live GIDS schools",
+    title: "Disability & Veterans Aid",
     href: "/grants/calculators?tool=disability",
     icon: MedalStarIcon,
   },
   {
-    title: "2026–27 Pell & College Scorecard",
-    subtitle: "Estimate $7,395 Max Pell & compare live college net prices",
+    title: "College Grants & Pell Aid",
     href: "/grants/calculators?tool=education",
     icon: GraduationCapIcon,
   },
   {
-    title: "ZIP Utility Rates & EV Chargers",
-    subtitle: "NREL utility rates, nearby EV chargers & active state rebate rules",
+    title: "Utility Bills & EV Rebates",
     href: "/grants/calculators?tool=energy",
     icon: CarPlugIcon,
   },
   {
-    title: "Disaster IHP, Recalls & State UI",
-    subtitle: "Live OpenFEMA counties, CPSC safety recalls, BLS UI & NAUPA money",
+    title: "Disaster & Jobless Aid",
     href: "/grants/calculators?tool=disaster",
     icon: LifeBuoyIcon,
-  },
-];
-
-const USE_CASES = [
-  {
-    title: "Families & Everyday Households",
-    subtitle: "Food aid, cash support, childcare subsidies & utility bills",
-    href: "/grants/use-cases/families-and-households",
-    icon: UsersFamilyIcon,
-  },
-  {
-    title: "Students & Career Switchers",
-    subtitle: "2026–27 Pell grants, free job training & UI benefits",
-    href: "/grants/use-cases/students-and-job-seekers",
-    icon: BriefcaseIcon,
-  },
-  {
-    title: "Retirees & Aging Parents",
-    subtitle: "Social Security COLA, Medicare relief, $6k tax rule & AAA",
-    href: "/grants/use-cases/seniors-and-retirees",
-    icon: SeniorClockIcon,
-  },
-  {
-    title: "Veterans & People with Disabilities",
-    subtitle: "SSDI/SSI, ABLE (<46), VA comp, SAH housing & free VSOs",
-    href: "/grants/use-cases/veterans-and-disability",
-    icon: MedalStarIcon,
-  },
-  {
-    title: "Small Businesses & Nonprofits",
-    subtitle: "SAM.gov UEI & AOR track, SBIR/STTR, 501(c)(3) & USDA grants",
-    href: "/grants/use-cases/business-and-nonprofits",
-    icon: StorefrontIcon,
-  },
-  {
-    title: "Disaster Relief & Emergency 211",
-    subtitle: "OpenFEMA county IA, emergency 211 food banks & recalls",
-    href: "/grants/use-cases/disaster-recovery",
-    icon: LifeBuoyIcon,
-  },
-  {
-    title: "Renters & First-Time Buyers",
-    subtitle: "Match Section 8 PHAs, rental relief & homebuyer grants",
-    href: "/grants/finder?goal=housing",
-    icon: HomeIcon,
   },
 ];
 
@@ -387,6 +330,19 @@ export default function SiteHeader() {
               )}
             </div>
 
+            {/* US States Link (before Calculators) */}
+            <Link
+              href="/grants/states"
+              onClick={closeAllMenus}
+              className={`whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d1975e] xl:px-3 xl:text-sm ${
+                pathname?.startsWith("/grants/states")
+                  ? "bg-[#3c291d] text-[#fbf7f2]"
+                  : "text-[#decbb7] hover:bg-[#3c291d] hover:text-[#fbf7f2]"
+              }`}
+            >
+              US States
+            </Link>
+
             {/* Calculators & Live Screeners Dropdown (2-col compact to fit laptops) */}
             <div
               className="relative"
@@ -417,12 +373,12 @@ export default function SiteHeader() {
                 <div className="absolute left-1/2 top-full z-40 -translate-x-1/2 pt-2">
                   <div
                     role="menu"
-                    aria-label="Eligibility Calculators and Live Screeners"
-                    className="anim-popover-in max-h-[calc(100dvh-4.75rem)] w-[min(580px,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-[#563d2b] bg-[#291b12] p-3 shadow-2xl"
+                    aria-label="Eligibility Calculators"
+                    className="anim-popover-in max-h-[calc(100dvh-4.75rem)] w-[min(500px,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-[#563d2b] bg-[#291b12] p-3 shadow-2xl"
                   >
                     <div className="mb-2 flex items-center justify-between border-b border-[#442e20] pb-2">
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-[#e7ba8c]">
-                        Eligibility Calculators &amp; Live Tools
+                        Eligibility Calculators
                       </p>
                       <Link
                         href="/grants/calculators"
@@ -442,96 +398,14 @@ export default function SiteHeader() {
                             href={tool.href}
                             role="menuitem"
                             onClick={closeAllMenus}
-                            className="group flex items-start gap-2 rounded-xl px-2.5 py-2 transition-colors hover:bg-[#3c291d]"
+                            className="group flex items-center gap-2.5 rounded-xl px-2.5 py-2 transition-colors hover:bg-[#3c291d]"
                           >
-                            <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-[#332217] text-[#e7ba8c] group-hover:bg-[#b3743c] group-hover:text-[#ffffff]">
+                            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-[#332217] text-[#e7ba8c] group-hover:bg-[#b3743c] group-hover:text-[#ffffff]">
                               <IconComp size={13} />
                             </span>
-                            <div className="min-w-0">
-                              <p className="truncate text-[12.5px] font-semibold text-[#fbf7f2]">
-                                {tool.title}
-                              </p>
-                              <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-[#decbb7]">
-                                {tool.subtitle}
-                              </p>
-                            </div>
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Use Cases Dropdown (2-col compact to fit laptops) */}
-            <div
-              className="relative"
-              onMouseEnter={() => openMenuImmediate("use-cases")}
-              onMouseLeave={scheduleMenuClose}
-            >
-              <button
-                type="button"
-                onClick={() => toggleMenu("use-cases")}
-                aria-expanded={openMenu === "use-cases"}
-                aria-haspopup="true"
-                className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d1975e] xl:px-3.5 xl:text-sm ${
-                  openMenu === "use-cases"
-                    ? "bg-[#3c291d] text-[#fbf7f2]"
-                    : "text-[#decbb7] hover:bg-[#3c291d] hover:text-[#fbf7f2]"
-                }`}
-              >
-                <span>Use Cases</span>
-                <ChevronRightIcon
-                  size={12}
-                  className={`transition-transform duration-150 ${
-                    openMenu === "use-cases" ? "rotate-90" : ""
-                  }`}
-                />
-              </button>
-
-              {openMenu === "use-cases" && (
-                <div className="absolute left-1/2 top-full z-40 -translate-x-1/2 pt-2">
-                  <div
-                    role="menu"
-                    aria-label="Browse by Use Case"
-                    className="anim-popover-in max-h-[calc(100dvh-4.75rem)] w-[min(580px,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-[#563d2b] bg-[#291b12] p-3 shadow-2xl"
-                  >
-                    <div className="mb-2 flex items-center justify-between border-b border-[#442e20] pb-2">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#e7ba8c]">
-                        Find Aid by Who You Are
-                      </p>
-                      <Link
-                        href="/grants/use-cases"
-                        onClick={closeAllMenus}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#e7ba8c] hover:underline"
-                      >
-                        <span>All Playbooks</span>
-                        <ArrowRightIcon size={12} />
-                      </Link>
-                    </div>
-                    <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
-                      {USE_CASES.map((uc) => {
-                        const IconComp = uc.icon;
-                        return (
-                          <Link
-                            key={uc.title}
-                            href={uc.href}
-                            role="menuitem"
-                            onClick={closeAllMenus}
-                            className="group flex items-start gap-2 rounded-xl px-2.5 py-2 transition-colors hover:bg-[#3c291d]"
-                          >
-                            <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-[#332217] text-[#e7ba8c] group-hover:bg-[#b3743c] group-hover:text-[#ffffff]">
-                              <IconComp size={13} />
+                            <span className="min-w-0 truncate text-[12.5px] font-medium text-[#fbf7f2]">
+                              {tool.title}
                             </span>
-                            <div className="min-w-0">
-                              <p className="truncate text-[12.5px] font-semibold text-[#fbf7f2]">
-                                {uc.title}
-                              </p>
-                              <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-[#decbb7]">
-                                {uc.subtitle}
-                              </p>
-                            </div>
                           </Link>
                         );
                       })}
@@ -570,11 +444,15 @@ export default function SiteHeader() {
             </Link>
 
             <Link
-              href="/grants/alerts"
+              href="/grants/pricing"
               onClick={closeAllMenus}
-              className="whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-medium text-[#decbb7] transition-colors hover:bg-[#3c291d] hover:text-[#fbf7f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d1975e] xl:px-3 xl:text-sm"
+              className={`whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d1975e] xl:px-3 xl:text-sm ${
+                pathname?.startsWith("/grants/pricing")
+                  ? "bg-[#3c291d] text-[#fbf7f2]"
+                  : "text-[#decbb7] hover:bg-[#3c291d] hover:text-[#fbf7f2]"
+              }`}
             >
-              Alerts
+              Pricing
             </Link>
           </nav>
 
@@ -628,7 +506,7 @@ export default function SiteHeader() {
                           onClick={closeAllMenus}
                           className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#e7ba8c] hover:bg-[#3c291d]"
                         >
-                          <span>Member Workspace Hub</span>
+                          <span>Dashboard</span>
                           <ArrowRightIcon size={12} />
                         </Link>
                         {hasAdminUiAccess(authUser) && (
@@ -636,52 +514,40 @@ export default function SiteHeader() {
                             href="/admin"
                             role="menuitem"
                             onClick={closeAllMenus}
-                            className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#fbf7f2] bg-[#3c291d]/70 hover:bg-[#3c291d]"
+                            className="flex items-center justify-between rounded-lg bg-[#3c291d]/70 px-2.5 py-1.5 text-xs font-semibold text-[#fbf7f2] hover:bg-[#3c291d]"
                           >
                             <span className="flex items-center gap-1.5">
                               <ShieldCheckIcon size={12} className="text-[#e7ba8c]" />
-                              <span>Admin Data Sync Console</span>
+                              <span>Admin Console</span>
                             </span>
                             <ArrowRightIcon size={12} />
                           </Link>
                         )}
-                        <Link
-                          href="/dashboard/pipeline"
-                          role="menuitem"
-                          onClick={closeAllMenus}
-                          className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#fbf7f2] hover:bg-[#3c291d]"
-                        >
-                          <span>My Pipeline &amp; Appeals</span>
-                          <ArrowRightIcon size={12} />
-                        </Link>
-                        <Link
-                          href="/dashboard/calculators"
-                          role="menuitem"
-                          onClick={closeAllMenus}
-                          className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#fbf7f2] hover:bg-[#3c291d]"
-                        >
-                          <span>Saved Checks &amp; Stacking</span>
-                          <ArrowRightIcon size={12} />
-                        </Link>
-                        <Link
-                          href="/dashboard/readiness"
-                          role="menuitem"
-                          onClick={closeAllMenus}
-                          className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#fbf7f2] hover:bg-[#3c291d]"
-                        >
-                          <span>Doc Readiness &amp; SAM UEI</span>
-                          <ArrowRightIcon size={12} />
-                        </Link>
                         <Link
                           href="/account"
                           role="menuitem"
                           onClick={closeAllMenus}
                           className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#fbf7f2] hover:bg-[#3c291d]"
                         >
-                          <span className="flex items-center gap-1.5">
-                            <ShieldCheckIcon size={12} className="text-[#e7ba8c]" />
-                            <span>Account &amp; Security</span>
-                          </span>
+                          <span>My Account</span>
+                          <ArrowRightIcon size={12} />
+                        </Link>
+                        <Link
+                          href="/dashboard/pipeline"
+                          role="menuitem"
+                          onClick={closeAllMenus}
+                          className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#fbf7f2] hover:bg-[#3c291d]"
+                        >
+                          <span>Saved Grants</span>
+                          <ArrowRightIcon size={12} />
+                        </Link>
+                        <Link
+                          href="/grants/alerts"
+                          role="menuitem"
+                          onClick={closeAllMenus}
+                          className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#fbf7f2] hover:bg-[#3c291d]"
+                        >
+                          <span>Grant Alerts</span>
                           <ArrowRightIcon size={12} />
                         </Link>
                         <Link
@@ -690,7 +556,7 @@ export default function SiteHeader() {
                           onClick={closeAllMenus}
                           className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#fbf7f2] hover:bg-[#3c291d]"
                         >
-                          <span>Alert Preferences &amp; Calendar</span>
+                          <span>Alert Settings</span>
                           <ArrowRightIcon size={12} />
                         </Link>
                         <Link
@@ -699,7 +565,7 @@ export default function SiteHeader() {
                           onClick={closeAllMenus}
                           className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#fbf7f2] hover:bg-[#3c291d]"
                         >
-                          <span>Plan &amp; Billing Quotas</span>
+                          <span>Billing</span>
                           <ArrowRightIcon size={12} />
                         </Link>
                         <Link
@@ -708,25 +574,7 @@ export default function SiteHeader() {
                           onClick={closeAllMenus}
                           className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#decbb7] hover:bg-[#3c291d] hover:text-[#fbf7f2]"
                         >
-                          <span>Compare Plans</span>
-                          <ArrowRightIcon size={12} />
-                        </Link>
-                        <Link
-                          href="/grants/finder"
-                          role="menuitem"
-                          onClick={closeAllMenus}
-                          className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#decbb7] hover:bg-[#3c291d] hover:text-[#fbf7f2]"
-                        >
-                          <span>Aid &amp; Grant Matcher</span>
-                          <ArrowRightIcon size={12} />
-                        </Link>
-                        <Link
-                          href="/grants/calculators"
-                          role="menuitem"
-                          onClick={closeAllMenus}
-                          className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#decbb7] hover:bg-[#3c291d] hover:text-[#fbf7f2]"
-                        >
-                          <span>Eligibility Calculators</span>
+                          <span>Pricing</span>
                           <ArrowRightIcon size={12} />
                         </Link>
                         <button
@@ -828,13 +676,24 @@ export default function SiteHeader() {
               {/* Primary Directories */}
               <div className="space-y-0.5">
                 <Link
+                  href="/grants/states"
+                  onClick={closeMobile}
+                  className="flex items-center justify-between rounded-xl px-2.5 py-2 text-[13px] font-medium text-[#fbf7f2] transition-colors hover:bg-[#3c291d]"
+                >
+                  <span className="flex items-center gap-2">
+                    <MapPinIcon size={14} className="shrink-0 text-[#e7ba8c]" />
+                    <span>US States</span>
+                  </span>
+                  <ArrowRightIcon size={13} className="shrink-0 text-[#d1975e]" />
+                </Link>
+                <Link
                   href="/grants/finder"
                   onClick={closeMobile}
                   className="flex items-center justify-between rounded-xl px-2.5 py-2 text-[13px] font-medium text-[#fbf7f2] transition-colors hover:bg-[#3c291d]"
                 >
                   <span className="flex items-center gap-2">
                     <SearchIcon size={14} className="shrink-0 text-[#e7ba8c]" />
-                    <span>Aid &amp; Grant Matcher</span>
+                    <span>Aid Finder</span>
                   </span>
                   <ArrowRightIcon size={13} className="shrink-0 text-[#d1975e]" />
                 </Link>
@@ -845,7 +704,7 @@ export default function SiteHeader() {
                 >
                   <span className="flex items-center gap-2">
                     <MapPinIcon size={14} className="shrink-0 text-[#e7ba8c]" />
-                    <span>Local Assistance Offices</span>
+                    <span>Local Help</span>
                   </span>
                   <ArrowRightIcon size={13} className="shrink-0 text-[#d1975e]" />
                 </Link>
@@ -856,18 +715,18 @@ export default function SiteHeader() {
                 >
                   <span className="flex items-center gap-2">
                     <BriefcaseIcon size={14} className="shrink-0 text-[#e7ba8c]" />
-                    <span>Federal RFPs (SAM.gov)</span>
+                    <span>Federal RFPs</span>
                   </span>
                   <ArrowRightIcon size={13} className="shrink-0 text-[#d1975e]" />
                 </Link>
                 <Link
-                  href="/grants/alerts"
+                  href="/grants/pricing"
                   onClick={closeMobile}
                   className="flex items-center justify-between rounded-xl px-2.5 py-2 text-[13px] font-medium text-[#fbf7f2] transition-colors hover:bg-[#3c291d]"
                 >
                   <span className="flex items-center gap-2">
-                    <AlertCircleIcon size={14} className="shrink-0 text-[#e7ba8c]" />
-                    <span>Deadlines &amp; Alerts</span>
+                    <ShieldCheckIcon size={14} className="shrink-0 text-[#e7ba8c]" />
+                    <span>Pricing</span>
                   </span>
                   <ArrowRightIcon size={13} className="shrink-0 text-[#d1975e]" />
                 </Link>
@@ -971,59 +830,6 @@ export default function SiteHeader() {
                   </div>
                 )}
               </div>
-
-              {/* Collapsible Use Cases Accordion */}
-              <div className="rounded-xl border border-[#3e291c] bg-[#291b12]">
-                <button
-                  type="button"
-                  onClick={() => toggleMobileSection("use-cases")}
-                  aria-expanded={mobileSection === "use-cases"}
-                  className="flex w-full items-center justify-between px-3 py-2.5 text-left"
-                >
-                  <span className="flex items-center gap-2 text-[13px] font-semibold text-[#fbf7f2]">
-                    <UsersFamilyIcon size={14} className="text-[#e7ba8c]" />
-                    <span>Browse by Use Case</span>
-                    <span className="rounded-full bg-[#3c291d] px-1.5 py-0.5 text-[10px] font-semibold text-[#e7ba8c]">
-                      {USE_CASES.length}
-                    </span>
-                  </span>
-                  <ChevronRightIcon
-                    size={14}
-                    className={`text-[#d1975e] transition-transform duration-150 ${
-                      mobileSection === "use-cases" ? "rotate-90" : ""
-                    }`}
-                  />
-                </button>
-                {mobileSection === "use-cases" && (
-                  <div className="space-y-0.5 border-t border-[#3e291c] px-1.5 py-1.5">
-                    <Link
-                      href="/grants/use-cases"
-                      onClick={closeMobile}
-                      className="flex items-center justify-between rounded-lg px-2 py-1.5 text-xs font-semibold text-[#e7ba8c] hover:bg-[#3c291d]"
-                    >
-                      <span>All Use-Case Playbooks</span>
-                      <ArrowRightIcon size={12} />
-                    </Link>
-                    {USE_CASES.map((uc) => {
-                      const IconComp = uc.icon;
-                      return (
-                        <Link
-                          key={uc.title}
-                          href={uc.href}
-                          onClick={closeMobile}
-                          className="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-xs font-medium text-[#decbb7] transition-colors hover:bg-[#3c291d] hover:text-[#fbf7f2]"
-                        >
-                          <span className="flex min-w-0 items-center gap-2">
-                            <IconComp size={13} className="shrink-0 text-[#e7ba8c]" />
-                            <span className="truncate">{uc.title}</span>
-                          </span>
-                          <ChevronRightIcon size={12} className="shrink-0 text-[#d1975e]" />
-                        </Link>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
             </div>
 
             {/* Pinned Compact Account / Auth Footer */}
@@ -1041,20 +847,27 @@ export default function SiteHeader() {
                       </p>
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-1.5">
+                  <div className="grid grid-cols-3 gap-1.5">
                     <Link
                       href="/dashboard"
                       onClick={closeMobile}
-                      className="inline-flex min-h-[36px] items-center justify-center rounded-full bg-[#b3743c] px-3 py-1.5 text-xs font-semibold text-[#ffffff] hover:bg-[#9c612e]"
+                      className="inline-flex min-h-[36px] items-center justify-center rounded-full bg-[#b3743c] px-2.5 py-1.5 text-xs font-semibold text-[#ffffff] hover:bg-[#9c612e]"
                     >
-                      Workspace
+                      Dashboard
                     </Link>
                     <Link
                       href="/account"
                       onClick={closeMobile}
-                      className="inline-flex min-h-[36px] items-center justify-center rounded-full border border-[#563d2b] px-3 py-1.5 text-xs font-semibold text-[#fbf7f2] hover:bg-[#3c291d]"
+                      className="inline-flex min-h-[36px] items-center justify-center rounded-full border border-[#563d2b] px-2.5 py-1.5 text-xs font-semibold text-[#fbf7f2] hover:bg-[#3c291d]"
                     >
                       Account
+                    </Link>
+                    <Link
+                      href="/grants/alerts"
+                      onClick={closeMobile}
+                      className="inline-flex min-h-[36px] items-center justify-center rounded-full border border-[#563d2b] px-2.5 py-1.5 text-xs font-semibold text-[#fbf7f2] hover:bg-[#3c291d]"
+                    >
+                      Alerts
                     </Link>
                   </div>
                   {hasAdminUiAccess(authUser) && (
@@ -1064,7 +877,7 @@ export default function SiteHeader() {
                       className="inline-flex min-h-[34px] w-full items-center justify-center gap-1.5 rounded-full border border-[#563d2b] bg-[#2f2016] px-3 py-1 text-xs font-semibold text-[#e7ba8c] hover:bg-[#3c291d]"
                     >
                       <ShieldCheckIcon size={12} />
-                      <span>Admin Data Sync Console</span>
+                      <span>Admin Console</span>
                     </Link>
                   )}
                   <button

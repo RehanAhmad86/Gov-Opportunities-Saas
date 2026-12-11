@@ -377,7 +377,7 @@ export default function CalculatorsWorkspace({
   return (
     <section className="mx-auto w-full max-w-7xl space-y-5 px-4 py-7 sm:px-6 lg:px-8">
       {/* Estimates Only + Tier Run Quota Notice */}
-      <div className="flex flex-col justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950 sm:flex-row sm:items-center sm:text-sm">
+      {/* <div className="flex flex-col justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950 sm:flex-row sm:items-center sm:text-sm">
         <div className="flex items-start gap-2.5">
           <AlertCircleIcon size={16} className="mt-0.5 shrink-0 text-amber-800" />
           <span>
@@ -424,7 +424,7 @@ export default function CalculatorsWorkspace({
             </button>
           )}
         </div>
-      </div>
+      </div> */}
 
       {/* Tool Selector Strip (Scrollable on Mobile, Clean Multi-Col Grid on Desktop) */}
       <div
