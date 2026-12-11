@@ -6,9 +6,9 @@ import {
   DIGEST_FREQUENCIES,
 } from "@/models/UserPreference";
 
-const VALID_STATES = new Set(US_STATES_AND_DC.map((s) => s.code));
+export const VALID_US_STATES_SET = new Set(US_STATES_AND_DC.map((s) => s.code));
 
-const VALID_AUDIENCES = [
+export const VALID_AUDIENCE_VALUES = [
   "individual",
   "family",
   "student",
@@ -20,6 +20,11 @@ const VALID_AUDIENCES = [
   "veteran",
   "farmer",
 ] as const;
+
+export const VALID_AUDIENCES_SET = new Set<string>(VALID_AUDIENCE_VALUES);
+
+const VALID_STATES = VALID_US_STATES_SET;
+const VALID_AUDIENCES = VALID_AUDIENCE_VALUES;
 
 const VALID_GOALS = [
   "all",
@@ -60,6 +65,7 @@ export const UpdatePreferenceSchema = z
       )
       .default(""),
     includeNationalFederal: z.boolean().default(true),
+    includeRfpMatches: z.boolean().default(false),
     categoryCodes: z
       .array(
         z

@@ -51,6 +51,7 @@ const userPreferenceSchema = new Schema(
     county: { type: String, trim: true, maxlength: 80, default: "" },
     zip: { type: String, trim: true, maxlength: 10, default: "" },
     includeNationalFederal: { type: Boolean, default: true },
+    includeRfpMatches: { type: Boolean, default: false },
     categoryCodes: { type: [String], default: [] },
     entityTypes: { type: [String], default: [] },
     applicantTrack: { type: String, enum: APPLICANT_TRACKS, default: "" },

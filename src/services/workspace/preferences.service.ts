@@ -1,16 +1,21 @@
-import { randomUUID } from "node:crypto";
+import { randomUUID, timingSafeEqual } from "node:crypto";
 import type { DigestCadence } from "@/config/billing/plan-entitlements";
-import { generateSecureToken, sha256Hex } from "@/lib/auth/crypto";
+import { LIVE_CATEGORY_CODES } from "@/config/categories/category-registry";
+import { generateSecureToken, hmacIdentifier, sha256Hex } from "@/lib/auth/crypto";
 import { getUserEntitlementSummary } from "@/lib/auth/entitlements";
 import { AuthError } from "@/lib/auth/session";
 import { connectToDatabase } from "@/lib/db/mongodb";
-import type {
-  CreateFinderPresetInput,
-  UpdatePreferenceInput,
+import {
+  VALID_AUDIENCES_SET,
+  VALID_US_STATES_SET,
+  type CreateFinderPresetInput,
+  type UpdatePreferenceInput,
 } from "@/lib/validation/workspace-schemas";
 import type { FinderGoalKey } from "@/lib/validation/platform-query-params";
 import { UserModel } from "@/models/User";
 import {
+  APPLICANT_TRACKS,
+  DIGEST_FREQUENCIES,
   UserPreferenceModel,
   type ApplicantTrack,
   type DigestFrequency,
@@ -19,13 +24,31 @@ import type { AuthUserDTO } from "@/types/auth";
 import type { AudienceType, GovLevel } from "@/types/ingestion";
 import type { SavedFinderPresetDTO, UserPreferenceDTO } from "@/types/preferences";
 
-const ALLOWED_FREQUENCIES_BY_CADENCE: Record<DigestCadence, Set<DigestFrequency>> = {
+export const ALLOWED_FREQUENCIES_BY_CADENCE: Record<DigestCadence, Set<DigestFrequency>> = {
   none: new Set(["paused"]),
   monthly: new Set(["monthly", "paused"]),
   weekly: new Set(["weekly", "monthly", "paused"]),
   daily: new Set(["daily", "weekly", "monthly", "paused"]),
   realtime: new Set(["realtime", "daily", "weekly", "monthly", "paused"]),
 };
+
+const MAX_ALLOWABLE_FREQ_FOR_CADENCE: Record<DigestCadence, DigestFrequency> = {
+  none: "paused",
+  monthly: "monthly",
+  weekly: "weekly",
+  daily: "daily",
+  realtime: "realtime",
+};
+
+export function resolveEffectiveDigestFrequency(
+  saved: DigestFrequency,
+  cadence: DigestCadence
+): DigestFrequency {
+  if (saved === "paused" || cadence === "none") return "paused";
+  const allowed = ALLOWED_FREQUENCIES_BY_CADENCE[cadence];
+  if (allowed.has(saved)) return saved;
+  return MAX_ALLOWABLE_FREQ_FOR_CADENCE[cadence];
+}
 
 function serializePreset(raw: Record<string, unknown>): SavedFinderPresetDTO {
   return {
@@ -44,6 +67,9 @@ function serializePreset(raw: Record<string, unknown>): SavedFinderPresetDTO {
   };
 }
 
+const APPLICANT_TRACK_SET = new Set<string>(APPLICANT_TRACKS);
+const DIGEST_FREQ_SET = new Set<string>(DIGEST_FREQUENCIES);
+
 export function serializePreference(
   doc: Record<string, unknown>
 ): UserPreferenceDTO {
@@ -51,34 +77,88 @@ export function serializePreference(
     ? (doc.savedFinderPresets as Array<Record<string, unknown>>)
     : [];
 
+  const rawPrimary = String(doc.primaryState ?? "").trim().toUpperCase();
+  const primaryState = VALID_US_STATES_SET.has(rawPrimary) ? rawPrimary : "";
+
+  const additionalStates = Array.from(
+    new Set(
+      (Array.isArray(doc.additionalStates) ? doc.additionalStates : [])
+        .map((s) => String(s ?? "").trim().toUpperCase())
+        .filter((s) => VALID_US_STATES_SET.has(s) && s !== primaryState)
+    )
+  ).slice(0, 10);
+
+  const rawZip = String(doc.zip ?? "").trim();
+  const zip = /^\d{5}(-\d{4})?$/.test(rawZip) ? rawZip : "";
+
+  const categoryCodes = Array.from(
+    new Set(
+      (Array.isArray(doc.categoryCodes) ? doc.categoryCodes : [])
+        .map((c) => String(c ?? "").trim())
+        .filter((c) => LIVE_CATEGORY_CODES.has(c))
+    )
+  );
+
+  const entityTypes = Array.from(
+    new Set(
+      (Array.isArray(doc.entityTypes) ? doc.entityTypes : [])
+        .map((a) => String(a ?? "").trim())
+        .filter((a) => VALID_AUDIENCES_SET.has(a))
+    )
+  ) as AudienceType[];
+
+  const rawTrack = String(doc.applicantTrack ?? "").trim();
+  const applicantTrack = (
+    APPLICANT_TRACK_SET.has(rawTrack) ? rawTrack : ""
+  ) as ApplicantTrack;
+
+  const rawFreq = String(doc.digestFrequency ?? "monthly").trim();
+  const digestFrequency = (
+    DIGEST_FREQ_SET.has(rawFreq) ? rawFreq : "monthly"
+  ) as DigestFrequency;
+
+  const rawDeadlines = (
+    Array.isArray(doc.notifyDeadlineDaysBefore)
+      ? doc.notifyDeadlineDaysBefore
+      : [14, 3]
+  )
+    .map((d) => Number(d))
+    .filter((d) => Number.isInteger(d) && d >= 1 && d <= 60);
+  const notifyDeadlineDaysBefore = Array.from(
+    new Set(rawDeadlines.length > 0 ? rawDeadlines : [14, 3])
+  )
+    .sort((a, b) => b - a)
+    .slice(0, 5);
+
+  const rawHour = Number(doc.preferredSendHourLocal ?? 9);
+  const preferredSendHourLocal =
+    Number.isInteger(rawHour) && rawHour >= 0 && rawHour <= 23 ? rawHour : 9;
+
   return {
     userId: String(doc.userId),
-    primaryState: String(doc.primaryState ?? ""),
-    additionalStates: Array.isArray(doc.additionalStates)
-      ? doc.additionalStates.map(String)
-      : [],
-    county: String(doc.county ?? ""),
-    zip: String(doc.zip ?? ""),
+    primaryState,
+    additionalStates,
+    county: String(doc.county ?? "").trim().slice(0, 80),
+    zip,
     includeNationalFederal: Boolean(doc.includeNationalFederal ?? true),
-    categoryCodes: Array.isArray(doc.categoryCodes)
-      ? doc.categoryCodes.map(String)
-      : [],
-    entityTypes: Array.isArray(doc.entityTypes)
-      ? (doc.entityTypes.map(String) as AudienceType[])
-      : [],
-    applicantTrack: (doc.applicantTrack as ApplicantTrack) ?? "",
+    includeRfpMatches: Boolean(doc.includeRfpMatches ?? false),
+    categoryCodes,
+    entityTypes,
+    applicantTrack,
     grantsOnly: Boolean(doc.grantsOnly),
     govOnly: Boolean(doc.govOnly),
     minAwardUsd:
-      typeof doc.minAwardUsd === "number" ? doc.minAwardUsd : null,
+      typeof doc.minAwardUsd === "number" &&
+      Number.isFinite(doc.minAwardUsd) &&
+      doc.minAwardUsd >= 0
+        ? doc.minAwardUsd
+        : null,
     savedFinderPresets: rawPresets.map(serializePreset),
     emailEnabled: Boolean(doc.emailEnabled),
-    digestFrequency: (doc.digestFrequency as DigestFrequency) ?? "monthly",
-    preferredSendHourLocal: Number(doc.preferredSendHourLocal ?? 9),
+    digestFrequency,
+    preferredSendHourLocal,
     notifyNewMatchingGrants: Boolean(doc.notifyNewMatchingGrants ?? true),
-    notifyDeadlineDaysBefore: Array.isArray(doc.notifyDeadlineDaysBefore)
-      ? doc.notifyDeadlineDaysBefore.map(Number)
-      : [14, 3],
+    notifyDeadlineDaysBefore,
     notifyPolicyChanges: Boolean(doc.notifyPolicyChanges ?? true),
     notifyRuleUpdates: Boolean(doc.notifyRuleUpdates ?? true),
     lastDigestSentAt: doc.lastDigestSentAt
@@ -121,19 +201,45 @@ export async function updateUserPreference(
 
   const { tier, entitlements } = getUserEntitlementSummary(user);
 
-  const uniqueCategories = Array.from(new Set(input.categoryCodes));
+  const isPausingOrDisabling =
+    !input.emailEnabled || input.digestFrequency === "paused";
+  let uniqueCategories = Array.from(new Set(input.categoryCodes));
+
   if (uniqueCategories.length > entitlements.preferenceCategoriesMax) {
+    if (isPausingOrDisabling) {
+      // Allow downgraded users to turn off or pause alerts cleanly without blocking save
+      uniqueCategories = uniqueCategories.slice(
+        0,
+        entitlements.preferenceCategoriesMax
+      );
+    } else {
+      throw new AuthError(
+        `Your ${tier.toUpperCase()} tier supports up to ${entitlements.preferenceCategoriesMax} alert categories (selected ${uniqueCategories.length}). Trim categories or upgrade on /grants/pricing.`,
+        403
+      );
+    }
+  }
+
+  const effectiveFrequency =
+    !input.emailEnabled && input.digestFrequency !== "paused"
+      ? resolveEffectiveDigestFrequency(
+          input.digestFrequency,
+          entitlements.emailDigestCadence
+        )
+      : input.digestFrequency;
+
+  if (input.emailEnabled && effectiveFrequency === "paused") {
     throw new AuthError(
-      `Your ${tier.toUpperCase()} tier supports up to ${entitlements.preferenceCategoriesMax} alert categories (selected ${uniqueCategories.length}). Upgrade on /grants/pricing to follow more categories.`,
-      403
+      "Choose Monthly, Weekly, Daily, or Real-Time frequency when scheduled digest emails are enabled.",
+      400
     );
   }
 
   const allowedCadences =
     ALLOWED_FREQUENCIES_BY_CADENCE[entitlements.emailDigestCadence];
-  if (!allowedCadences.has(input.digestFrequency)) {
+  if (!allowedCadences.has(effectiveFrequency)) {
     throw new AuthError(
-      `"${input.digestFrequency}" alert frequency requires a higher membership tier (your ${tier.toUpperCase()} plan supports: ${Array.from(allowedCadences).join(", ")}).`,
+      `"${effectiveFrequency}" alert frequency requires a higher membership tier (your ${tier.toUpperCase()} plan supports: ${Array.from(allowedCadences).join(", ")}).`,
       403
     );
   }
@@ -157,14 +263,15 @@ export async function updateUserPreference(
         county: input.county,
         zip: input.zip,
         includeNationalFederal: input.includeNationalFederal,
+        includeRfpMatches: input.includeRfpMatches,
         categoryCodes: uniqueCategories,
         entityTypes: uniqueEntities,
         applicantTrack: input.applicantTrack,
         grantsOnly: input.grantsOnly,
         govOnly: input.govOnly,
         minAwardUsd: input.minAwardUsd,
-        emailEnabled: input.emailEnabled,
-        digestFrequency: input.digestFrequency,
+        emailEnabled: effectiveFrequency === "paused" ? false : input.emailEnabled,
+        digestFrequency: effectiveFrequency,
         preferredSendHourLocal: input.preferredSendHourLocal,
         notifyNewMatchingGrants: input.notifyNewMatchingGrants,
         notifyDeadlineDaysBefore:
@@ -248,13 +355,9 @@ export async function deleteFinderPreset(
 export async function rotateOrEnsureUnsubscribeToken(
   userId: string
 ): Promise<string> {
-  await connectToDatabase();
-  const rawToken = generateSecureToken(24);
-  await UserPreferenceModel.updateOne(
-    { userId },
-    { $set: { unsubscribeTokenHash: sha256Hex(rawToken) } }
-  );
-  return rawToken;
+  // Stable HMAC-signed token so earlier emails stay clickable even after newer alerts send
+  const sig = hmacIdentifier(`unsub:${userId}`).slice(0, 32);
+  return `${userId}.${sig}`;
 }
 
 export async function processOneClickUnsubscribe(
@@ -264,6 +367,22 @@ export async function processOneClickUnsubscribe(
     throw new AuthError("Invalid unsubscribe link.", 400);
   }
   await connectToDatabase();
+
+  const dotIdx = rawToken.indexOf(".");
+  if (dotIdx > 0) {
+    const uid = rawToken.slice(0, dotIdx);
+    const providedSig = rawToken.slice(dotIdx + 1);
+    const expectedSig = hmacIdentifier(`unsub:${uid}`).slice(0, 32);
+    const a = Buffer.from(providedSig, "utf8");
+    const b = Buffer.from(expectedSig, "utf8");
+    if (a.length === b.length && timingSafeEqual(a, b)) {
+      await UserPreferenceModel.updateOne(
+        { userId: uid },
+        { $set: { emailEnabled: false, digestFrequency: "paused" } }
+      );
+      return { unsubscribed: true };
+    }
+  }
 
   const tokenHash = sha256Hex(rawToken);
   const updated = await UserPreferenceModel.findOneAndUpdate(

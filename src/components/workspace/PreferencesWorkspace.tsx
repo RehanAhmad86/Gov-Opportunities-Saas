@@ -91,6 +91,7 @@ export default function PreferencesWorkspace({
   const [preview, setPreview] = useState<AlertMatchPreviewDTO>(initialPreview);
   const [saving, setSaving] = useState(false);
   const [previewLoading, setPreviewLoading] = useState(false);
+  const [sendNowBusy, setSendNowBusy] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -100,6 +101,78 @@ export default function PreferencesWorkspace({
 
   const myCadenceRank = getCadenceRank(entitlements.emailDigestCadence);
   const maxCats = entitlements.preferenceCategoriesMax;
+  const savedFreqMeta = FREQUENCY_META.find((f) => f.id === pref.digestFrequency);
+  const hasDowngradedLimitsConflict =
+    pref.categoryCodes.length > maxCats ||
+    Boolean(savedFreqMeta && savedFreqMeta.minCadenceRank > myCadenceRank);
+
+  function buildPayloadFromState() {
+    return {
+      primaryState: pref.primaryState,
+      additionalStates: pref.additionalStates,
+      county: pref.county,
+      zip: pref.zip,
+      includeNationalFederal: pref.includeNationalFederal,
+      includeRfpMatches: pref.includeRfpMatches,
+      categoryCodes: pref.categoryCodes,
+      entityTypes: pref.entityTypes,
+      applicantTrack: pref.applicantTrack,
+      grantsOnly: pref.grantsOnly,
+      govOnly: pref.govOnly,
+      minAwardUsd: pref.minAwardUsd,
+      emailEnabled: pref.emailEnabled,
+      digestFrequency: pref.digestFrequency,
+      preferredSendHourLocal: pref.preferredSendHourLocal,
+      notifyNewMatchingGrants: pref.notifyNewMatchingGrants,
+      notifyDeadlineDaysBefore: pref.notifyDeadlineDaysBefore,
+      notifyPolicyChanges: pref.notifyPolicyChanges,
+      notifyRuleUpdates: pref.notifyRuleUpdates,
+    };
+  }
+
+  function trimToFitPlan() {
+    setErrorMsg(null);
+    const maxAllowedFreq: DigestFrequency =
+      myCadenceRank >= 4
+        ? "realtime"
+        : myCadenceRank === 3
+          ? "daily"
+          : myCadenceRank === 2
+            ? "weekly"
+            : myCadenceRank === 1
+              ? "monthly"
+              : "paused";
+
+    setPref((prev) => {
+      const currentRank =
+        FREQUENCY_META.find((f) => f.id === prev.digestFrequency)
+          ?.minCadenceRank ?? 0;
+      return {
+        ...prev,
+        categoryCodes: prev.categoryCodes.slice(0, maxCats),
+        digestFrequency:
+          currentRank > myCadenceRank ? maxAllowedFreq : prev.digestFrequency,
+      };
+    });
+    setStatusMsg("Adjusted selected categories & frequency to match your active plan—click Save to persist.");
+  }
+
+  function addAdditionalState(code: string) {
+    if (!code || code === pref.primaryState) return;
+    setPref((prev) => {
+      if (prev.additionalStates.includes(code) || prev.additionalStates.length >= 10) {
+        return prev;
+      }
+      return { ...prev, additionalStates: [...prev.additionalStates, code] };
+    });
+  }
+
+  function removeAdditionalState(code: string) {
+    setPref((prev) => ({
+      ...prev,
+      additionalStates: prev.additionalStates.filter((s) => s !== code),
+    }));
+  }
 
   function toggleCategory(code: string) {
     setErrorMsg(null);
@@ -156,26 +229,7 @@ export default function PreferencesWorkspace({
       const res = await fetch("/api/workspace/preferences", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          primaryState: pref.primaryState,
-          additionalStates: pref.additionalStates,
-          county: pref.county,
-          zip: pref.zip,
-          includeNationalFederal: pref.includeNationalFederal,
-          categoryCodes: pref.categoryCodes,
-          entityTypes: pref.entityTypes,
-          applicantTrack: pref.applicantTrack,
-          grantsOnly: pref.grantsOnly,
-          govOnly: pref.govOnly,
-          minAwardUsd: pref.minAwardUsd,
-          emailEnabled: pref.emailEnabled,
-          digestFrequency: pref.digestFrequency,
-          preferredSendHourLocal: pref.preferredSendHourLocal,
-          notifyNewMatchingGrants: pref.notifyNewMatchingGrants,
-          notifyDeadlineDaysBefore: pref.notifyDeadlineDaysBefore,
-          notifyPolicyChanges: pref.notifyPolicyChanges,
-          notifyRuleUpdates: pref.notifyRuleUpdates,
-        }),
+        body: JSON.stringify(buildPayloadFromState()),
       });
       const data = (await res.json()) as {
         ok?: boolean;
@@ -206,36 +260,58 @@ export default function PreferencesWorkspace({
       const res = await fetch("/api/workspace/preferences/preview", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          primaryState: pref.primaryState,
-          additionalStates: pref.additionalStates,
-          county: pref.county,
-          zip: pref.zip,
-          includeNationalFederal: pref.includeNationalFederal,
-          categoryCodes: pref.categoryCodes,
-          entityTypes: pref.entityTypes,
-          applicantTrack: pref.applicantTrack,
-          grantsOnly: pref.grantsOnly,
-          govOnly: pref.govOnly,
-          minAwardUsd: pref.minAwardUsd,
-          emailEnabled: pref.emailEnabled,
-          digestFrequency: pref.digestFrequency,
-          preferredSendHourLocal: pref.preferredSendHourLocal,
-          notifyNewMatchingGrants: pref.notifyNewMatchingGrants,
-          notifyDeadlineDaysBefore: pref.notifyDeadlineDaysBefore,
-          notifyPolicyChanges: pref.notifyPolicyChanges,
-          notifyRuleUpdates: pref.notifyRuleUpdates,
-        }),
+        body: JSON.stringify(buildPayloadFromState()),
       });
       const data = (await res.json()) as {
         ok?: boolean;
         preview?: AlertMatchPreviewDTO;
+        error?: string;
       };
-      if (res.ok && data.ok && data.preview) {
-        setPreview(data.preview);
+      if (!res.ok || !data.ok || !data.preview) {
+        setErrorMsg(data.error || "Unable to preview matches for those filter values.");
+        return;
       }
+      setPreview(data.preview);
+    } catch {
+      setErrorMsg("Network error refreshing live match preview.");
     } finally {
       setPreviewLoading(false);
+    }
+  }
+
+  async function sendInstantUpdateNow() {
+    setSendNowBusy(true);
+    setErrorMsg(null);
+    setStatusMsg(null);
+    try {
+      const res = await fetch("/api/workspace/preferences/send-now", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(buildPayloadFromState()),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        matchingOpportunitiesCount?: number;
+        matchingRfpsCount?: number;
+        policyAlertsCount?: number;
+        preference?: UserPreferenceDTO;
+        preview?: AlertMatchPreviewDTO;
+        error?: string;
+      };
+      if (!res.ok || !data.ok) {
+        setErrorMsg(data.error || "Unable to send email update right now.");
+        setSendNowBusy(false);
+        return;
+      }
+      if (data.preference) setPref(data.preference);
+      if (data.preview) setPreview(data.preview);
+      setStatusMsg(
+        `Preferences saved and instant update emailed (${data.matchingOpportunitiesCount ?? 0} grant matches${data.matchingRfpsCount ? `, ${data.matchingRfpsCount} RFPs` : ""}).`
+      );
+    } catch {
+      setErrorMsg("Network error sending instant update.");
+    } finally {
+      setSendNowBusy(false);
     }
   }
 
@@ -316,6 +392,30 @@ export default function PreferencesWorkspace({
           >
             {!user.email ? "Open Account Settings →" : "Open Account Verification →"}
           </Link>
+        </div>
+      ) : null}
+
+      {hasDowngradedLimitsConflict ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950">
+          <span>
+            Your saved profile uses more categories ({pref.categoryCodes.length}) or a higher frequency than your current{" "}
+            <strong className="uppercase">{user.planSnapshot.tier}</strong> plan allows ({maxCats} max).
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={trimToFitPlan}
+              className="rounded-full bg-[#231710] px-3.5 py-1.5 font-semibold text-white hover:bg-[#3c291d]"
+            >
+              Trim to Fit Plan
+            </button>
+            <Link
+              href="/grants/pricing"
+              className="font-semibold text-[#8a572a] underline"
+            >
+              Upgrade Plan →
+            </Link>
+          </div>
         </div>
       ) : null}
 
@@ -402,6 +502,78 @@ export default function PreferencesWorkspace({
               </div>
             </div>
 
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="pref-add-state"
+                  className="block text-xs font-semibold text-[#3f2d22]"
+                >
+                  Additional States (Optional, up to 10)
+                </label>
+                <select
+                  id="pref-add-state"
+                  value=""
+                  onChange={(e) => addAdditionalState(e.target.value)}
+                  className="mt-1 h-10 w-full rounded-xl border border-[#cbb8a0] bg-[#faf6f0] px-3 text-sm text-[#1f140e]"
+                >
+                  <option value="">+ Add another state...</option>
+                  {US_STATES_AND_DC.filter(
+                    (st) =>
+                      st.code !== pref.primaryState &&
+                      !pref.additionalStates.includes(st.code)
+                  ).map((st) => (
+                    <option key={st.code} value={st.code}>
+                      {st.name} ({st.code})
+                    </option>
+                  ))}
+                </select>
+                {pref.additionalStates.length > 0 ? (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {pref.additionalStates.map((st) => (
+                      <button
+                        key={st}
+                        type="button"
+                        onClick={() => removeAdditionalState(st)}
+                        className="inline-flex items-center gap-1 rounded-full border border-[#d6c5af] bg-[#faf6f0] px-2.5 py-0.5 text-[11px] font-semibold text-[#5c371d] hover:border-[#b3743c]"
+                      >
+                        <span>{st}</span>
+                        <span aria-hidden="true">×</span>
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="pref-min-award"
+                  className="block text-xs font-semibold text-[#3f2d22]"
+                >
+                  Minimum Award Amount ($ USD, Optional)
+                </label>
+                <input
+                  id="pref-min-award"
+                  type="number"
+                  min={0}
+                  step={500}
+                  value={pref.minAwardUsd ?? ""}
+                  onChange={(e) => {
+                    const val = e.target.value.trim();
+                    const parsed = val === "" ? null : Number(val);
+                    setPref((p) => ({
+                      ...p,
+                      minAwardUsd:
+                        parsed !== null && Number.isFinite(parsed) && parsed >= 0
+                          ? parsed
+                          : null,
+                    }));
+                  }}
+                  placeholder="Any amount (leave blank for all)"
+                  className="mt-1 h-10 w-full rounded-xl border border-[#cbb8a0] bg-[#faf6f0] px-3 text-sm text-[#1f140e]"
+                />
+              </div>
+            </div>
+
             <div className="mt-4 flex flex-wrap gap-4 text-xs font-medium text-[#3f2d22]">
               <label className="inline-flex items-center gap-2">
                 <input
@@ -435,6 +607,16 @@ export default function PreferencesWorkspace({
                   }
                 />
                 <span>Official Government Sources Only</span>
+              </label>
+              <label className="inline-flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={pref.includeRfpMatches}
+                  onChange={(e) =>
+                    setPref((p) => ({ ...p, includeRfpMatches: e.target.checked }))
+                  }
+                />
+                <span>Include Open Federal RFPs (SAM.gov)</span>
               </label>
             </div>
 
@@ -470,12 +652,12 @@ export default function PreferencesWorkspace({
               <h2 className="text-base font-semibold text-[#1f140e]">
                 2. Categories to Follow ({pref.categoryCodes.length} / {maxCats})
               </h2>
-              {maxCats < 17 ? (
+              {maxCats < CATEGORY_REGISTRY.length ? (
                 <Link
                   href="/grants/pricing"
                   className="text-xs font-semibold text-[#8a572a] hover:underline"
                 >
-                  Follow all 17 categories on Pro ($29) →
+                  Unlock all categories on Professional →
                 </Link>
               ) : null}
             </div>
@@ -517,9 +699,23 @@ export default function PreferencesWorkspace({
                 <input
                   type="checkbox"
                   checked={pref.emailEnabled}
-                  onChange={(e) =>
-                    setPref((p) => ({ ...p, emailEnabled: e.target.checked }))
-                  }
+                  onChange={(e) => {
+                    const enabled = e.target.checked;
+                    setPref((p) => {
+                      let nextFreq = p.digestFrequency;
+                      if (enabled && nextFreq === "paused") {
+                        nextFreq =
+                          myCadenceRank >= 4
+                            ? "realtime"
+                            : myCadenceRank === 3
+                              ? "daily"
+                              : myCadenceRank === 2
+                                ? "weekly"
+                                : "monthly";
+                      }
+                      return { ...p, emailEnabled: enabled, digestFrequency: nextFreq };
+                    });
+                  }}
                 />
                 <span>Enable Scheduled Digest Emails</span>
               </label>
@@ -536,12 +732,14 @@ export default function PreferencesWorkspace({
                 <select
                   id="pref-freq"
                   value={pref.digestFrequency}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const nextFreq = e.target.value as DigestFrequency;
                     setPref((p) => ({
                       ...p,
-                      digestFrequency: e.target.value as DigestFrequency,
-                    }))
-                  }
+                      digestFrequency: nextFreq,
+                      emailEnabled: nextFreq === "paused" ? false : p.emailEnabled,
+                    }));
+                  }}
                   className="mt-1 h-10 w-full rounded-xl border border-[#cbb8a0] bg-[#faf6f0] px-3 text-sm text-[#1f140e]"
                 >
                   {FREQUENCY_META.map((f) => (
@@ -615,7 +813,7 @@ export default function PreferencesWorkspace({
             <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[#f0e7da] pt-4">
               <button
                 type="submit"
-                disabled={saving}
+                disabled={saving || sendNowBusy}
                 className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#b3743c] px-6 py-2 text-xs font-semibold text-[#ffffff] hover:bg-[#9c612e] disabled:opacity-60"
               >
                 <span>{saving ? "Saving..." : "Save Alert Preferences"}</span>
@@ -624,11 +822,20 @@ export default function PreferencesWorkspace({
 
               <button
                 type="button"
-                disabled={previewLoading}
+                disabled={previewLoading || sendNowBusy}
                 onClick={() => void refreshPreviewOnly()}
-                className="inline-flex min-h-[42px] items-center rounded-full border border-[#cbb8a0] px-4 py-2 text-xs font-semibold text-[#3f2d22] hover:bg-[#faf6f0]"
+                className="inline-flex min-h-[42px] items-center rounded-full border border-[#cbb8a0] px-4 py-2 text-xs font-semibold text-[#3f2d22] hover:bg-[#faf6f0] disabled:opacity-60"
               >
                 {previewLoading ? "Checking Matches..." : "Refresh Match Preview"}
+              </button>
+
+              <button
+                type="button"
+                disabled={sendNowBusy || saving}
+                onClick={() => void sendInstantUpdateNow()}
+                className="inline-flex min-h-[42px] items-center rounded-full border border-[#5c371d] bg-[#231710] px-4 py-2 text-xs font-semibold text-[#fbf7f2] hover:bg-[#3c291d] disabled:opacity-60"
+              >
+                {sendNowBusy ? "Sending Email..." : "Email My Matches Now"}
               </button>
             </div>
           </div>
@@ -643,12 +850,12 @@ export default function PreferencesWorkspace({
               <span>Live Alert Match Preview</span>
             </div>
 
-            <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl bg-[#2f2016] p-3 text-center">
+            <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-[#2f2016] p-3 text-center sm:grid-cols-4">
               <div>
                 <p className="text-lg font-bold text-[#fbf7f2]">
                   {preview.matchingOpportunitiesCount}
                 </p>
-                <p className="text-[10px] text-[#decbb7]">Matches</p>
+                <p className="text-[10px] text-[#decbb7]">Grants</p>
               </div>
               <div>
                 <p className="text-lg font-bold text-[#e7ba8c]">
@@ -661,6 +868,12 @@ export default function PreferencesWorkspace({
                   {preview.policyAlertsCount}
                 </p>
                 <p className="text-[10px] text-[#decbb7]">Rule Alerts</p>
+              </div>
+              <div>
+                <p className="text-lg font-bold text-[#e7ba8c]">
+                  {preview.matchingRfpsCount}
+                </p>
+                <p className="text-[10px] text-[#decbb7]">Open RFPs</p>
               </div>
             </div>
 
@@ -679,6 +892,27 @@ export default function PreferencesWorkspace({
                       {o.closeDate
                         ? ` · Closes ${new Date(o.closeDate).toLocaleDateString("en-US")}`
                         : " · Ongoing"}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+
+            {preview.sampleRfps.length > 0 ? (
+              <ul className="mt-3 space-y-2 border-t border-[#442e20] pt-3 text-xs">
+                {preview.sampleRfps.slice(0, 2).map((r) => (
+                  <li key={r.slug} className="rounded-lg bg-[#2f2016] p-2.5">
+                    <Link
+                      href={`/rfps/${r.slug}`}
+                      className="font-semibold text-[#e7ba8c] hover:underline"
+                    >
+                      {r.title}
+                    </Link>
+                    <p className="mt-0.5 text-[11px] text-[#decbb7]">
+                      SAM.gov RFP{r.popState ? ` · ${r.popState}` : ""}
+                      {r.responseDeadline
+                        ? ` · Due ${new Date(r.responseDeadline).toLocaleDateString("en-US")}`
+                        : ""}
                     </p>
                   </li>
                 ))}

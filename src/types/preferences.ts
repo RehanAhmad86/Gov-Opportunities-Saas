@@ -22,6 +22,7 @@ export interface UserPreferenceDTO {
   county: string;
   zip: string;
   includeNationalFederal: boolean;
+  includeRfpMatches: boolean;
   categoryCodes: string[];
   entityTypes: AudienceType[];
   applicantTrack: ApplicantTrack;
@@ -44,6 +45,7 @@ export interface AlertMatchPreviewDTO {
   matchingOpportunitiesCount: number;
   upcomingDeadlinesCount: number;
   policyAlertsCount: number;
+  matchingRfpsCount: number;
   sampleOpportunities: Array<{
     id: string;
     slug: string;
@@ -60,5 +62,14 @@ export interface AlertMatchPreviewDTO {
     primaryCategory: string;
     publicationDate: string;
     htmlUrl: string;
+  }>;
+  sampleRfps: Array<{
+    slug: string;
+    title: string;
+    agency: string;
+    solicitationNumber: string;
+    popState: string;
+    responseDeadline: string | null;
+    samUrl: string;
   }>;
 }
