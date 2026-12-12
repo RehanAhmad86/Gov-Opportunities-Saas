@@ -1,0 +1,13 @@
+var R=require("../../../chunks/[turbopack]_runtime.js")("server/app/research/sitemap.xml/route.js")
+R.c("server/chunks/[externals]__0by1nya6abvrv._.js")
+R.c("server/chunks/node_modules_next_dist_16uekqf-emgzs._.js")
+R.c("server/chunks/[root-of-the-server]__20-_5um20x76k._.js")
+R.c("server/chunks/_05q5rthhocu-a._.js")
+R.c("server/chunks/_07rltx7cd5k-x._.js")
+R.c("server/chunks/src_lib_seo_indexability_ts_1f3fwu7wxfqet._.js")
+R.c("server/chunks/[root-of-the-server]__1w35cx8292k24._.js")
+R.c("server/chunks/node_modules_next_dist_1-_k-fx64o-uh._.js")
+R.c("server/chunks/node_modules_next_dist_0s17770ah480x._.js")
+R.c("server/chunks/node_modules_next_081opb15g61nt._.js")
+R.m(72164)
+module.exports=R.m(72164).exports

@@ -1,0 +1,1622 @@
+{
+  "version": 3,
+  "pages404": true,
+  "appType": "app",
+  "caseSensitive": false,
+  "basePath": "",
+  "redirects": [
+    {
+      "source": "/:path+/",
+      "destination": "/:path+",
+      "internal": true,
+      "priority": true,
+      "statusCode": 308,
+      "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$"
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.grabgrant.com"
+        }
+      ],
+      "destination": "https://grabgrant.com/:path*",
+      "statusCode": 308,
+      "regex": "^(?!/_next)(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
+    },
+    {
+      "source": "/opportunities/:slug",
+      "destination": "/grants/:slug",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/opportunities(?:/([^/]+?))(?:/)?$"
+    },
+    {
+      "source": "/categories",
+      "destination": "/#categories",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/categories(?:/)?$"
+    },
+    {
+      "source": "/categories/:path*",
+      "destination": "/grants/categories/:path*",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/categories(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
+    },
+    {
+      "source": "/finder",
+      "destination": "/grants/finder",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/finder(?:/)?$"
+    },
+    {
+      "source": "/calculators",
+      "destination": "/grants/calculators",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/calculators(?:/)?$"
+    },
+    {
+      "source": "/local-help",
+      "destination": "/grants/local-help",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/local-help(?:/)?$"
+    },
+    {
+      "source": "/alerts",
+      "destination": "/grants/alerts",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/alerts(?:/)?$"
+    },
+    {
+      "source": "/pricing",
+      "destination": "/grants/pricing",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/pricing(?:/)?$"
+    },
+    {
+      "source": "/use-cases",
+      "destination": "/grants/use-cases",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/use-cases(?:/)?$"
+    },
+    {
+      "source": "/use-cases/:path*",
+      "destination": "/grants/use-cases/:path*",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/use-cases(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/:path*",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        }
+      ],
+      "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
+    },
+    {
+      "source": "/api/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ],
+      "regex": "^/api(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
+    },
+    {
+      "source": "/dashboard/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ],
+      "regex": "^/dashboard(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
+    },
+    {
+      "source": "/account/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ],
+      "regex": "^/account(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
+    },
+    {
+      "source": "/admin/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ],
+      "regex": "^/admin(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
+    },
+    {
+      "source": "/login",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ],
+      "regex": "^/login(?:/)?$"
+    },
+    {
+      "source": "/register",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ],
+      "regex": "^/register(?:/)?$"
+    },
+    {
+      "source": "/forgot-password",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ],
+      "regex": "^/forgot-password(?:/)?$"
+    },
+    {
+      "source": "/reset-password",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ],
+      "regex": "^/reset-password(?:/)?$"
+    },
+    {
+      "source": "/verify-email",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ],
+      "regex": "^/verify-email(?:/)?$"
+    }
+  ],
+  "onMatchHeaders": [],
+  "rewrites": {
+    "beforeFiles": [],
+    "afterFiles": [],
+    "fallback": []
+  },
+  "dynamicRoutes": [
+    {
+      "page": "/api/admin/requests/[id]/fulfill",
+      "regex": "^/api/admin/requests/([^/]+?)/fulfill(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/admin/requests/(?<nxtPid>[^/]+?)/fulfill(?:/)?$"
+    },
+    {
+      "page": "/api/calendar/[token]",
+      "regex": "^/api/calendar/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPtoken": "nxtPtoken"
+      },
+      "namedRegex": "^/api/calendar/(?<nxtPtoken>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/cat-01/opportunities/[slug]",
+      "regex": "^/api/cat\\-01/opportunities/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPslug": "nxtPslug"
+      },
+      "namedRegex": "^/api/cat\\-01/opportunities/(?<nxtPslug>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/exports/pdf/opportunity/[id]",
+      "regex": "^/api/exports/pdf/opportunity/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/exports/pdf/opportunity/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/global-funding/[slug]",
+      "regex": "^/api/global\\-funding/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPslug": "nxtPslug"
+      },
+      "namedRegex": "^/api/global\\-funding/(?<nxtPslug>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/requests/missing-grant/[id]",
+      "regex": "^/api/requests/missing\\-grant/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/requests/missing\\-grant/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/requests/missing-grant/[id]/import",
+      "regex": "^/api/requests/missing\\-grant/([^/]+?)/import(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/requests/missing\\-grant/(?<nxtPid>[^/]+?)/import(?:/)?$"
+    },
+    {
+      "page": "/api/research/[slug]",
+      "regex": "^/api/research/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPslug": "nxtPslug"
+      },
+      "namedRegex": "^/api/research/(?<nxtPslug>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/rfps/[slug]",
+      "regex": "^/api/rfps/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPslug": "nxtPslug"
+      },
+      "namedRegex": "^/api/rfps/(?<nxtPslug>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/workspace/calculations/[id]",
+      "regex": "^/api/workspace/calculations/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/workspace/calculations/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/workspace/pipeline/[id]",
+      "regex": "^/api/workspace/pipeline/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/workspace/pipeline/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/workspace/readiness/[id]",
+      "regex": "^/api/workspace/readiness/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/workspace/readiness/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/workspace/renewals/[id]",
+      "regex": "^/api/workspace/renewals/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/workspace/renewals/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/global-funding/[slug]",
+      "regex": "^/global\\-funding/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPslug": "nxtPslug"
+      },
+      "namedRegex": "^/global\\-funding/(?<nxtPslug>[^/]+?)(?:/)?$",
+      "prefetchSegmentDataRoutes": [
+        {
+          "destination": "/global-funding/[slug].segments/global-funding/$d$slug$segment",
+          "source": "^/global\\-funding/(?<nxtPslug>[^/]+?)\\.segments/global\\-funding/\\$d\\$slug(?<segment>/__PAGE__\\.segment\\.rsc|\\.segment\\.rsc)(?:/)?$",
+          "routeKeys": {
+            "nxtPslug": "nxtPslug"
+          }
+        }
+      ]
+    },
+    {
+      "page": "/grants/states/[state]",
+      "regex": "^/grants/states/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPstate": "nxtPstate"
+      },
+      "namedRegex": "^/grants/states/(?<nxtPstate>[^/]+?)(?:/)?$",
+      "prefetchSegmentDataRoutes": [
+        {
+          "destination": "/grants/states/[state].segments/grants/states/$d$state$segment",
+          "source": "^/grants/states/(?<nxtPstate>[^/]+?)\\.segments/grants/states/\\$d\\$state(?<segment>/__PAGE__\\.segment\\.rsc|\\.segment\\.rsc)(?:/)?$",
+          "routeKeys": {
+            "nxtPstate": "nxtPstate"
+          }
+        }
+      ]
+    },
+    {
+      "page": "/grants/use-cases/[role]",
+      "regex": "^/grants/use\\-cases/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtProle": "nxtProle"
+      },
+      "namedRegex": "^/grants/use\\-cases/(?<nxtProle>[^/]+?)(?:/)?$",
+      "prefetchSegmentDataRoutes": [
+        {
+          "destination": "/grants/use-cases/[role].segments/grants/use-cases/$d$role$segment",
+          "source": "^/grants/use\\-cases/(?<nxtProle>[^/]+?)\\.segments/grants/use\\-cases/\\$d\\$role(?<segment>/__PAGE__\\.segment\\.rsc|\\.segment\\.rsc)(?:/)?$",
+          "routeKeys": {
+            "nxtProle": "nxtProle"
+          }
+        }
+      ]
+    },
+    {
+      "page": "/grants/[slug]",
+      "regex": "^/grants/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPslug": "nxtPslug"
+      },
+      "namedRegex": "^/grants/(?<nxtPslug>[^/]+?)(?:/)?$",
+      "prefetchSegmentDataRoutes": [
+        {
+          "destination": "/grants/[slug].segments/grants/$d$slug$segment",
+          "source": "^/grants/(?<nxtPslug>[^/]+?)\\.segments/grants/\\$d\\$slug(?<segment>/__PAGE__\\.segment\\.rsc|\\.segment\\.rsc)(?:/)?$",
+          "routeKeys": {
+            "nxtPslug": "nxtPslug"
+          }
+        }
+      ]
+    },
+    {
+      "page": "/research/[slug]",
+      "regex": "^/research/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPslug": "nxtPslug"
+      },
+      "namedRegex": "^/research/(?<nxtPslug>[^/]+?)(?:/)?$",
+      "prefetchSegmentDataRoutes": [
+        {
+          "destination": "/research/[slug].segments/research/$d$slug$segment",
+          "source": "^/research/(?<nxtPslug>[^/]+?)\\.segments/research/\\$d\\$slug(?<segment>/__PAGE__\\.segment\\.rsc|\\.segment\\.rsc)(?:/)?$",
+          "routeKeys": {
+            "nxtPslug": "nxtPslug"
+          }
+        }
+      ]
+    },
+    {
+      "page": "/rfps/[slug]",
+      "regex": "^/rfps/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPslug": "nxtPslug"
+      },
+      "namedRegex": "^/rfps/(?<nxtPslug>[^/]+?)(?:/)?$",
+      "prefetchSegmentDataRoutes": [
+        {
+          "destination": "/rfps/[slug].segments/rfps/$d$slug$segment",
+          "source": "^/rfps/(?<nxtPslug>[^/]+?)\\.segments/rfps/\\$d\\$slug(?<segment>/__PAGE__\\.segment\\.rsc|\\.segment\\.rsc)(?:/)?$",
+          "routeKeys": {
+            "nxtPslug": "nxtPslug"
+          }
+        }
+      ]
+    }
+  ],
+  "staticRoutes": [
+    {
+      "page": "/",
+      "regex": "^/(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/(?:/)?$"
+    },
+    {
+      "page": "/_global-error",
+      "regex": "^/_global\\-error(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_global\\-error(?:/)?$"
+    },
+    {
+      "page": "/_not-found",
+      "regex": "^/_not\\-found(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_not\\-found(?:/)?$"
+    },
+    {
+      "page": "/about",
+      "regex": "^/about(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/about(?:/)?$"
+    },
+    {
+      "page": "/account",
+      "regex": "^/account(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/account(?:/)?$"
+    },
+    {
+      "page": "/admin",
+      "regex": "^/admin(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin(?:/)?$"
+    },
+    {
+      "page": "/admin/requests",
+      "regex": "^/admin/requests(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/requests(?:/)?$"
+    },
+    {
+      "page": "/api/account/profile",
+      "regex": "^/api/account/profile(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/account/profile(?:/)?$"
+    },
+    {
+      "page": "/api/admin/feedback",
+      "regex": "^/api/admin/feedback(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/feedback(?:/)?$"
+    },
+    {
+      "page": "/api/admin/requests",
+      "regex": "^/api/admin/requests(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/requests(?:/)?$"
+    },
+    {
+      "page": "/api/admin/subscriptions/assign",
+      "regex": "^/api/admin/subscriptions/assign(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/subscriptions/assign(?:/)?$"
+    },
+    {
+      "page": "/api/admin/sync/alerts",
+      "regex": "^/api/admin/sync/alerts(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/sync/alerts(?:/)?$"
+    },
+    {
+      "page": "/api/admin/sync/category",
+      "regex": "^/api/admin/sync/category(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/sync/category(?:/)?$"
+    },
+    {
+      "page": "/api/admin/sync/challenges",
+      "regex": "^/api/admin/sync/challenges(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/sync/challenges(?:/)?$"
+    },
+    {
+      "page": "/api/admin/sync/foundations",
+      "regex": "^/api/admin/sync/foundations(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/sync/foundations(?:/)?$"
+    },
+    {
+      "page": "/api/admin/sync/global-funding",
+      "regex": "^/api/admin/sync/global\\-funding(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/sync/global\\-funding(?:/)?$"
+    },
+    {
+      "page": "/api/admin/sync/recompetes",
+      "regex": "^/api/admin/sync/recompetes(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/sync/recompetes(?:/)?$"
+    },
+    {
+      "page": "/api/admin/sync/research",
+      "regex": "^/api/admin/sync/research(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/sync/research(?:/)?$"
+    },
+    {
+      "page": "/api/admin/sync/rfps",
+      "regex": "^/api/admin/sync/rfps(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/sync/rfps(?:/)?$"
+    },
+    {
+      "page": "/api/admin/sync/state-grants",
+      "regex": "^/api/admin/sync/state\\-grants(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/sync/state\\-grants(?:/)?$"
+    },
+    {
+      "page": "/api/admin/sync/status",
+      "regex": "^/api/admin/sync/status(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/sync/status(?:/)?$"
+    },
+    {
+      "page": "/api/admin/sync/universal",
+      "regex": "^/api/admin/sync/universal(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/sync/universal(?:/)?$"
+    },
+    {
+      "page": "/api/alerts/overview",
+      "regex": "^/api/alerts/overview(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/alerts/overview(?:/)?$"
+    },
+    {
+      "page": "/api/auth/forgot-password",
+      "regex": "^/api/auth/forgot\\-password(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/auth/forgot\\-password(?:/)?$"
+    },
+    {
+      "page": "/api/auth/login",
+      "regex": "^/api/auth/login(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/auth/login(?:/)?$"
+    },
+    {
+      "page": "/api/auth/logout",
+      "regex": "^/api/auth/logout(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/auth/logout(?:/)?$"
+    },
+    {
+      "page": "/api/auth/logout-all",
+      "regex": "^/api/auth/logout\\-all(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/auth/logout\\-all(?:/)?$"
+    },
+    {
+      "page": "/api/auth/me",
+      "regex": "^/api/auth/me(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/auth/me(?:/)?$"
+    },
+    {
+      "page": "/api/auth/register",
+      "regex": "^/api/auth/register(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/auth/register(?:/)?$"
+    },
+    {
+      "page": "/api/auth/reset-password",
+      "regex": "^/api/auth/reset\\-password(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/auth/reset\\-password(?:/)?$"
+    },
+    {
+      "page": "/api/auth/verify-email",
+      "regex": "^/api/auth/verify\\-email(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/auth/verify\\-email(?:/)?$"
+    },
+    {
+      "page": "/api/billing/checkout",
+      "regex": "^/api/billing/checkout(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/billing/checkout(?:/)?$"
+    },
+    {
+      "page": "/api/billing/plan",
+      "regex": "^/api/billing/plan(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/billing/plan(?:/)?$"
+    },
+    {
+      "page": "/api/billing/portal",
+      "regex": "^/api/billing/portal(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/billing/portal(?:/)?$"
+    },
+    {
+      "page": "/api/billing/webhook",
+      "regex": "^/api/billing/webhook(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/billing/webhook(?:/)?$"
+    },
+    {
+      "page": "/api/calculators/eitc",
+      "regex": "^/api/calculators/eitc(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/calculators/eitc(?:/)?$"
+    },
+    {
+      "page": "/api/calculators/pell",
+      "regex": "^/api/calculators/pell(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/calculators/pell(?:/)?$"
+    },
+    {
+      "page": "/api/cat-01/alerts",
+      "regex": "^/api/cat\\-01/alerts(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-01/alerts(?:/)?$"
+    },
+    {
+      "page": "/api/cat-01/fpl",
+      "regex": "^/api/cat\\-01/fpl(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-01/fpl(?:/)?$"
+    },
+    {
+      "page": "/api/cat-01/opportunities",
+      "regex": "^/api/cat\\-01/opportunities(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-01/opportunities(?:/)?$"
+    },
+    {
+      "page": "/api/cat-01/providers",
+      "regex": "^/api/cat\\-01/providers(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-01/providers(?:/)?$"
+    },
+    {
+      "page": "/api/cat-02/alerts",
+      "regex": "^/api/cat\\-02/alerts(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-02/alerts(?:/)?$"
+    },
+    {
+      "page": "/api/cat-02/opportunities",
+      "regex": "^/api/cat\\-02/opportunities(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-02/opportunities(?:/)?$"
+    },
+    {
+      "page": "/api/cat-02/providers",
+      "regex": "^/api/cat\\-02/providers(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-02/providers(?:/)?$"
+    },
+    {
+      "page": "/api/cat-03/alerts",
+      "regex": "^/api/cat\\-03/alerts(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-03/alerts(?:/)?$"
+    },
+    {
+      "page": "/api/cat-03/opportunities",
+      "regex": "^/api/cat\\-03/opportunities(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-03/opportunities(?:/)?$"
+    },
+    {
+      "page": "/api/cat-03/providers",
+      "regex": "^/api/cat\\-03/providers(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-03/providers(?:/)?$"
+    },
+    {
+      "page": "/api/cat-04/alerts",
+      "regex": "^/api/cat\\-04/alerts(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-04/alerts(?:/)?$"
+    },
+    {
+      "page": "/api/cat-04/opportunities",
+      "regex": "^/api/cat\\-04/opportunities(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-04/opportunities(?:/)?$"
+    },
+    {
+      "page": "/api/cat-04/providers",
+      "regex": "^/api/cat\\-04/providers(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-04/providers(?:/)?$"
+    },
+    {
+      "page": "/api/cat-05/alerts",
+      "regex": "^/api/cat\\-05/alerts(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-05/alerts(?:/)?$"
+    },
+    {
+      "page": "/api/cat-05/opportunities",
+      "regex": "^/api/cat\\-05/opportunities(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-05/opportunities(?:/)?$"
+    },
+    {
+      "page": "/api/cat-05/providers",
+      "regex": "^/api/cat\\-05/providers(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-05/providers(?:/)?$"
+    },
+    {
+      "page": "/api/cat-05/utility-lookup",
+      "regex": "^/api/cat\\-05/utility\\-lookup(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-05/utility\\-lookup(?:/)?$"
+    },
+    {
+      "page": "/api/cat-06/alerts",
+      "regex": "^/api/cat\\-06/alerts(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-06/alerts(?:/)?$"
+    },
+    {
+      "page": "/api/cat-06/opportunities",
+      "regex": "^/api/cat\\-06/opportunities(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-06/opportunities(?:/)?$"
+    },
+    {
+      "page": "/api/cat-06/providers",
+      "regex": "^/api/cat\\-06/providers(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-06/providers(?:/)?$"
+    },
+    {
+      "page": "/api/cat-06/station-utility-lookup",
+      "regex": "^/api/cat\\-06/station\\-utility\\-lookup(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-06/station\\-utility\\-lookup(?:/)?$"
+    },
+    {
+      "page": "/api/cat-07/alerts",
+      "regex": "^/api/cat\\-07/alerts(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-07/alerts(?:/)?$"
+    },
+    {
+      "page": "/api/cat-07/opportunities",
+      "regex": "^/api/cat\\-07/opportunities(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-07/opportunities(?:/)?$"
+    },
+    {
+      "page": "/api/cat-07/providers",
+      "regex": "^/api/cat\\-07/providers(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-07/providers(?:/)?$"
+    },
+    {
+      "page": "/api/cat-07/scorecard-lookup",
+      "regex": "^/api/cat\\-07/scorecard\\-lookup(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-07/scorecard\\-lookup(?:/)?$"
+    },
+    {
+      "page": "/api/cat-08/alerts",
+      "regex": "^/api/cat\\-08/alerts(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-08/alerts(?:/)?$"
+    },
+    {
+      "page": "/api/cat-08/opportunities",
+      "regex": "^/api/cat\\-08/opportunities(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-08/opportunities(?:/)?$"
+    },
+    {
+      "page": "/api/cat-08/providers",
+      "regex": "^/api/cat\\-08/providers(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-08/providers(?:/)?$"
+    },
+    {
+      "page": "/api/cat-09/alerts",
+      "regex": "^/api/cat\\-09/alerts(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-09/alerts(?:/)?$"
+    },
+    {
+      "page": "/api/cat-09/opportunities",
+      "regex": "^/api/cat\\-09/opportunities(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-09/opportunities(?:/)?$"
+    },
+    {
+      "page": "/api/cat-09/providers",
+      "regex": "^/api/cat\\-09/providers(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-09/providers(?:/)?$"
+    },
+    {
+      "page": "/api/cat-10/alerts",
+      "regex": "^/api/cat\\-10/alerts(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-10/alerts(?:/)?$"
+    },
+    {
+      "page": "/api/cat-10/opportunities",
+      "regex": "^/api/cat\\-10/opportunities(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-10/opportunities(?:/)?$"
+    },
+    {
+      "page": "/api/cat-10/providers",
+      "regex": "^/api/cat\\-10/providers(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-10/providers(?:/)?$"
+    },
+    {
+      "page": "/api/cat-11/alerts",
+      "regex": "^/api/cat\\-11/alerts(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-11/alerts(?:/)?$"
+    },
+    {
+      "page": "/api/cat-11/opportunities",
+      "regex": "^/api/cat\\-11/opportunities(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-11/opportunities(?:/)?$"
+    },
+    {
+      "page": "/api/cat-11/providers",
+      "regex": "^/api/cat\\-11/providers(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-11/providers(?:/)?$"
+    },
+    {
+      "page": "/api/cat-12/alerts",
+      "regex": "^/api/cat\\-12/alerts(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-12/alerts(?:/)?$"
+    },
+    {
+      "page": "/api/cat-12/bls-rates",
+      "regex": "^/api/cat\\-12/bls\\-rates(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-12/bls\\-rates(?:/)?$"
+    },
+    {
+      "page": "/api/cat-12/opportunities",
+      "regex": "^/api/cat\\-12/opportunities(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-12/opportunities(?:/)?$"
+    },
+    {
+      "page": "/api/cat-12/providers",
+      "regex": "^/api/cat\\-12/providers(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-12/providers(?:/)?$"
+    },
+    {
+      "page": "/api/cat-13/alerts",
+      "regex": "^/api/cat\\-13/alerts(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-13/alerts(?:/)?$"
+    },
+    {
+      "page": "/api/cat-13/opportunities",
+      "regex": "^/api/cat\\-13/opportunities(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-13/opportunities(?:/)?$"
+    },
+    {
+      "page": "/api/cat-13/providers",
+      "regex": "^/api/cat\\-13/providers(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-13/providers(?:/)?$"
+    },
+    {
+      "page": "/api/cat-14/alerts",
+      "regex": "^/api/cat\\-14/alerts(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-14/alerts(?:/)?$"
+    },
+    {
+      "page": "/api/cat-14/opportunities",
+      "regex": "^/api/cat\\-14/opportunities(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-14/opportunities(?:/)?$"
+    },
+    {
+      "page": "/api/cat-14/providers",
+      "regex": "^/api/cat\\-14/providers(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-14/providers(?:/)?$"
+    },
+    {
+      "page": "/api/cat-15/alerts",
+      "regex": "^/api/cat\\-15/alerts(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-15/alerts(?:/)?$"
+    },
+    {
+      "page": "/api/cat-15/opportunities",
+      "regex": "^/api/cat\\-15/opportunities(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-15/opportunities(?:/)?$"
+    },
+    {
+      "page": "/api/cat-15/providers",
+      "regex": "^/api/cat\\-15/providers(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-15/providers(?:/)?$"
+    },
+    {
+      "page": "/api/cat-15/quick-check",
+      "regex": "^/api/cat\\-15/quick\\-check(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-15/quick\\-check(?:/)?$"
+    },
+    {
+      "page": "/api/cat-16/alerts",
+      "regex": "^/api/cat\\-16/alerts(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-16/alerts(?:/)?$"
+    },
+    {
+      "page": "/api/cat-16/gids-screener",
+      "regex": "^/api/cat\\-16/gids\\-screener(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-16/gids\\-screener(?:/)?$"
+    },
+    {
+      "page": "/api/cat-16/opportunities",
+      "regex": "^/api/cat\\-16/opportunities(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-16/opportunities(?:/)?$"
+    },
+    {
+      "page": "/api/cat-16/providers",
+      "regex": "^/api/cat\\-16/providers(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-16/providers(?:/)?$"
+    },
+    {
+      "page": "/api/cat-17/alerts",
+      "regex": "^/api/cat\\-17/alerts(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-17/alerts(?:/)?$"
+    },
+    {
+      "page": "/api/cat-17/disaster-recall-lookup",
+      "regex": "^/api/cat\\-17/disaster\\-recall\\-lookup(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-17/disaster\\-recall\\-lookup(?:/)?$"
+    },
+    {
+      "page": "/api/cat-17/opportunities",
+      "regex": "^/api/cat\\-17/opportunities(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-17/opportunities(?:/)?$"
+    },
+    {
+      "page": "/api/cat-17/providers",
+      "regex": "^/api/cat\\-17/providers(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cat\\-17/providers(?:/)?$"
+    },
+    {
+      "page": "/api/contact/feedback",
+      "regex": "^/api/contact/feedback(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/contact/feedback(?:/)?$"
+    },
+    {
+      "page": "/api/cron/sync-global-funding",
+      "regex": "^/api/cron/sync\\-global\\-funding(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cron/sync\\-global\\-funding(?:/)?$"
+    },
+    {
+      "page": "/api/cron/sync-research",
+      "regex": "^/api/cron/sync\\-research(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cron/sync\\-research(?:/)?$"
+    },
+    {
+      "page": "/api/cron/sync-sam-rfps",
+      "regex": "^/api/cron/sync\\-sam\\-rfps(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cron/sync\\-sam\\-rfps(?:/)?$"
+    },
+    {
+      "page": "/api/exports/logs",
+      "regex": "^/api/exports/logs(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/exports/logs(?:/)?$"
+    },
+    {
+      "page": "/api/exports/pdf/compare",
+      "regex": "^/api/exports/pdf/compare(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/exports/pdf/compare(?:/)?$"
+    },
+    {
+      "page": "/api/exports/pdf/pipeline",
+      "regex": "^/api/exports/pdf/pipeline(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/exports/pdf/pipeline(?:/)?$"
+    },
+    {
+      "page": "/api/exports/pdf/readiness",
+      "regex": "^/api/exports/pdf/readiness(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/exports/pdf/readiness(?:/)?$"
+    },
+    {
+      "page": "/api/finder",
+      "regex": "^/api/finder(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/finder(?:/)?$"
+    },
+    {
+      "page": "/api/global-funding",
+      "regex": "^/api/global\\-funding(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/global\\-funding(?:/)?$"
+    },
+    {
+      "page": "/api/ingestion/cat-01",
+      "regex": "^/api/ingestion/cat\\-01(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/ingestion/cat\\-01(?:/)?$"
+    },
+    {
+      "page": "/api/ingestion/cat-02",
+      "regex": "^/api/ingestion/cat\\-02(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/ingestion/cat\\-02(?:/)?$"
+    },
+    {
+      "page": "/api/ingestion/cat-03",
+      "regex": "^/api/ingestion/cat\\-03(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/ingestion/cat\\-03(?:/)?$"
+    },
+    {
+      "page": "/api/ingestion/cat-04",
+      "regex": "^/api/ingestion/cat\\-04(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/ingestion/cat\\-04(?:/)?$"
+    },
+    {
+      "page": "/api/ingestion/cat-05",
+      "regex": "^/api/ingestion/cat\\-05(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/ingestion/cat\\-05(?:/)?$"
+    },
+    {
+      "page": "/api/ingestion/cat-06",
+      "regex": "^/api/ingestion/cat\\-06(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/ingestion/cat\\-06(?:/)?$"
+    },
+    {
+      "page": "/api/ingestion/cat-07",
+      "regex": "^/api/ingestion/cat\\-07(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/ingestion/cat\\-07(?:/)?$"
+    },
+    {
+      "page": "/api/ingestion/cat-08",
+      "regex": "^/api/ingestion/cat\\-08(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/ingestion/cat\\-08(?:/)?$"
+    },
+    {
+      "page": "/api/ingestion/cat-09",
+      "regex": "^/api/ingestion/cat\\-09(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/ingestion/cat\\-09(?:/)?$"
+    },
+    {
+      "page": "/api/ingestion/cat-10",
+      "regex": "^/api/ingestion/cat\\-10(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/ingestion/cat\\-10(?:/)?$"
+    },
+    {
+      "page": "/api/ingestion/cat-11",
+      "regex": "^/api/ingestion/cat\\-11(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/ingestion/cat\\-11(?:/)?$"
+    },
+    {
+      "page": "/api/ingestion/cat-12",
+      "regex": "^/api/ingestion/cat\\-12(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/ingestion/cat\\-12(?:/)?$"
+    },
+    {
+      "page": "/api/ingestion/cat-13",
+      "regex": "^/api/ingestion/cat\\-13(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/ingestion/cat\\-13(?:/)?$"
+    },
+    {
+      "page": "/api/ingestion/cat-14",
+      "regex": "^/api/ingestion/cat\\-14(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/ingestion/cat\\-14(?:/)?$"
+    },
+    {
+      "page": "/api/ingestion/cat-15",
+      "regex": "^/api/ingestion/cat\\-15(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/ingestion/cat\\-15(?:/)?$"
+    },
+    {
+      "page": "/api/ingestion/cat-16",
+      "regex": "^/api/ingestion/cat\\-16(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/ingestion/cat\\-16(?:/)?$"
+    },
+    {
+      "page": "/api/ingestion/cat-17",
+      "regex": "^/api/ingestion/cat\\-17(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/ingestion/cat\\-17(?:/)?$"
+    },
+    {
+      "page": "/api/internal/cron/send-alerts",
+      "regex": "^/api/internal/cron/send\\-alerts(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/internal/cron/send\\-alerts(?:/)?$"
+    },
+    {
+      "page": "/api/local-help",
+      "regex": "^/api/local\\-help(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/local\\-help(?:/)?$"
+    },
+    {
+      "page": "/api/notifications/unsubscribe",
+      "regex": "^/api/notifications/unsubscribe(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/notifications/unsubscribe(?:/)?$"
+    },
+    {
+      "page": "/api/requests/missing-grant",
+      "regex": "^/api/requests/missing\\-grant(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/requests/missing\\-grant(?:/)?$"
+    },
+    {
+      "page": "/api/research",
+      "regex": "^/api/research(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/research(?:/)?$"
+    },
+    {
+      "page": "/api/rfps",
+      "regex": "^/api/rfps(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/rfps(?:/)?$"
+    },
+    {
+      "page": "/api/workspace/calculations",
+      "regex": "^/api/workspace/calculations(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/workspace/calculations(?:/)?$"
+    },
+    {
+      "page": "/api/workspace/calendar-token",
+      "regex": "^/api/workspace/calendar\\-token(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/workspace/calendar\\-token(?:/)?$"
+    },
+    {
+      "page": "/api/workspace/catalog-search",
+      "regex": "^/api/workspace/catalog\\-search(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/workspace/catalog\\-search(?:/)?$"
+    },
+    {
+      "page": "/api/workspace/pipeline",
+      "regex": "^/api/workspace/pipeline(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/workspace/pipeline(?:/)?$"
+    },
+    {
+      "page": "/api/workspace/preferences",
+      "regex": "^/api/workspace/preferences(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/workspace/preferences(?:/)?$"
+    },
+    {
+      "page": "/api/workspace/preferences/presets",
+      "regex": "^/api/workspace/preferences/presets(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/workspace/preferences/presets(?:/)?$"
+    },
+    {
+      "page": "/api/workspace/preferences/preview",
+      "regex": "^/api/workspace/preferences/preview(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/workspace/preferences/preview(?:/)?$"
+    },
+    {
+      "page": "/api/workspace/preferences/send-now",
+      "regex": "^/api/workspace/preferences/send\\-now(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/workspace/preferences/send\\-now(?:/)?$"
+    },
+    {
+      "page": "/api/workspace/readiness",
+      "regex": "^/api/workspace/readiness(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/workspace/readiness(?:/)?$"
+    },
+    {
+      "page": "/api/workspace/readiness/quiz-sync",
+      "regex": "^/api/workspace/readiness/quiz\\-sync(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/workspace/readiness/quiz\\-sync(?:/)?$"
+    },
+    {
+      "page": "/api/workspace/renewals",
+      "regex": "^/api/workspace/renewals(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/workspace/renewals(?:/)?$"
+    },
+    {
+      "page": "/api/workspace/stacking",
+      "regex": "^/api/workspace/stacking(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/workspace/stacking(?:/)?$"
+    },
+    {
+      "page": "/apple-icon.png",
+      "regex": "^/apple\\-icon\\.png(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/apple\\-icon\\.png(?:/)?$"
+    },
+    {
+      "page": "/benefits",
+      "regex": "^/benefits(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/benefits(?:/)?$"
+    },
+    {
+      "page": "/dashboard",
+      "regex": "^/dashboard(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard(?:/)?$"
+    },
+    {
+      "page": "/dashboard/billing",
+      "regex": "^/dashboard/billing(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/billing(?:/)?$"
+    },
+    {
+      "page": "/dashboard/calculators",
+      "regex": "^/dashboard/calculators(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/calculators(?:/)?$"
+    },
+    {
+      "page": "/dashboard/exports",
+      "regex": "^/dashboard/exports(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/exports(?:/)?$"
+    },
+    {
+      "page": "/dashboard/pipeline",
+      "regex": "^/dashboard/pipeline(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/pipeline(?:/)?$"
+    },
+    {
+      "page": "/dashboard/preferences",
+      "regex": "^/dashboard/preferences(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/preferences(?:/)?$"
+    },
+    {
+      "page": "/dashboard/readiness",
+      "regex": "^/dashboard/readiness(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/readiness(?:/)?$"
+    },
+    {
+      "page": "/dashboard/requests",
+      "regex": "^/dashboard/requests(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/requests(?:/)?$"
+    },
+    {
+      "page": "/editorial-policy",
+      "regex": "^/editorial\\-policy(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/editorial\\-policy(?:/)?$"
+    },
+    {
+      "page": "/favicon.ico",
+      "regex": "^/favicon\\.ico(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/favicon\\.ico(?:/)?$"
+    },
+    {
+      "page": "/forgot-password",
+      "regex": "^/forgot\\-password(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/forgot\\-password(?:/)?$"
+    },
+    {
+      "page": "/global-funding",
+      "regex": "^/global\\-funding(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/global\\-funding(?:/)?$"
+    },
+    {
+      "page": "/global-funding/sitemap.xml",
+      "regex": "^/global\\-funding/sitemap\\.xml(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/global\\-funding/sitemap\\.xml(?:/)?$"
+    },
+    {
+      "page": "/grants/alerts",
+      "regex": "^/grants/alerts(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/grants/alerts(?:/)?$"
+    },
+    {
+      "page": "/grants/calculators",
+      "regex": "^/grants/calculators(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/grants/calculators(?:/)?$"
+    },
+    {
+      "page": "/grants/categories/agriculture-and-rural-dev",
+      "regex": "^/grants/categories/agriculture\\-and\\-rural\\-dev(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/grants/categories/agriculture\\-and\\-rural\\-dev(?:/)?$"
+    },
+    {
+      "page": "/grants/categories/business-grants-and-funding",
+      "regex": "^/grants/categories/business\\-grants\\-and\\-funding(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/grants/categories/business\\-grants\\-and\\-funding(?:/)?$"
+    },
+    {
+      "page": "/grants/categories/childcare-and-family-support",
+      "regex": "^/grants/categories/childcare\\-and\\-family\\-support(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/grants/categories/childcare\\-and\\-family\\-support(?:/)?$"
+    },
+    {
+      "page": "/grants/categories/disability-and-veterans-support",
+      "regex": "^/grants/categories/disability\\-and\\-veterans\\-support(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/grants/categories/disability\\-and\\-veterans\\-support(?:/)?$"
+    },
+    {
+      "page": "/grants/categories/education-and-scholarships",
+      "regex": "^/grants/categories/education\\-and\\-scholarships(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/grants/categories/education\\-and\\-scholarships(?:/)?$"
+    },
+    {
+      "page": "/grants/categories/employment-and-unemployment",
+      "regex": "^/grants/categories/employment\\-and\\-unemployment(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/grants/categories/employment\\-and\\-unemployment(?:/)?$"
+    },
+    {
+      "page": "/grants/categories/energy-and-utility-assistance",
+      "regex": "^/grants/categories/energy\\-and\\-utility\\-assistance(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/grants/categories/energy\\-and\\-utility\\-assistance(?:/)?$"
+    },
+    {
+      "page": "/grants/categories/environment-and-sustainability",
+      "regex": "^/grants/categories/environment\\-and\\-sustainability(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/grants/categories/environment\\-and\\-sustainability(?:/)?$"
+    },
+    {
+      "page": "/grants/categories/ev-and-transportation-incentives",
+      "regex": "^/grants/categories/ev\\-and\\-transportation\\-incentives(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/grants/categories/ev\\-and\\-transportation\\-incentives(?:/)?$"
+    },
+    {
+      "page": "/grants/categories/financial-assistance",
+      "regex": "^/grants/categories/financial\\-assistance(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/grants/categories/financial\\-assistance(?:/)?$"
+    },
+    {
+      "page": "/grants/categories/free-training-and-skill-dev",
+      "regex": "^/grants/categories/free\\-training\\-and\\-skill\\-dev(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/grants/categories/free\\-training\\-and\\-skill\\-dev(?:/)?$"
+    },
+    {
+      "page": "/grants/categories/healthcare-and-medical-support",
+      "regex": "^/grants/categories/healthcare\\-and\\-medical\\-support(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/grants/categories/healthcare\\-and\\-medical\\-support(?:/)?$"
+    },
+    {
+      "page": "/grants/categories/housing-assistance",
+      "regex": "^/grants/categories/housing\\-assistance(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/grants/categories/housing\\-assistance(?:/)?$"
+    },
+    {
+      "page": "/grants/categories/legal-assistance",
+      "regex": "^/grants/categories/legal\\-assistance(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/grants/categories/legal\\-assistance(?:/)?$"
+    },
+    {
+      "page": "/grants/categories/nonprofit-and-ngo-funding",
+      "regex": "^/grants/categories/nonprofit\\-and\\-ngo\\-funding(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/grants/categories/nonprofit\\-and\\-ngo\\-funding(?:/)?$"
+    },
+    {
+      "page": "/grants/categories/other-government-community",
+      "regex": "^/grants/categories/other\\-government\\-community(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/grants/categories/other\\-government\\-community(?:/)?$"
+    },
+    {
+      "page": "/grants/categories/senior-citizens-and-retirement",
+      "regex": "^/grants/categories/senior\\-citizens\\-and\\-retirement(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/grants/categories/senior\\-citizens\\-and\\-retirement(?:/)?$"
+    },
+    {
+      "page": "/grants/finder",
+      "regex": "^/grants/finder(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/grants/finder(?:/)?$"
+    },
+    {
+      "page": "/grants/local-help",
+      "regex": "^/grants/local\\-help(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/grants/local\\-help(?:/)?$"
+    },
+    {
+      "page": "/grants/pricing",
+      "regex": "^/grants/pricing(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/grants/pricing(?:/)?$"
+    },
+    {
+      "page": "/grants/readiness",
+      "regex": "^/grants/readiness(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/grants/readiness(?:/)?$"
+    },
+    {
+      "page": "/grants/states",
+      "regex": "^/grants/states(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/grants/states(?:/)?$"
+    },
+    {
+      "page": "/grants/use-cases",
+      "regex": "^/grants/use\\-cases(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/grants/use\\-cases(?:/)?$"
+    },
+    {
+      "page": "/icon.png",
+      "regex": "^/icon\\.png(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/icon\\.png(?:/)?$"
+    },
+    {
+      "page": "/login",
+      "regex": "^/login(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/login(?:/)?$"
+    },
+    {
+      "page": "/manifest.webmanifest",
+      "regex": "^/manifest\\.webmanifest(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/manifest\\.webmanifest(?:/)?$"
+    },
+    {
+      "page": "/opengraph-image.png",
+      "regex": "^/opengraph\\-image\\.png(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/opengraph\\-image\\.png(?:/)?$"
+    },
+    {
+      "page": "/privacy",
+      "regex": "^/privacy(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/privacy(?:/)?$"
+    },
+    {
+      "page": "/register",
+      "regex": "^/register(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/register(?:/)?$"
+    },
+    {
+      "page": "/research",
+      "regex": "^/research(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/research(?:/)?$"
+    },
+    {
+      "page": "/research/sitemap.xml",
+      "regex": "^/research/sitemap\\.xml(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/research/sitemap\\.xml(?:/)?$"
+    },
+    {
+      "page": "/reset-password",
+      "regex": "^/reset\\-password(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/reset\\-password(?:/)?$"
+    },
+    {
+      "page": "/rfps",
+      "regex": "^/rfps(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/rfps(?:/)?$"
+    },
+    {
+      "page": "/rfps/sitemap.xml",
+      "regex": "^/rfps/sitemap\\.xml(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/rfps/sitemap\\.xml(?:/)?$"
+    },
+    {
+      "page": "/robots.txt",
+      "regex": "^/robots\\.txt(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/robots\\.txt(?:/)?$"
+    },
+    {
+      "page": "/sitemap.xml",
+      "regex": "^/sitemap\\.xml(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/sitemap\\.xml(?:/)?$"
+    },
+    {
+      "page": "/terms",
+      "regex": "^/terms(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/terms(?:/)?$"
+    },
+    {
+      "page": "/twitter-image.png",
+      "regex": "^/twitter\\-image\\.png(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/twitter\\-image\\.png(?:/)?$"
+    },
+    {
+      "page": "/verify-email",
+      "regex": "^/verify\\-email(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/verify\\-email(?:/)?$"
+    }
+  ],
+  "dataRoutes": [],
+  "rsc": {
+    "header": "rsc",
+    "varyHeader": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+    "prefetchHeader": "next-router-prefetch",
+    "didPostponeHeader": "x-nextjs-postponed",
+    "contentTypeHeader": "text/x-component",
+    "suffix": ".rsc",
+    "prefetchSegmentHeader": "next-router-segment-prefetch",
+    "prefetchSegmentSuffix": ".segment.rsc",
+    "prefetchSegmentDirSuffix": ".segments",
+    "clientParamParsing": true,
+    "dynamicRSCPrerender": true
+  },
+  "rewriteHeaders": {
+    "pathHeader": "x-nextjs-rewritten-path",
+    "queryHeader": "x-nextjs-rewritten-query"
+  },
+  "ppr": {
+    "chain": {
+      "headers": {
+        "next-resume": "1"
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "pages": {},
+  "app": {
+    "[project]/src/app/grants/categories/legal-assistance/page": [
+      "static/media/geist_latin-s.p.20f3xrkj613ah.woff2",
+      "static/media/geist_mono_latin-s.p.1t7tphccnfzmb.woff2"
+    ]
+  },
+  "appUsingSizeAdjust": true,
+  "pagesUsingSizeAdjust": false
+}

@@ -1,0 +1,3 @@
+{
+  "/api/rfps/[slug]/route": "app/api/rfps/[slug]/route.js"
+}

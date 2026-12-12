@@ -1,0 +1,3 @@
+module.exports=[61817,e=>{"use strict";var i=e.i(64328);let t=new i.Schema({year:{type:Number,required:!0},state:{type:String,enum:["us","ak","hi"],required:!0},householdSize:{type:Number,required:!0,min:1,max:8},incomeUsd:{type:Number,required:!0},sourceKey:{type:String,required:!0,default:"aspe_fpl"},lastVerifiedAt:{type:Date,required:!0}},{timestamps:!0,collection:"fpl_guidelines"});t.index({year:1,state:1,householdSize:1},{unique:!0});let r=i.default.models.FplGuideline||i.default.model("FplGuideline",t);e.s(["f",0,r])}];
+
+//# sourceMappingURL=src_models_FplGuideline_ts_1fq4zff6untf1._.js.map

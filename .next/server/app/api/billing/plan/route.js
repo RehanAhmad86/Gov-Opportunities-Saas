@@ -1,0 +1,12 @@
+var R=require("../../../../chunks/[turbopack]_runtime.js")("server/app/api/billing/plan/route.js")
+R.c("server/chunks/[root-of-the-server]__0y-19zp77eqbj._.js")
+R.c("server/chunks/src_lib_auth_entitlements_ts_0kvv_s7a1rwy1._.js")
+R.c("server/chunks/_1t34gmbhmf6ev._.js")
+R.c("server/chunks/node_modules_next_dist_1spl9oocmuyoz._.js")
+R.c("server/chunks/_0vpin-2fpen9z._.js")
+R.c("server/chunks/[root-of-the-server]__20-_5um20x76k._.js")
+R.c("server/chunks/node_modules_next_dist_071nxs90m8yv5._.js")
+R.c("server/chunks/src_0d2cwznfoe08h._.js")
+R.c("server/chunks/_next-internal_server_app_api_billing_plan_route_actions_0ew9_jwg2b2ph.js")
+R.m(33081)
+module.exports=R.m(33081).exports

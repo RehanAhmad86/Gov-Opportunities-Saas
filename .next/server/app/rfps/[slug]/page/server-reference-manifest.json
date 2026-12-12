@@ -1,0 +1,15 @@
+{
+  "node": {
+    "c0cf58cac7656d662271c1ecef95204585d7cab70b": {
+      "workers": {
+        "app/rfps/[slug]/page": {
+          "moduleId": 88882,
+          "async": false
+        }
+      },
+      "exportedName": "$$RSC_SERVER_CACHE_0",
+      "filename": "src/services/rfps/rfp-query.service.ts"
+    }
+  },
+  "edge": {}
+}

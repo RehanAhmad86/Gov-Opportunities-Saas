@@ -1,0 +1,1 @@
+self.__SSG_MANIFEST=new Set(["\u002Fglobal-funding\u002F[slug]","\u002Fgrants\u002F[slug]","\u002Fgrants\u002Fstates\u002F[state]","\u002Fgrants\u002Fuse-cases\u002F[role]","\u002Fresearch\u002F[slug]","\u002Frfps\u002F[slug]"]);self.__SSG_MANIFEST_CB&&self.__SSG_MANIFEST_CB()

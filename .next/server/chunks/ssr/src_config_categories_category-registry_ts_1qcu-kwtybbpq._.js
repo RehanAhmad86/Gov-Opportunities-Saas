@@ -1,0 +1,3 @@
+module.exports=[41736,a=>{"use strict";var b=a.i(75722);let c=new Set(["01","02","03","04","05","06","07","08","09","10","11","12","13","14","15","16","17"]),d=b.m.map(a=>({...a,isLive:c.has(a.code),href:`/grants/categories/${a.slug}`,moduleId:`cat-${a.code}`}));a.s(["j",0,d,"Z",0,function(a){return d.find(b=>b.code===a)??null}])}];
+
+//# sourceMappingURL=src_config_categories_category-registry_ts_1qcu-kwtybbpq._.js.map

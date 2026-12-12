@@ -1,0 +1,25 @@
+{
+  "node": {
+    "80d0079ca584eed828b060998828b29729a31d57fe": {
+      "workers": {
+        "app/grants/states/page": {
+          "moduleId": 94906,
+          "async": false
+        }
+      },
+      "exportedName": "$$RSC_SERVER_CACHE_0",
+      "filename": "src/services/platform/state-hub.service.ts"
+    },
+    "c0afc18e50707825e781ce16224c22f2fc8289b25b": {
+      "workers": {
+        "app/grants/states/page": {
+          "moduleId": 94906,
+          "async": false
+        }
+      },
+      "exportedName": "$$RSC_SERVER_CACHE_1",
+      "filename": "src/services/platform/state-hub.service.ts"
+    }
+  },
+  "edge": {}
+}

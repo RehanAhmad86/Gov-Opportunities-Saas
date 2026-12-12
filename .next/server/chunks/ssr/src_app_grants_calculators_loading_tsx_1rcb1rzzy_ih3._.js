@@ -1,0 +1,3 @@
+module.exports=[63747,a=>{"use strict";var b=a.i(7997);a.s(["default",0,function(){return(0,b.jsx)("div",{className:"min-h-screen bg-[#faf6f0] px-4 py-8 sm:px-6 lg:px-8",children:(0,b.jsxs)("div",{className:"mx-auto max-w-7xl space-y-5",children:[(0,b.jsx)("div",{className:"h-44 animate-pulse rounded-2xl bg-[#2b1d14]"}),(0,b.jsx)("div",{className:"grid grid-cols-2 gap-2 lg:grid-cols-7",children:Array.from({length:7}).map((a,c)=>(0,b.jsx)("div",{className:"h-24 animate-pulse rounded-2xl bg-[#ffffff]"},c))}),(0,b.jsx)("div",{className:"h-96 animate-pulse rounded-2xl bg-[#ffffff]"})]})})}])},62748,function(a){a.n(a.i(63747))}];
+
+//# sourceMappingURL=src_app_grants_calculators_loading_tsx_1rcb1rzzy_ih3._.js.map

@@ -1,0 +1,43 @@
+{
+  "status": 200,
+  "headers": {
+    "link": "</_next/static/media/geist_latin-s.p.20f3xrkj613ah.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/geist_mono_latin-s.p.1t7tphccnfzmb.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\"",
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/grants/layout,_N_T_/grants/calculators/layout,_N_T_/grants/calculators/page,_N_T_/grants/calculators"
+  },
+  "postponed": "3415:[1,{\"nextSegmentId\":4,\"rootFormatContext\":{\"insertionMode\":0,\"selectedValue\":null,\"tagScope\":0,\"viewTransition\":null},\"progressiveChunkSize\":12800,\"resumableState\":{\"idPrefix\":\"\",\"nextFormID\":0,\"streamingFormat\":0,\"instructions\":98,\"hasBody\":true,\"hasHtml\":true,\"unknownResources\":{\"font\":{\"/_next/static/media/geist_latin-s.p.20f3xrkj613ah.woff2\":[],\"/_next/static/media/geist_mono_latin-s.p.1t7tphccnfzmb.woff2\":[]}},\"dnsResources\":{},\"connectResources\":{\"default\":{},\"anonymous\":{},\"credentials\":{}},\"imageResources\":{\"/_next/image?url=%2Fbrand%2Fgrabgrant-lockup-light-on-dark.png&w=640&q=75 1x, /_next/image?url=%2Fbrand%2Fgrabgrant-lockup-light-on-dark.png&w=1200&q=75 2x\\n\":[]},\"styleResources\":{\"/_next/static/chunks/0xrb9hdyuqsu8.css\":null},\"scriptResources\":{\"/_next/static/chunks/081hgze89cac5.js\":null,\"/_next/static/chunks/2fuxlcqleg9x-.js\":null,\"/_next/static/chunks/3iz8_hoapa1o_.js\":null,\"/_next/static/chunks/turbopack-077hmtqrhcoji.js\":null,\"/_next/static/chunks/4573nexev0q_e.js\":null,\"/_next/static/chunks/0wj0noag-9_fs.js\":null,\"/_next/static/chunks/11wg7tzm2l9qy.js\":null,\"/_next/static/chunks/0yfgcv1f-t3a0.js\":null,\"/_next/static/chunks/10g0826aajz42.js\":null},\"moduleUnknownResources\":{},\"moduleScriptResources\":{\"/_next/static/chunks/081hgze89cac5.js\":null}},\"replayNodes\":[[\"sl\",0,[[\"Context\",0,[[\"Context\",0,[[\"ServerInsertedHTMLProvider\",0,[[\"Context\",0,[[\"il\",0,[[\"aW\",0,[[\"aV\",0,[[\"az\",0,[[\"io\",0,[[\"Fragment\",0,[[\"Context\",2,[[\"Context\",0,[[\"Context\",0,[[\"Context\",0,[[\"Context\",0,[[\"Context\",0,[[\"Context\",0,[[\"aW\",0,[[\"aV\",0,[[\"az\",0,[[\"as\",0,[[\"ai\",0,[[\"is\",\"/grants/calculators/__PAGE__/_head\",[[\"Fragment\",\"h\",[[\"__next_metadata_boundary__\",2,[[\"div\",0,[[\"Suspense\",0,[],0,[\"Suspense Fallback\",0,[],null],0]],null]],null]],null]],null],[\"__next_root_layout_boundary__\",1,[[\"Fragment\",\"c\",[[\"html\",1,[[\"body\",0,[[null,0,[[\"Context\",0,[[null,0,[[\"Activity\",\"grants\",[[\"Context\",\"grants\",[[null,2,[[\"Fragment\",0,[[\"E\",0,[[\"D\",0,[[\"Fragment\",0,[[\"n\",0,[[\"Fragment\",0,[[\"G\",0,[[\"Fragment\",0,[[null,0,[[\"l\",0,[[\"x\",0,[[\"w\",0,[[\"F\",0,[[\"Context\",0,[[\"Fragment\",\"c\",[[null,1,[[\"Activity\",\"calculators\",[[\"Context\",\"calculators\",[[null,2,[[\"Fragment\",0,[[\"E\",0,[[\"D\",0,[[\"Fragment\",0,[[\"n\",0,[[\"Fragment\",0,[[\"G\",0,[[\"Fragment\",0,[[null,0,[[\"Fragment\",0,[[\"x\",0,[[\"w\",0,[[\"F\",0,[[\"Context\",0,[[null,0,[[\"Context\",0,[[\"Fragment\",\"c\",[[null,1,[[\"Activity\",\"__PAGE__\",[[\"Context\",\"__PAGE__\",[[null,2,[[\"Fragment\",0,[[\"E\",0,[[\"D\",0,[[\"Fragment\",0,[[\"n\",0,[[\"Fragment\",0,[[\"G\",0,[[\"Suspense\",0,[[null,0,[[\"Fragment\",0,[[\"x\",0,[[\"w\",0,[[\"F\",0,[[\"Context\",0,[[\"Fragment\",\"c\",[[\"div\",0,[[\"main\",2,[[\"Suspense\",1,[],1,[\"Suspense Fallback\",1,[],null],1]],null]],null],[\"__next_outlet_boundary__\",2,[[\"Suspense\",0,[],2,[\"Suspense Fallback\",0,[],null],2]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],null]],\"replaySlots\":null}]null",
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/_index",
+    "/grants/calculators/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 16384,
+    "slots": {
+      "children": {
+        "hints": 16448,
+        "slots": {
+          "children": {
+            "hints": 16480,
+            "slots": {
+              "children": {
+                "hints": 16544,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/2deefcf6133ca6ad2375605f8b119302b473bb60e3ad4ed1b8df5aeded2c2199/$/grants/calculators",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/grants/calculators/page"
+    },
+    "isFallback": false
+  }
+}

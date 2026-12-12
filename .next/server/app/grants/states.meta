@@ -1,0 +1,42 @@
+{
+  "status": 200,
+  "headers": {
+    "link": "</_next/static/media/geist_latin-s.p.20f3xrkj613ah.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/geist_mono_latin-s.p.1t7tphccnfzmb.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\"",
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/grants/layout,_N_T_/grants/states/layout,_N_T_/grants/states/page,_N_T_/grants/states"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/_index",
+    "/grants/states/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 49152,
+    "slots": {
+      "children": {
+        "hints": 49216,
+        "slots": {
+          "children": {
+            "hints": 49248,
+            "slots": {
+              "children": {
+                "hints": 49312,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/fb56e50b7e0cb2bc006495399514704e0c643a6987ee25255fed65f95192ac52/$/grants/states",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/grants/states/page"
+    },
+    "isFallback": false
+  }
+}

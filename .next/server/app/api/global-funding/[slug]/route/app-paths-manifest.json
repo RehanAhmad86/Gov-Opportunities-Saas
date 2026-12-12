@@ -1,0 +1,3 @@
+{
+  "/api/global-funding/[slug]/route": "app/api/global-funding/[slug]/route.js"
+}

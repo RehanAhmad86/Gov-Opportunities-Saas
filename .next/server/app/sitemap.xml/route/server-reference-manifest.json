@@ -1,0 +1,15 @@
+{
+  "node": {
+    "809202e00221516c61997112430abeb1755535d41f": {
+      "workers": {
+        "app/sitemap.xml/route": {
+          "moduleId": 85712,
+          "async": false
+        }
+      },
+      "exportedName": "$$RSC_SERVER_CACHE_0",
+      "filename": "src/app/sitemap.ts"
+    }
+  },
+  "edge": {}
+}

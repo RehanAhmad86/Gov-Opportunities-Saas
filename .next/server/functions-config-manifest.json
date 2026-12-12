@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "functions": {
+    "/_middleware": {
+      "runtime": "nodejs",
+      "matchers": [
+        {
+          "regexp": "^(?:\\/(_next\\/data\\/[^/]{1,}))?\\/account(?:\\/((?:[^\\/#\\?]+?)(?:\\/(?:[^\\/#\\?]+?))*))?(\\.json|\\.rsc|\\.segments\\/.+\\.segment\\.rsc)?[\\/#\\?]?$",
+          "originalSource": "/account/:path*"
+        },
+        {
+          "regexp": "^(?:\\/(_next\\/data\\/[^/]{1,}))?\\/dashboard(?:\\/((?:[^\\/#\\?]+?)(?:\\/(?:[^\\/#\\?]+?))*))?(\\.json|\\.rsc|\\.segments\\/.+\\.segment\\.rsc)?[\\/#\\?]?$",
+          "originalSource": "/dashboard/:path*"
+        },
+        {
+          "regexp": "^(?:\\/(_next\\/data\\/[^/]{1,}))?\\/admin(?:\\/((?:[^\\/#\\?]+?)(?:\\/(?:[^\\/#\\?]+?))*))?(\\.json|\\.rsc|\\.segments\\/.+\\.segment\\.rsc)?[\\/#\\?]?$",
+          "originalSource": "/admin/:path*"
+        }
+      ]
+    },
+    "/api/admin/sync/alerts": {
+      "maxDuration": 120
+    },
+    "/api/admin/sync/category": {
+      "maxDuration": 300
+    },
+    "/api/admin/sync/challenges": {
+      "maxDuration": 300
+    },
+    "/api/admin/sync/foundations": {
+      "maxDuration": 300
+    },
+    "/api/admin/sync/global-funding": {
+      "maxDuration": 300
+    },
+    "/api/admin/sync/recompetes": {
+      "maxDuration": 300
+    },
+    "/api/admin/sync/research": {
+      "maxDuration": 300
+    },
+    "/api/admin/sync/rfps": {
+      "maxDuration": 300
+    },
+    "/api/admin/sync/state-grants": {
+      "maxDuration": 300
+    },
+    "/api/admin/sync/universal": {
+      "maxDuration": 300
+    },
+    "/api/cron/sync-global-funding": {
+      "maxDuration": 300
+    },
+    "/api/cron/sync-research": {
+      "maxDuration": 300
+    },
+    "/api/cron/sync-sam-rfps": {
+      "maxDuration": 300
+    }
+  }
+}

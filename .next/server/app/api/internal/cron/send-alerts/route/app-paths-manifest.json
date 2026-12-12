@@ -1,0 +1,3 @@
+{
+  "/api/internal/cron/send-alerts/route": "app/api/internal/cron/send-alerts/route.js"
+}

@@ -1,0 +1,42 @@
+{
+  "status": 200,
+  "headers": {
+    "link": "</_next/static/media/geist_latin-s.p.20f3xrkj613ah.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/geist_mono_latin-s.p.1t7tphccnfzmb.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\"",
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/grants/layout,_N_T_/grants/use-cases/layout,_N_T_/grants/use-cases/page,_N_T_/grants/use-cases"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/_index",
+    "/grants/use-cases/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 49152,
+    "slots": {
+      "children": {
+        "hints": 49216,
+        "slots": {
+          "children": {
+            "hints": 49248,
+            "slots": {
+              "children": {
+                "hints": 49312,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/13e68eba8412684ac85c7e3ddb15a6a70e7bc77c73990262745cfb33905c4339/$/grants/use-cases",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/grants/use-cases/page"
+    },
+    "isFallback": false
+  }
+}

@@ -1,0 +1,45 @@
+name: Build & Push Deploy Branch
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Next.js (Linux native Turbopack + Tailwind v4)
+        env:
+          NODE_ENV: production
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          NEXT_PUBLIC_SITE_URL: https://grabgrant.com
+          NEXT_PUBLIC_APP_URL: https://grabgrant.com
+        run: npm run build
+
+      - name: Push compiled build to deploy branch
+        run: |
+          rm -rf .next/cache
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan deploy-build
+          git add -A
+          git add -f .next
+          git commit -m "Production build from ${{ github.sha }}"
+          git push -f origin deploy-build:deploy

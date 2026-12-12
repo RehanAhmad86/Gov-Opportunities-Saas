@@ -1,0 +1,3 @@
+{
+  "/api/workspace/pipeline/[id]/route": "app/api/workspace/pipeline/[id]/route.js"
+}

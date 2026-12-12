@@ -1,0 +1,3 @@
+module.exports=[48747,a=>{"use strict";a.s(["D",0,["individual_family","senior","veteran_disability","student","small_business","nonprofit_501c3","agriculture"],"F",0,[{code:"",label:"Not specified"},{code:"missing_docs",label:"Missing / Incomplete Documents"},{code:"income_over_limit",label:"Income or Asset Cap Exceeded"},{code:"missed_interview",label:"Missed Interview / Appointment"},{code:"deadline_missed",label:"Filing / Recertification Deadline Missed"},{code:"ineligible_entity",label:"Household / Entity Rule Mismatch"},{code:"other",label:"Other Agency Reason"}],"o",0,["shortlisted","checking_eligibility","gathering_docs","in_progress","submitted","waitlisted","awarded","archived"]])}];
+
+//# sourceMappingURL=src_types_workspace_ts_0xxkzq7w4sco2._.js.map

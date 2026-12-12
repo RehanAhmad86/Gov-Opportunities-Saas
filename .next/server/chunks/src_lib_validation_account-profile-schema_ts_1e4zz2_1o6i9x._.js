@@ -1,0 +1,3 @@
+module.exports=[64380,e=>{"use strict";var t=e.i(71724),a=e.i(5954),i=e.i(26050),o=e.i(83289);let n=new Set(i.A.map(e=>e.code)),r=t.z.object({fullName:a.z.string().trim().max(80,"Full name must be under 80 characters.").optional().default(""),phone:a.z.string().trim().max(30).optional(),homeState:a.z.string().trim().toUpperCase().optional().default("").refine(e=>!e||n.has(e),"Please select a valid US state or DC."),timezone:a.z.string().trim().min(1).max(60).optional()}).strict().superRefine((e,t)=>{e.phone&&null===(0,o.D)(e.phone)&&t.addIssue({code:"custom",path:["phone"],message:"Enter a valid US phone number (10 digits) or +E.164 format."})});e.s(["f",0,r])}];
+
+//# sourceMappingURL=src_lib_validation_account-profile-schema_ts_1e4zz2_1o6i9x._.js.map

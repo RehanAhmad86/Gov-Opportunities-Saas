@@ -1,0 +1,200 @@
+@import "tailwindcss";
+
+:root {
+  /* Warm Brownish Civic Palette (WCAG AA+ Verified) */
+  --bg-cream: #faf6f0;
+  --bg-oat: #f3ece2;
+  --bg-card: #ffffff;
+  --border-sand: #e4d8c8;
+  --border-sand-strong: #cbb8a0;
+
+  --espresso-950: #1e140e;
+  --espresso-900: #2b1d14;
+  --espresso-800: #3c291d;
+  --chestnut-700: #5c371d;
+  --chestnut-600: #764827;
+  --caramel-500: #b3743c;
+  --caramel-400: #d1975e;
+  --caramel-300: #e7ba8c;
+
+  --ink-900: #1f140e;
+  --ink-700: #3f2d22;
+  --ink-600: #594436;
+  --cream-ink: #fbf7f2;
+  --cream-muted: #decbb7;
+}
+
+@theme inline {
+  --color-background: var(--bg-cream);
+  --color-foreground: var(--ink-900);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@keyframes heroFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+}
+
+@keyframes marqueeLeft {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marqueeRight {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes modalBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+  }
+}
+
+@keyframes drawerSlideIn {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes popoverIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.anim-modal-backdrop {
+  animation: modalBackdropIn 0.2s ease-out both;
+}
+
+.anim-modal-panel {
+  animation: modalPanelIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-drawer-in {
+  animation: drawerSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-popover-in {
+  animation: popoverIn 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-hero-float {
+  animation: heroFloat 5.5s ease-in-out infinite;
+}
+
+.anim-fade-up {
+  animation: fadeInUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-delay-1 {
+  animation-delay: 70ms;
+}
+
+.anim-delay-2 {
+  animation-delay: 140ms;
+}
+
+.anim-delay-3 {
+  animation-delay: 210ms;
+}
+
+.marquee-track-left {
+  animation: marqueeLeft 46s linear infinite;
+  will-change: transform;
+}
+
+.marquee-track-right {
+  animation: marqueeRight 50s linear infinite;
+  will-change: transform;
+}
+
+.marquee-wrapper:hover .marquee-track-left,
+.marquee-wrapper:hover .marquee-track-right,
+.marquee-wrapper:focus-within .marquee-track-left,
+.marquee-wrapper:focus-within .marquee-track-right {
+  animation-play-state: paused;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-hero-float,
+  .anim-fade-up,
+  .anim-modal-backdrop,
+  .anim-modal-panel,
+  .anim-drawer-in,
+  .anim-popover-in,
+  .marquee-track-left,
+  .marquee-track-right {
+    animation: none;
+  }
+}
+
+body {
+  background-color: var(--bg-cream);
+  color: var(--ink-900);
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  overflow-x: clip;
+}

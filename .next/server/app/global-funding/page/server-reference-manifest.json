@@ -1,0 +1,25 @@
+{
+  "node": {
+    "806434b1033d27780cf58fc95c070ca19458f983d2": {
+      "workers": {
+        "app/global-funding/page": {
+          "moduleId": 94663,
+          "async": false
+        }
+      },
+      "exportedName": "$$RSC_SERVER_CACHE_1",
+      "filename": "src/services/global-funding/global-funding-query.service.ts"
+    },
+    "c02c8b5c3738aefe80ca982a972d1b9bc21d0d1b0d": {
+      "workers": {
+        "app/global-funding/page": {
+          "moduleId": 94663,
+          "async": false
+        }
+      },
+      "exportedName": "$$RSC_SERVER_CACHE_0",
+      "filename": "src/services/global-funding/global-funding-query.service.ts"
+    }
+  },
+  "edge": {}
+}

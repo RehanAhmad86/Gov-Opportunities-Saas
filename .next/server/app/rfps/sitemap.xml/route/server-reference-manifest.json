@@ -1,0 +1,15 @@
+{
+  "node": {
+    "8059c49581c4916d397f76ad573dcf0fd4001b54c2": {
+      "workers": {
+        "app/rfps/sitemap.xml/route": {
+          "moduleId": 54685,
+          "async": false
+        }
+      },
+      "exportedName": "$$RSC_SERVER_CACHE_0",
+      "filename": "src/app/rfps/sitemap.ts"
+    }
+  },
+  "edge": {}
+}

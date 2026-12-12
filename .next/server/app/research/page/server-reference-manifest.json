@@ -1,0 +1,25 @@
+{
+  "node": {
+    "80b3f7ddb38022ced9b47df2f066e7322b14490b7d": {
+      "workers": {
+        "app/research/page": {
+          "moduleId": 82398,
+          "async": false
+        }
+      },
+      "exportedName": "$$RSC_SERVER_CACHE_1",
+      "filename": "src/services/research/research-query.service.ts"
+    },
+    "c0a325fc27aced07f40421cc41a73b8e2f18651d3b": {
+      "workers": {
+        "app/research/page": {
+          "moduleId": 82398,
+          "async": false
+        }
+      },
+      "exportedName": "$$RSC_SERVER_CACHE_0",
+      "filename": "src/services/research/research-query.service.ts"
+    }
+  },
+  "edge": {}
+}

@@ -1,0 +1,15 @@
+{
+  "node": {
+    "800426f52f93a30a83af3562ac0bdeb5c101a392de": {
+      "workers": {
+        "app/global-funding/sitemap.xml/route": {
+          "moduleId": 69545,
+          "async": false
+        }
+      },
+      "exportedName": "$$RSC_SERVER_CACHE_0",
+      "filename": "src/app/global-funding/sitemap.ts"
+    }
+  },
+  "edge": {}
+}

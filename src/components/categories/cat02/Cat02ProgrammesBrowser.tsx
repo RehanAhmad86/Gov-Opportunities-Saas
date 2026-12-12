@@ -1,0 +1,699 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import CrawlablePaginationBar from "@/components/categories/CrawlablePaginationBar";
+import OpportunityCard from "@/components/opportunities/OpportunityCard";
+import {
+  CloseIcon,
+  FilterIcon,
+  SearchIcon,
+} from "@/components/ui/Icons";
+import { formatLabel } from "@/config/categories/cat01-meta";
+import {
+  CAT02_ASSISTANCE_LABELS,
+  CAT02_AUDIENCE_OPTIONS,
+  CAT02_ENTITY_LABELS,
+  CAT02_LEVEL_LABELS,
+  CAT02_SUBSECTION_LABELS,
+} from "@/config/categories/cat02-meta";
+import { US_STATES_AND_DC, getUsStateName } from "@/config/geography/us-states";
+import type { Cat02QueryFilters } from "@/lib/validation/cat02-query-params";
+import type {
+  Cat01FacetCounts,
+  Cat01SortMode,
+  OpportunityListItemDTO,
+  PaginationMeta,
+} from "@/types/cat01-discovery";
+import type {
+  AssistanceType,
+  AudienceType,
+  EntityType,
+  GovLevel,
+} from "@/types/ingestion";
+
+interface Cat02ProgrammesBrowserProps {
+  initialItems: OpportunityListItemDTO[];
+  initialPagination: PaginationMeta;
+  initialFacets: Cat01FacetCounts;
+  initialFilters: Cat02QueryFilters;
+  onSyncUrlParams: (filters: Cat02QueryFilters) => void;
+}
+
+const DEFAULT_FILTERS: Cat02QueryFilters = {
+  q: "",
+  state: "",
+  stateOnly: false,
+  subsection: "",
+  entityType: "",
+  level: "",
+  assistanceType: "",
+  audience: "",
+  excludeLoans: false,
+  includeClosed: false,
+  sort: "best",
+  page: 1,
+  limit: 18,
+};
+
+export default function Cat02ProgrammesBrowser({
+  initialItems,
+  initialPagination,
+  initialFacets,
+  initialFilters,
+  onSyncUrlParams,
+}: Cat02ProgrammesBrowserProps) {
+  const [filters, setFilters] = useState<Cat02QueryFilters>(initialFilters);
+  const [searchInput, setSearchInput] = useState<string>(initialFilters.q);
+  const [items, setItems] = useState<OpportunityListItemDTO[]>(initialItems);
+  const [pagination, setPagination] = useState<PaginationMeta>(initialPagination);
+  const [facets, setFacets] = useState<Cat01FacetCounts>(initialFacets);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState<boolean>(false);
+
+  const isFirstMount = useRef(true);
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    if (mobileDrawerOpen) {
+      const prev = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = prev;
+      };
+    }
+    return undefined;
+  }, [mobileDrawerOpen]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setFilters((prev) =>
+        prev.q === searchInput ? prev : { ...prev, q: searchInput, page: 1 }
+      );
+    }, 280);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
+  useEffect(() => {
+    if (isFirstMount.current) {
+      isFirstMount.current = false;
+      return;
+    }
+
+    onSyncUrlParams(filters);
+
+    if (abortRef.current) {
+      abortRef.current.abort();
+    }
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    const params = new URLSearchParams();
+    if (filters.q) params.set("q", filters.q);
+    if (filters.state) params.set("state", filters.state);
+    if (filters.stateOnly) params.set("stateOnly", "true");
+    if (filters.subsection) params.set("subsection", filters.subsection);
+    if (filters.entityType) params.set("entityType", filters.entityType);
+    if (filters.level) params.set("level", filters.level);
+    if (filters.assistanceType) params.set("assistanceType", filters.assistanceType);
+    if (filters.audience) params.set("audience", filters.audience);
+    if (filters.excludeLoans) params.set("excludeLoans", "true");
+    if (filters.includeClosed) params.set("includeClosed", "true");
+    if (filters.sort !== "best") params.set("sort", filters.sort);
+    if (filters.page > 1) params.set("page", String(filters.page));
+    params.set("limit", String(filters.limit));
+
+    async function fetchResults() {
+      setLoading(true);
+      setErrorMsg(null);
+      try {
+        const res = await fetch(`/api/cat-02/opportunities?${params.toString()}`, {
+          signal: controller.signal,
+        });
+        const data = (await res.json()) as {
+          ok: boolean;
+          items?: OpportunityListItemDTO[];
+          pagination?: PaginationMeta;
+          facets?: Cat01FacetCounts;
+          error?: string;
+        };
+        if (!res.ok || !data.ok || !data.items || !data.pagination) {
+          throw new Error(data.error ?? "Failed to load housing programs.");
+        }
+        setItems(data.items);
+        setPagination(data.pagination);
+        if (data.facets) setFacets(data.facets);
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        setErrorMsg(
+          err instanceof Error ? err.message : "Could not refresh housing results."
+        );
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+
+    void fetchResults();
+    return () => controller.abort();
+  }, [filters, onSyncUrlParams]);
+
+  const updateFilter = <K extends keyof Cat02QueryFilters>(
+    key: K,
+    value: Cat02QueryFilters[K]
+  ) => {
+    setFilters((prev) => ({
+      ...prev,
+      [key]: value,
+      page: key === "page" ? (value as number) : 1,
+    }));
+  };
+
+  const resetAll = () => {
+    setSearchInput("");
+    setFilters({ ...DEFAULT_FILTERS });
+  };
+
+  const activeChips = useMemo(() => {
+    const chips: Array<{ id: string; label: string; onClear: () => void }> = [];
+    if (filters.q) {
+      chips.push({
+        id: "q",
+        label: `Search: "${filters.q}"`,
+        onClear: () => {
+          setSearchInput("");
+          updateFilter("q", "");
+        },
+      });
+    }
+    if (filters.state) {
+      chips.push({
+        id: "state",
+        label: `State: ${getUsStateName(filters.state)}${filters.stateOnly ? " (State/Local Only)" : " (+ Federal)"}`,
+        onClear: () =>
+          setFilters((prev) => ({ ...prev, state: "", stateOnly: false, page: 1 })),
+      });
+    }
+    if (filters.subsection) {
+      chips.push({
+        id: "subsection",
+        label: formatLabel(CAT02_SUBSECTION_LABELS, filters.subsection),
+        onClear: () => updateFilter("subsection", ""),
+      });
+    }
+    if (filters.entityType) {
+      chips.push({
+        id: "entityType",
+        label: formatLabel(CAT02_ENTITY_LABELS, filters.entityType),
+        onClear: () => updateFilter("entityType", ""),
+      });
+    }
+    if (filters.level) {
+      chips.push({
+        id: "level",
+        label: `Level: ${formatLabel(CAT02_LEVEL_LABELS, filters.level)}`,
+        onClear: () => updateFilter("level", ""),
+      });
+    }
+    if (filters.assistanceType) {
+      chips.push({
+        id: "assistanceType",
+        label: formatLabel(CAT02_ASSISTANCE_LABELS, filters.assistanceType),
+        onClear: () => updateFilter("assistanceType", ""),
+      });
+    }
+    if (filters.audience) {
+      const audLabel =
+        CAT02_AUDIENCE_OPTIONS.find((a) => a.id === filters.audience)?.label ??
+        filters.audience;
+      chips.push({
+        id: "audience",
+        label: `Audience: ${audLabel}`,
+        onClear: () => updateFilter("audience", ""),
+      });
+    }
+    if (filters.excludeLoans) {
+      chips.push({
+        id: "excludeLoans",
+        label: "Grants & Vouchers Only (Loans Hidden)",
+        onClear: () => updateFilter("excludeLoans", false),
+      });
+    }
+    if (filters.includeClosed) {
+      chips.push({
+        id: "includeClosed",
+        label: "Including Concluded ERA / HAF",
+        onClear: () => updateFilter("includeClosed", false),
+      });
+    }
+    return chips;
+  }, [filters]);
+
+  const filterSidebarContent = (
+    <div className="space-y-5">
+      <div>
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-[#764827]">
+          Record Type
+        </h3>
+        <div className="mt-2 space-y-1.5">
+          <button
+            type="button"
+            onClick={() => updateFilter("entityType", "")}
+            className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-semibold transition-colors ${
+              filters.entityType === ""
+                ? "bg-[#5c371d] text-[#ffffff]"
+                : "bg-[#faf6f0] text-[#3f2d22] hover:bg-[#f3ece2]"
+            }`}
+          >
+            <span>All Housing Records</span>
+            <span className="font-mono text-[11px] opacity-80">
+              {facets.totalActive}
+            </span>
+          </button>
+          {facets.byEntityType.map((entry) => {
+            const active = filters.entityType === entry.value;
+            return (
+              <button
+                key={entry.value}
+                type="button"
+                onClick={() =>
+                  updateFilter("entityType", active ? "" : (entry.value as EntityType))
+                }
+                className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium transition-colors ${
+                  active
+                    ? "bg-[#5c371d] text-[#ffffff]"
+                    : "bg-[#faf6f0] text-[#3f2d22] hover:bg-[#f3ece2]"
+                }`}
+              >
+                <span className="truncate">
+                  {formatLabel(CAT02_ENTITY_LABELS, entry.value)}
+                </span>
+                <span className="ml-2 shrink-0 font-mono text-[11px] opacity-80">
+                  {entry.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="border-t border-[#e4d8c8] pt-4">
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-[#764827]">
+          Housing Subsections
+        </h3>
+        <div className="mt-2 space-y-1.5">
+          <button
+            type="button"
+            onClick={() => updateFilter("subsection", "")}
+            className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-semibold transition-colors ${
+              filters.subsection === ""
+                ? "bg-[#5c371d] text-[#ffffff]"
+                : "bg-[#faf6f0] text-[#3f2d22] hover:bg-[#f3ece2]"
+            }`}
+          >
+            <span>All Subsections</span>
+          </button>
+          {facets.bySubsection.map((entry) => {
+            const active = filters.subsection === entry.value;
+            return (
+              <button
+                key={entry.value}
+                type="button"
+                onClick={() =>
+                  updateFilter("subsection", active ? "" : entry.value)
+                }
+                className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium transition-colors ${
+                  active
+                    ? "bg-[#5c371d] text-[#ffffff]"
+                    : "bg-[#faf6f0] text-[#3f2d22] hover:bg-[#f3ece2]"
+                }`}
+              >
+                <span className="min-w-0 flex-1 break-words pr-2">
+                  {formatLabel(CAT02_SUBSECTION_LABELS, entry.value)}
+                </span>
+                <span className="shrink-0 font-mono text-[11px] opacity-80">
+                  {entry.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="border-t border-[#e4d8c8] pt-4">
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-[#764827]">
+          Government Level
+        </h3>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {(["federal", "state"] as GovLevel[]).map((lvl) => {
+            const active = filters.level === lvl;
+            return (
+              <button
+                key={lvl}
+                type="button"
+                onClick={() => updateFilter("level", active ? "" : lvl)}
+                className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  active
+                    ? "border-[#5c371d] bg-[#5c371d] text-[#ffffff]"
+                    : "border-[#d4c1aa] bg-[#ffffff] text-[#3f2d22] hover:bg-[#f3ece2]"
+                }`}
+              >
+                {formatLabel(CAT02_LEVEL_LABELS, lvl)}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="border-t border-[#e4d8c8] pt-4">
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-[#764827]">
+          Assistance Format
+        </h3>
+        <div className="mt-2 space-y-1.5">
+          {facets.byAssistanceType.map((entry) => {
+            const active = filters.assistanceType === entry.value;
+            return (
+              <button
+                key={entry.value}
+                type="button"
+                onClick={() =>
+                  updateFilter(
+                    "assistanceType",
+                    active ? "" : (entry.value as AssistanceType)
+                  )
+                }
+                className={`flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-left text-xs font-medium transition-colors ${
+                  active
+                    ? "bg-[#5c371d] text-[#ffffff]"
+                    : "bg-[#faf6f0] text-[#3f2d22] hover:bg-[#f3ece2]"
+                }`}
+              >
+                <span className="truncate">
+                  {formatLabel(CAT02_ASSISTANCE_LABELS, entry.value)}
+                </span>
+                <span className="ml-2 shrink-0 font-mono text-[11px] opacity-80">
+                  {entry.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="border-t border-[#e4d8c8] pt-4">
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-[#764827]">
+          Who It Serves
+        </h3>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {CAT02_AUDIENCE_OPTIONS.map((aud) => {
+            const active = filters.audience === aud.id;
+            return (
+              <button
+                key={aud.id}
+                type="button"
+                onClick={() =>
+                  updateFilter("audience", active ? "" : (aud.id as AudienceType))
+                }
+                className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
+                  active
+                    ? "border-[#5c371d] bg-[#5c371d] text-[#ffffff]"
+                    : "border-[#d4c1aa] bg-[#ffffff] text-[#3f2d22] hover:bg-[#f3ece2]"
+                }`}
+              >
+                {aud.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="space-y-2.5 border-t border-[#e4d8c8] pt-4">
+        <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-[#e4d8c8] bg-[#faf6f0] p-3 text-xs text-[#3f2d22]">
+          <input
+            type="checkbox"
+            checked={filters.excludeLoans}
+            onChange={(e) => updateFilter("excludeLoans", e.target.checked)}
+            className="mt-0.5 h-4 w-4 shrink-0 accent-[#5c371d]"
+          />
+          <span>
+            <span className="block font-semibold text-[#1f140e]">
+              Exclude Repayable Loans
+            </span>
+            <span className="mt-0.5 block text-[11px] text-[#594436]">
+              Show only vouchers, grants, counseling, and subsidized housing.
+            </span>
+          </span>
+        </label>
+
+        <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-[#e4d8c8] bg-[#faf6f0] p-3 text-xs text-[#3f2d22]">
+          <input
+            type="checkbox"
+            checked={filters.includeClosed}
+            onChange={(e) => updateFilter("includeClosed", e.target.checked)}
+            className="mt-0.5 h-4 w-4 shrink-0 accent-[#5c371d]"
+          />
+          <span>
+            <span className="block font-semibold text-[#1f140e]">
+              Include concluded programs ({facets.closedCount})
+            </span>
+            <span className="mt-0.5 block text-[11px] text-[#594436]">
+              Includes ended Treasury ERA1/ERA2 &amp; HAF windows (hidden by default).
+            </span>
+          </span>
+        </label>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="space-y-5">
+      <div className="rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-4 shadow-xs sm:p-5">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
+          <div className="min-w-0 md:col-span-5">
+            <label
+              htmlFor="cat02-search-q"
+              className="block text-[11px] font-semibold uppercase tracking-wider text-[#764827]"
+            >
+              Keyword, Housing Program, or ALN
+            </label>
+            <div className="relative mt-1.5">
+              <SearchIcon
+                size={16}
+                className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[#764827]"
+              />
+              <input
+                id="cat02-search-q"
+                type="search"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Try Section 8, public housing, foreclosure, HFA, 14.871..."
+                className="min-h-[42px] w-full rounded-xl border border-[#d4c1aa] bg-[#faf6f0] pr-3 pl-9 text-sm text-[#1f140e] placeholder:text-[#7a6352] focus:border-[#5c371d] focus:bg-[#ffffff] focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="min-w-0 md:col-span-4">
+            <label
+              htmlFor="cat02-state-select"
+              className="block text-[11px] font-semibold uppercase tracking-wider text-[#764827]"
+            >
+              State / Jurisdiction
+            </label>
+            <select
+              id="cat02-state-select"
+              value={filters.state}
+              onChange={(e) => updateFilter("state", e.target.value)}
+              className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#d4c1aa] bg-[#faf6f0] px-3 text-sm text-[#1f140e] focus:border-[#5c371d] focus:bg-[#ffffff] focus:outline-none"
+            >
+              <option value="">All US States + Federal HUD/USDA</option>
+              {US_STATES_AND_DC.map((st) => (
+                <option key={st.code} value={st.code}>
+                  {st.name} ({st.code})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="min-w-0 md:col-span-3">
+            <label
+              htmlFor="cat02-sort-select"
+              className="block text-[11px] font-semibold uppercase tracking-wider text-[#764827]"
+            >
+              Sort Order
+            </label>
+            <select
+              id="cat02-sort-select"
+              value={filters.sort}
+              onChange={(e) => updateFilter("sort", e.target.value as Cat01SortMode)}
+              className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#d4c1aa] bg-[#faf6f0] px-3 text-sm text-[#1f140e] focus:border-[#5c371d] focus:bg-[#ffffff] focus:outline-none"
+            >
+              <option value="best">Best Match (Open + Federal First)</option>
+              <option value="deadline">Deadline Soonest</option>
+              <option value="benefit">Highest Numeric Cap</option>
+              <option value="recent">Recently Verified</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#f0e7da] pt-3">
+          <div className="flex flex-wrap items-center gap-3">
+            {filters.state ? (
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#3f2d22]">
+                <input
+                  type="checkbox"
+                  checked={filters.stateOnly}
+                  onChange={(e) => updateFilter("stateOnly", e.target.checked)}
+                  className="h-4 w-4 accent-[#5c371d]"
+                />
+                <span>
+                  Show {getUsStateName(filters.state)} State HFA portal only
+                </span>
+              </label>
+            ) : (
+              <span className="text-xs text-[#594436]">
+                Loans are clearly flagged; select a state to see your official State HFA portal + federal programs.
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setMobileDrawerOpen(true)}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#5c371d] bg-[#ffffff] px-3.5 py-1.5 text-xs font-semibold text-[#5c371d] lg:hidden"
+            >
+              <FilterIcon size={14} />
+              <span>Filters</span>
+            </button>
+            <span className="text-xs font-medium text-[#594436]">
+              {loading ? (
+                "Updating..."
+              ) : (
+                <>
+                  <strong className="font-semibold text-[#1f140e]">
+                    {pagination.total}
+                  </strong>{" "}
+                  housing records
+                </>
+              )}
+            </span>
+          </div>
+        </div>
+
+        {activeChips.length > 0 && (
+          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#f0e7da] pt-3">
+            {activeChips.map((chip) => (
+              <button
+                key={chip.id}
+                type="button"
+                onClick={chip.onClear}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#cbb8a0] bg-[#f3ece2] px-3 py-1 text-xs font-medium text-[#3f2d22] transition-colors hover:border-[#5c371d]"
+              >
+                <span>{chip.label}</span>
+                <CloseIcon size={12} className="shrink-0 text-[#5c371d]" />
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={resetAll}
+              className="text-xs font-semibold text-[#5c371d] underline hover:text-[#3f2d22]"
+            >
+              Reset all
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[280px_1fr]">
+        <aside className="hidden rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-5 lg:sticky lg:top-20 lg:z-20 lg:block">
+          {filterSidebarContent}
+        </aside>
+
+        <div className="min-w-0 space-y-5">
+          {errorMsg && (
+            <div
+              role="alert"
+              className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"
+            >
+              {errorMsg}
+            </div>
+          )}
+
+          {items.length === 0 ? (
+            <div className="rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-8 text-center">
+              <h3 className="text-lg font-semibold text-[#1f140e]">
+                No housing programs matched your current filters
+              </h3>
+              <p className="mx-auto mt-2 max-w-md text-sm text-[#594436]">
+                Broaden your search or reset filters to see nationwide HUD, USDA Rural
+                Development, and 50-state HFA housing assistance.
+              </p>
+              <button
+                type="button"
+                onClick={resetAll}
+                className="mt-4 rounded-full bg-[#5c371d] px-4 py-2 text-xs font-semibold text-[#ffffff] hover:bg-[#462915]"
+              >
+                Reset All Filters
+              </button>
+            </div>
+          ) : (
+            <div
+              className={`grid auto-rows-fr grid-cols-1 gap-4 md:grid-cols-2 transition-opacity ${
+                loading ? "opacity-60" : "opacity-100"
+              }`}
+            >
+              {items.map((item) => (
+                <OpportunityCard key={item.id} item={item} />
+              ))}
+            </div>
+          )}
+
+          <CrawlablePaginationBar
+            pagination={pagination}
+            ariaLabel="Housing Pagination"
+            queryParams={filters.q ? { q: filters.q } : undefined}
+            onPageSelect={(targetPage) => updateFilter("page", targetPage)}
+          />
+        </div>
+      </div>
+
+      {mobileDrawerOpen && (
+        <div
+          className="fixed inset-0 z-40 flex lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Filter Housing Programs"
+        >
+          <div
+            className="fixed inset-0 bg-[#1e140e]/60"
+            onClick={() => setMobileDrawerOpen(false)}
+          />
+          <div className="relative z-40 flex h-full w-full max-w-xs flex-col bg-[#ffffff] shadow-xl">
+            <div className="flex items-center justify-between border-b border-[#e4d8c8] px-4 py-3.5">
+              <span className="text-sm font-semibold text-[#1f140e]">
+                Filter Housing Programs
+              </span>
+              <button
+                type="button"
+                onClick={() => setMobileDrawerOpen(false)}
+                aria-label="Close filters"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#e4d8c8] text-[#3f2d22]"
+              >
+                <CloseIcon size={18} />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-4">{filterSidebarContent}</div>
+            <div className="border-t border-[#e4d8c8] p-4">
+              <button
+                type="button"
+                onClick={() => setMobileDrawerOpen(false)}
+                className="w-full rounded-full bg-[#5c371d] px-4 py-2.5 text-sm font-semibold text-[#ffffff]"
+              >
+                Show {pagination.total} Results
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

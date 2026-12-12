@@ -1,0 +1,47 @@
+{
+  "status": 200,
+  "headers": {
+    "link": "</_next/static/media/geist_latin-s.p.20f3xrkj613ah.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/geist_mono_latin-s.p.1t7tphccnfzmb.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\"",
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/grants/layout,_N_T_/grants/states/layout,_N_T_/grants/states/[state]/layout,_N_T_/grants/states/[state]/page,_N_T_/grants/states/michigan"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/_index",
+    "/grants/states/$d$state/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 49152,
+    "slots": {
+      "children": {
+        "hints": 49216,
+        "slots": {
+          "children": {
+            "hints": 49248,
+            "slots": {
+              "children": {
+                "hints": 49248,
+                "slots": {
+                  "children": {
+                    "hints": 49312,
+                    "slots": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/da577c022b606da94b72663a517a7b89a64894cc88bf0c801e1fac6413a42a1c/$/grants/states/michigan",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/grants/states/[state]/page"
+    },
+    "isFallback": false
+  }
+}

@@ -1,0 +1,3 @@
+module.exports=[45170,e=>{"use strict";var t=e.i(64328);let i=new t.Schema({key:{type:String,required:!0,unique:!0,index:!0},count:{type:Number,required:!0,default:0},windowExpiresAt:{type:Date,required:!0}},{timestamps:!0,collection:"rate_limit_buckets"});i.index({windowExpiresAt:1},{expireAfterSeconds:0});let r=t.default.models.RateLimitBucket||t.default.model("RateLimitBucket",i);e.s(["f",0,r])}];
+
+//# sourceMappingURL=src_models_RateLimitBucket_ts_17r7tcoey3zd2._.js.map

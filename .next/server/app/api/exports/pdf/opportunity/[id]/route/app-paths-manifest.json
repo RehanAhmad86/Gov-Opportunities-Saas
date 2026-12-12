@@ -1,0 +1,3 @@
+{
+  "/api/exports/pdf/opportunity/[id]/route": "app/api/exports/pdf/opportunity/[id]/route.js"
+}

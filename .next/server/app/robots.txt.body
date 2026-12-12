@@ -1,0 +1,11 @@
+User-Agent: *
+Allow: /
+Disallow: /api/
+Disallow: /dashboard/
+Disallow: /account/
+Disallow: /admin/
+
+Sitemap: https://grabgrant.com/sitemap.xml
+Sitemap: https://grabgrant.com/rfps/sitemap.xml
+Sitemap: https://grabgrant.com/research/sitemap.xml
+Sitemap: https://grabgrant.com/global-funding/sitemap.xml

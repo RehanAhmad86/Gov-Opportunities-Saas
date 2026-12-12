@@ -1,0 +1,37 @@
+{
+  "status": 200,
+  "headers": {
+    "link": "</_next/static/media/geist_latin-s.p.20f3xrkj613ah.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/geist_mono_latin-s.p.1t7tphccnfzmb.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\"",
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/editorial-policy/layout,_N_T_/editorial-policy/page,_N_T_/editorial-policy"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/_index",
+    "/editorial-policy/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 49152,
+    "slots": {
+      "children": {
+        "hints": 49216,
+        "slots": {
+          "children": {
+            "hints": 49312,
+            "slots": null
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/de4e55086e1ae45218b8516960db0a5457dd5c65ab410c786c609e16b1dbde9f/$/editorial-policy",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/editorial-policy/page"
+    },
+    "isFallback": false
+  }
+}

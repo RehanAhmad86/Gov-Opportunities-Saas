@@ -1,0 +1,55 @@
+{
+  "node": {
+    "c0cf58cac7656d662271c1ecef95204585d7cab70b": {
+      "workers": {
+        "app/api/admin/sync/global-funding/route": {
+          "moduleId": 83683,
+          "async": false
+        }
+      },
+      "exportedName": "$$RSC_SERVER_CACHE_0",
+      "filename": "src/services/rfps/rfp-query.service.ts"
+    },
+    "80b3f7ddb38022ced9b47df2f066e7322b14490b7d": {
+      "workers": {
+        "app/api/admin/sync/global-funding/route": {
+          "moduleId": 83683,
+          "async": false
+        }
+      },
+      "exportedName": "$$RSC_SERVER_CACHE_1",
+      "filename": "src/services/research/research-query.service.ts"
+    },
+    "c0a325fc27aced07f40421cc41a73b8e2f18651d3b": {
+      "workers": {
+        "app/api/admin/sync/global-funding/route": {
+          "moduleId": 83683,
+          "async": false
+        }
+      },
+      "exportedName": "$$RSC_SERVER_CACHE_0",
+      "filename": "src/services/research/research-query.service.ts"
+    },
+    "806434b1033d27780cf58fc95c070ca19458f983d2": {
+      "workers": {
+        "app/api/admin/sync/global-funding/route": {
+          "moduleId": 83683,
+          "async": false
+        }
+      },
+      "exportedName": "$$RSC_SERVER_CACHE_1",
+      "filename": "src/services/global-funding/global-funding-query.service.ts"
+    },
+    "c02c8b5c3738aefe80ca982a972d1b9bc21d0d1b0d": {
+      "workers": {
+        "app/api/admin/sync/global-funding/route": {
+          "moduleId": 83683,
+          "async": false
+        }
+      },
+      "exportedName": "$$RSC_SERVER_CACHE_0",
+      "filename": "src/services/global-funding/global-funding-query.service.ts"
+    }
+  },
+  "edge": {}
+}

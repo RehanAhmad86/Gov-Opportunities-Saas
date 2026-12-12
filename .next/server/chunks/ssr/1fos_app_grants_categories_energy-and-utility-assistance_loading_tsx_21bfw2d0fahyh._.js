@@ -1,0 +1,3 @@
+module.exports=[63959,a=>{"use strict";var b=a.i(7997);a.s(["default",0,function(){return(0,b.jsxs)("div",{className:"min-h-screen bg-[#faf6f0]",children:[(0,b.jsx)("div",{className:"h-56 animate-pulse bg-[#231710]"}),(0,b.jsxs)("div",{className:"mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8",children:[(0,b.jsx)("div",{className:"h-12 animate-pulse rounded-2xl bg-[#e4d8c8]"}),(0,b.jsx)("div",{className:"h-24 animate-pulse rounded-2xl border border-[#e4d8c8] bg-[#ffffff]"})]})]})}])},17016,function(a){a.n(a.i(63959))}];
+
+//# sourceMappingURL=1fos_app_grants_categories_energy-and-utility-assistance_loading_tsx_21bfw2d0fahyh._.js.map

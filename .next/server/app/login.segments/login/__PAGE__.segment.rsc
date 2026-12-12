@@ -1,0 +1,34 @@
+2:"$Sreact.fragment"
+3:"/_next/static/chunks/0wj0noag-9_fs.js"
+4:I[39756,["$3"],"default"]
+5:I[37457,["$3"],"default"]
+a:"/_next/static/chunks/4573nexev0q_e.js"
+b:"/_next/static/chunks/2p59h-a0jj5it.js"
+c:"/_next/static/chunks/10g0826aajz42.js"
+d:I[50309,["$a","$b","$c"],"default"]
+e:"$Sreact.suspense"
+10:I[97367,["$3"],"OutletBoundary"]
+14:"ViewportBoundary"
+15:I[97367,["$3"],"$14"]
+16:"MetadataBoundary"
+17:I[97367,["$3"],"$16"]
+18:I[27201,["$3"],"IconMark"]
+7:X
+7:C
+8:X
+8:300
+8:C
+13:X
+13:C
+9:[["children",{"s":"__PAGE__","h":49314,"d":{"r":["$","$2","c",{"children":[["$","div",null,{"className":"flex min-h-screen flex-col bg-[#f3ede2]","children":[["$","$Ld",null,{}],["$","main",null,{"className":"mx-auto flex w-full flex-1 items-center justify-center px-4 py-4 sm:px-6 sm:py-5","children":["$","div",null,{"className":"w-full space-y-2.5 max-w-md","children":[["$","div",null,{"className":"overflow-hidden rounded-2xl border border-[#e4d8c8] bg-[#ffffff] shadow-md","children":[["$","div",null,{"className":"bg-gradient-to-r from-[#231710] to-[#3a2518] px-5 py-3.5 text-[#fbf7f2] sm:px-6","children":[["$","div",null,{"className":"flex flex-wrap items-center justify-between gap-2","children":[["$","span",null,{"className":"inline-flex items-center gap-1.5 rounded-full border border-[#5c3e2a] bg-[#2f2016] px-2.5 py-0.5 text-[11px] font-medium text-[#e7ba8c]","children":[["$","svg",null,{"width":11,"height":11,"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":1.8,"strokeLinecap":"round","strokeLinejoin":"round","aria-hidden":true,"children":[["$","path",null,{"d":"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"}],["$","path",null,{"d":"m9 12 2 2 4-4"}]]}],["$","span",null,{"children":"Member Sign-In"}]]}],["$","span",null,{"className":"hidden text-[11px] text-[#decbb7] sm:inline","children":"All Categories · 50 States · Direct .gov Links"}]]}],["$","h1",null,{"className":"mt-2 text-lg font-semibold tracking-tight text-[#fbf7f2] sm:text-xl","children":"Welcome back to GrabGrant."}],["$","p",null,{"className":"mt-0.5 text-xs leading-relaxed text-[#decbb7]","children":"Sign in with your email or phone to view your saved pipeline, eligibility checks, and alert settings."}]]}],["$","div",null,{"className":"p-5 sm:px-6 sm:py-5","children":["$","$e",null,{"fallback":["$","div",null,{"className":"h-72 animate-pulse rounded-xl bg-[#faf6f0]"}],"children":"$Lf"}]}]]}],["$","p",null,{"className":"text-center text-[11px] text-[#6e5a49]","children":"We never ask for SSNs or .gov portal passwords. Official applications are always filed on government sites."}]]}]}]]}],[["$","script","script-0",{"src":"/_next/static/chunks/2p59h-a0jj5it.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/10g0826aajz42.js","async":true}]],["$","$L10",null,{"children":["$","$e",null,{"name":"Next.MetadataOutlet","children":"$@11"}]}]]}],"p":"$@12","v":"$13","s":"$8"}}]]
+1:[["children",{"s":"login","h":49218,"d":{"r":["$","$2","c",{"children":[null,["$","$L4",null,{"parallelRouterKey":"children","template":["$","$L5",null,{}]}]]}],"p":"$@6","v":"$7","s":"$8"},"c":"$Q9"}]]
+1a:X
+1a:C
+1d:X
+1d:C
+0:{"t":{"t":{"s":"","h":49170,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[null,["$","$L15",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L17",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$e",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Sign In | Grab Grant"}],["$","meta","1",{"name":"description","content":"Sign in to your GrabGrant account with your email address or phone number."}],["$","link","2",{"rel":"manifest","href":"/manifest.webmanifest"}],["$","meta","3",{"name":"robots","content":"noindex, nofollow"}],["$","meta","4",{"property":"og:title","content":"Grab Grant — Find US Grants, Funding & Eligibility Rules"}],["$","meta","5",{"property":"og:description","content":"Find US federal and state grants, funding programs, federal contracts, and 2026–2027 eligibility calculators with official .gov links in all 50 states."}],["$","meta","6",{"property":"og:site_name","content":"Grab Grant"}],["$","meta","7",{"property":"og:locale","content":"en_US"}],["$","meta","8",{"property":"og:image","content":"https://grabgrant.com/opengraph-image.png?opengraph-image.1ce7tv_6vlbu8.png"}],["$","meta","9",{"property":"og:image:type","content":"image/png"}],["$","meta","10",{"property":"og:image:width","content":"1200"}],["$","meta","11",{"property":"og:image:height","content":"630"}],["$","meta","12",{"property":"og:image:alt","content":"Grab Grant — US Grants, Public Funding & Eligibility Calculators\n"}],["$","meta","13",{"property":"og:type","content":"website"}],["$","meta","14",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","15",{"name":"twitter:title","content":"Grab Grant — Find US Grants, Funding & Eligibility Rules"}],["$","meta","16",{"name":"twitter:description","content":"Find US federal and state grants, funding programs, federal contracts, and 2026–2027 eligibility calculators with official .gov links in all 50 states."}],["$","meta","17",{"name":"twitter:image","content":"https://grabgrant.com/twitter-image.png?twitter-image.1ce7tv_6vlbu8.png"}],["$","meta","18",{"name":"twitter:image:alt","content":"Grab Grant — US Grants, Public Funding & Eligibility Calculators\n"}],["$","meta","19",{"name":"twitter:image:type","content":"image/png"}],["$","meta","20",{"name":"twitter:image:width","content":"1200"}],["$","meta","21",{"name":"twitter:image:height","content":"630"}],["$","link","22",{"rel":"icon","href":"/favicon.ico?favicon.21otcfdmk0iu6.ico","sizes":"48x48","type":"image/x-icon"}],["$","link","23",{"rel":"icon","href":"/icon.png?icon.2ht013o1jr9aw.png","sizes":"96x96","type":"image/png"}],["$","link","24",{"rel":"apple-touch-icon","href":"/apple-icon.png?apple-icon.095s6l45la8ma.png","sizes":"180x180","type":"image/png"}],["$","$L18","25",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@19","v":"$1a","s":"$8"}},"a":"$@1b","u":"$@1c","b":"1SJYqR--PBHfCVNoNXClw","r":"$1d"}
+11:null
+1c:false
+1b:null
+6:"$undefined"
+19:"$undefined"

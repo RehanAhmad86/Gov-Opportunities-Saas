@@ -1,0 +1,35 @@
+{
+  "node": {
+    "c02a286d1d1bad8cb778232e063871fc6798e5f1e1": {
+      "workers": {
+        "app/api/cat-01/opportunities/route": {
+          "moduleId": 19523,
+          "async": false
+        }
+      },
+      "exportedName": "$$RSC_SERVER_CACHE_2",
+      "filename": "src/services/cat01/opportunity-query.service.ts"
+    },
+    "c05dbdcba5f15468cd967a6b0d794f24baf4b46edf": {
+      "workers": {
+        "app/api/cat-01/opportunities/route": {
+          "moduleId": 19523,
+          "async": false
+        }
+      },
+      "exportedName": "$$RSC_SERVER_CACHE_1",
+      "filename": "src/services/cat01/opportunity-query.service.ts"
+    },
+    "c0a75bb53f86ee71703587514856dd14348ee58886": {
+      "workers": {
+        "app/api/cat-01/opportunities/route": {
+          "moduleId": 19523,
+          "async": false
+        }
+      },
+      "exportedName": "$$RSC_SERVER_CACHE_0",
+      "filename": "src/services/cat01/opportunity-query.service.ts"
+    }
+  },
+  "edge": {}
+}

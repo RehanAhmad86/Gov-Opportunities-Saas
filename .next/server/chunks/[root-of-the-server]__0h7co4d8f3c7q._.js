@@ -1,0 +1,3 @@
+module.exports=[93695,(e,t,r)=>{t.exports=e.x("next/dist/shared/lib/no-fallback-error.external.js",()=>require("next/dist/shared/lib/no-fallback-error.external.js"))},66680,(e,t,r)=>{t.exports=e.x("node:crypto",()=>require("node:crypto"))},14747,(e,t,r)=>{t.exports=e.x("path",()=>require("path"))},45170,e=>{"use strict";var t=e.i(64328);let r=new t.Schema({key:{type:String,required:!0,unique:!0,index:!0},count:{type:Number,required:!0,default:0},windowExpiresAt:{type:Date,required:!0}},{timestamps:!0,collection:"rate_limit_buckets"});r.index({windowExpiresAt:1},{expireAfterSeconds:0});let i=t.default.models.RateLimitBucket||t.default.model("RateLimitBucket",r);e.s(["f",0,i])}];
+
+//# sourceMappingURL=%5Broot-of-the-server%5D__0h7co4d8f3c7q._.js.map

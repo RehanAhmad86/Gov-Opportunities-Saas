@@ -1,0 +1,3 @@
+module.exports=[65387,a=>{"use strict";var b=a.i(7997);a.s(["default",0,function(){return(0,b.jsxs)("div",{className:"min-h-screen bg-[#f3ede2]",children:[(0,b.jsx)("div",{className:"h-16 bg-[#241811]"}),(0,b.jsx)("div",{className:"h-52 bg-[#2b1d14]"}),(0,b.jsxs)("div",{className:"mx-auto max-w-7xl space-y-5 px-4 py-8 sm:px-6 lg:px-8",children:[(0,b.jsx)("div",{className:"h-44 animate-pulse rounded-2xl bg-[#ffffff]"}),(0,b.jsx)("div",{className:"grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3",children:Array.from({length:6}).map((a,c)=>(0,b.jsx)("div",{className:"h-64 animate-pulse rounded-2xl bg-[#ffffff]"},c))})]})]})}])},6752,function(a){a.n(a.i(65387))}];
+
+//# sourceMappingURL=src_app_grants_finder_loading_tsx_0g4tp-hobuqxp._.js.map

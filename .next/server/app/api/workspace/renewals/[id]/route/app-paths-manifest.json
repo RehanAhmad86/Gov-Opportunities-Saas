@@ -1,0 +1,3 @@
+{
+  "/api/workspace/renewals/[id]/route": "app/api/workspace/renewals/[id]/route.js"
+}

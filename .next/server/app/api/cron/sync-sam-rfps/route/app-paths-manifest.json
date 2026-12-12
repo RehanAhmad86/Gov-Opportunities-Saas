@@ -1,0 +1,3 @@
+{
+  "/api/cron/sync-sam-rfps/route": "app/api/cron/sync-sam-rfps/route.js"
+}

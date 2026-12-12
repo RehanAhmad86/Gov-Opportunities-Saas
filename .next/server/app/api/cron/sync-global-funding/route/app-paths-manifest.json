@@ -1,0 +1,3 @@
+{
+  "/api/cron/sync-global-funding/route": "app/api/cron/sync-global-funding/route.js"
+}
