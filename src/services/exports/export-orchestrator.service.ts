@@ -23,9 +23,11 @@ import {
   buildComparisonMatrixPdf,
   buildOpportunityPacketPdf,
   buildPipelineStatusPdf,
+  buildReadinessChecklistPdf,
   type CompareProgramRow,
   type GeneratedPdfResult,
 } from "@/services/exports/pdf-generator.service";
+import { listAndSeedReadinessItems } from "@/services/workspace/readiness.service";
 import type { ExportLogDTO } from "@/types/workspace";
 
 const USAGE_FIELD_BY_QUOTA: Record<
@@ -382,6 +384,44 @@ export async function generateAuthorizedComparePdf(params: {
     quotaKey: "pdfCompare",
     result,
     filtersSummary: `Compared ${rows.length} programs`,
+    ipHash: ctx.ipHash,
+    userAgentSummary: params.userAgentSummary,
+  });
+
+  return result;
+}
+
+export async function generateAuthorizedReadinessPdf(params: {
+  ipHash: string;
+  userAgentSummary: string;
+}): Promise<GeneratedPdfResult> {
+  const ctx = await prepareAuthorizedExportContext({
+    quotaKey: "pdfBrief",
+    ipHash: params.ipHash,
+  });
+
+  if (ctx.entitlements.readinessTrackerLevel === "none") {
+    throw new AuthError(
+      "Document Readiness PDF exports require a Basic ($19)+ membership plan.",
+      403
+    );
+  }
+
+  const data = await listAndSeedReadinessItems(ctx.user);
+  const readyCount = data.items.filter((i) => i.status === "ready").length;
+  const result = await buildReadinessChecklistPdf({
+    userName: ctx.user.fullName,
+    planTier: ctx.user.planSnapshot.tier,
+    accessLevel: data.level,
+    items: data.items,
+  });
+
+  await recordSuccessfulExport({
+    userId: ctx.user.id,
+    templateType: "readiness",
+    quotaKey: "pdfBrief",
+    result,
+    filtersSummary: `${readyCount}/${data.items.length} documents ready (${data.level})`,
     ipHash: ctx.ipHash,
     userAgentSummary: params.userAgentSummary,
   });

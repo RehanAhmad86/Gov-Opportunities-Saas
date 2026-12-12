@@ -11,6 +11,14 @@ export const READINESS_STATUSES = [
 ] as const;
 export type ReadinessStatus = (typeof READINESS_STATUSES)[number];
 
+const customFieldSchema = new Schema(
+  {
+    label: { type: String, required: true, trim: true, maxlength: 60 },
+    value: { type: String, trim: true, maxlength: 160, default: "" },
+  },
+  { _id: false }
+);
+
 const documentReadinessSchema = new Schema(
   {
     userId: {
@@ -27,6 +35,9 @@ const documentReadinessSchema = new Schema(
     },
     itemKey: { type: String, required: true, trim: true, maxlength: 60 },
     label: { type: String, required: true, trim: true, maxlength: 140 },
+    categoryTag: { type: String, trim: true, maxlength: 80, default: "" },
+    requiredFor: { type: String, trim: true, maxlength: 140, default: "" },
+    isCustom: { type: Boolean, default: false },
     status: {
       type: String,
       enum: READINESS_STATUSES,
@@ -37,6 +48,7 @@ const documentReadinessSchema = new Schema(
     reminderDaysBefore: { type: Number, default: 14, min: 1, max: 90 },
     lastVerifiedAt: { type: Date, default: null },
     notes: { type: String, trim: true, maxlength: 300, default: "" },
+    customFields: { type: [customFieldSchema], default: [] },
   },
   { timestamps: true, collection: "document_readiness" }
 );

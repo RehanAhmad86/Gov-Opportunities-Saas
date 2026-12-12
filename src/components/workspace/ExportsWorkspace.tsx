@@ -147,8 +147,8 @@ export default function ExportsWorkspace({
         </div>
       ) : null}
 
-      {/* Three Clean Export Generators */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+      {/* Four Clean Export Generators */}
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
         {/* 1. Single-Grant Packet */}
         <div className="flex flex-col justify-between rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-5">
           <div>
@@ -307,6 +307,42 @@ export default function ExportsWorkspace({
               variant="outline"
               fullWidth
               disabled={compareIds.length < 2}
+              onErrorMsg={setErrorMsg}
+              onSuccess={() => void refreshHistory()}
+            />
+          </div>
+        </div>
+
+        {/* 4. Document Readiness Checklist */}
+        <div className="flex flex-col justify-between rounded-2xl border border-[#e4d8c8] bg-[#ffffff] p-5">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8a572a]">
+              Template 4 • Basic+
+            </p>
+            <h2 className="mt-1 text-base font-semibold text-[#1f140e]">
+              Document Readiness Checklist
+            </h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-[#594436]">
+              Printable breakdown of all ticked (ready) and missing documents,
+              custom fields, target grants, and expiration dates.
+            </p>
+
+            <div className="mt-4">
+              <Link
+                href="/dashboard/readiness"
+                className="text-xs font-semibold text-[#8a572a] hover:underline"
+              >
+                Edit custom documents &amp; take quiz →
+              </Link>
+            </div>
+          </div>
+
+          <div className="mt-5">
+            <PdfDownloadButton
+              endpointUrl="/api/exports/pdf/readiness"
+              label="Export Readiness PDF"
+              variant="outline"
+              fullWidth
               onErrorMsg={setErrorMsg}
               onSuccess={() => void refreshHistory()}
             />

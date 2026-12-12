@@ -4,6 +4,7 @@ export const PDF_TEMPLATE_TYPES = [
   "pipeline",
   "opportunity",
   "compare",
+  "readiness",
 ] as const;
 export type PdfTemplateType = (typeof PDF_TEMPLATE_TYPES)[number];
 

@@ -89,16 +89,25 @@ export interface SavedCalculationDTO {
   createdAt: string;
 }
 
+export interface ReadinessCustomFieldDTO {
+  label: string;
+  value: string;
+}
+
 export interface DocumentReadinessDTO {
   id: string;
   track: ReadinessTrack;
   itemKey: string;
   label: string;
+  categoryTag: string;
+  requiredFor: string;
+  isCustom: boolean;
   status: ReadinessStatus;
   freshUntilDate: string | null;
   reminderDaysBefore: number;
   lastVerifiedAt: string | null;
   notes: string;
+  customFields: ReadinessCustomFieldDTO[];
 }
 
 export interface RenewalTrackerDTO {

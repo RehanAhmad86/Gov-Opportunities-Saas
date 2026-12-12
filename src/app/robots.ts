@@ -10,6 +10,11 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/api/", "/dashboard/", "/account/", "/admin/"],
       },
     ],
-    sitemap: [`${SITE_ORIGIN}/sitemap.xml`, `${SITE_ORIGIN}/rfps/sitemap.xml`],
+    sitemap: [
+      `${SITE_ORIGIN}/sitemap.xml`,
+      `${SITE_ORIGIN}/rfps/sitemap.xml`,
+      `${SITE_ORIGIN}/research/sitemap.xml`,
+      `${SITE_ORIGIN}/global-funding/sitemap.xml`,
+    ],
   };
 }

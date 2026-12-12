@@ -5,6 +5,7 @@ import { formatCompactUsd, isSafeHttpUrl } from "@/lib/formatting/display";
 import type { PipelineItemDoc, PipelineStage } from "@/models/PipelineItem";
 import type { OpportunityDoc } from "@/models/Opportunity";
 import type { PlanTier } from "@/models/User";
+import type { DocumentReadinessDTO } from "@/types/workspace";
 
 const STAGE_LABEL_MAP: Record<PipelineStage, string> = {
   shortlisted: "Shortlisted",
@@ -1529,5 +1530,132 @@ export function buildBriefTargetFromDocs(params: {
     portalSubmissionRef: pipelineItem?.portalSubmissionRef ?? "",
     notes: pipelineItem?.notes ?? "",
     appealGuide: stage === "archived" ? getAppealGuideForCategory(cat) : null,
+  };
+}
+
+/**
+ * Template 4: Document Readiness Checklist Report (Portrait).
+ * Lists ready (checked), missing, and expiring/refresh items plus custom fields and notes.
+ */
+export async function buildReadinessChecklistPdf(params: {
+  userName: string;
+  planTier: PlanTier;
+  accessLevel: "household" | "household_and_track_b";
+  items: DocumentReadinessDTO[];
+}): Promise<GeneratedPdfResult> {
+  void params.planTier;
+  const engine = new PdfLayoutEngine({
+    landscape: false,
+    title: "Document Readiness Checklist",
+  });
+
+  const readyItems = params.items.filter((it) => it.status === "ready");
+  const missingOrRefresh = params.items.filter((it) => it.status !== "ready");
+  const completionPct =
+    params.items.length > 0
+      ? Math.round((readyItems.length / params.items.length) * 100)
+      : 0;
+
+  engine.drawHeader({
+    title: "Document Readiness Checklist",
+    metaLine: `Member: ${params.userName}  |  Date: ${engine.generatedDateIso}  |  Scope: ${
+      params.accessLevel === "household_and_track_b"
+        ? "Household + Organization"
+        : "Household"
+    }`,
+  });
+
+  engine.drawSummaryBar(
+    `Total Documents: ${params.items.length}   |   Ready (Ticked): ${readyItems.length}   |   Missing / Needs Attention: ${missingOrRefresh.length}   |   Readiness: ${completionPct}%`
+  );
+
+  engine.drawSectionHeading(`Ready Documents (${readyItems.length})`);
+  if (readyItems.length > 0) {
+    engine.drawChecklist(
+      readyItems.map((it) => ({
+        label: `${it.label}${it.requiredFor ? ` — For: ${it.requiredFor}` : ""}`,
+        required: false,
+        completed: true,
+      }))
+    );
+  } else {
+    engine.drawFlowingParagraphs([
+      "No documents are marked as ready yet. Tick completed documents in your readiness tracker.",
+    ]);
+  }
+
+  engine.drawSectionHeading(`Missing or Needs Refresh (${missingOrRefresh.length})`);
+  if (missingOrRefresh.length > 0) {
+    engine.drawChecklist(
+      missingOrRefresh.map((it) => {
+        const tag =
+          it.status === "expiring"
+            ? "[Expiring Soon] "
+            : it.status === "expired"
+              ? "[Needs Refresh] "
+              : "";
+        return {
+          label: `${tag}${it.label}${it.requiredFor ? ` — For: ${it.requiredFor}` : ""}`,
+          required: true,
+          completed: false,
+        };
+      })
+    );
+  } else {
+    engine.drawFlowingParagraphs([
+      "All tracked documents are currently marked as ready.",
+    ]);
+  }
+
+  if (params.items.length > 0) {
+    engine.drawSectionHeading("Detailed Document Tracker");
+    engine.drawTable(
+      [
+        { key: "document", header: "Document & Custom Details", width: 255 },
+        { key: "track", header: "Track", width: 75 },
+        { key: "status", header: "Status", width: 85 },
+        { key: "expiry", header: "Fresh Until", width: 125 },
+      ],
+      params.items.map((it) => {
+        const statusText =
+          it.status === "ready"
+            ? "Ready"
+            : it.status === "expiring"
+              ? "Expiring Soon"
+              : it.status === "expired"
+                ? "Needs Refresh"
+                : "Missing";
+        const detailLines = [it.label];
+        if (it.categoryTag) detailLines.push(`Category: ${it.categoryTag}`);
+        if (it.requiredFor) detailLines.push(`Required for: ${it.requiredFor}`);
+        if (it.customFields.length > 0) {
+          detailLines.push(
+            it.customFields.map((f) => `${f.label}: ${f.value || "-"}`).join(" | ")
+          );
+        }
+        if (it.notes) detailLines.push(`Note: ${it.notes}`);
+
+        return {
+          cells: {
+            document: detailLines.join("\n"),
+            track: it.track === "track_b_org" ? "Organization" : "Household",
+            status: statusText,
+            expiry: it.freshUntilDate ? formatUtcDate(it.freshUntilDate) : "No expiry set",
+          },
+        };
+      }),
+      { fontSize: 8 }
+    );
+  }
+
+  const buffer = await engine.finalizeToBuffer();
+  return {
+    buffer,
+    filename: sanitizeDownloadFilename(
+      `grabgrant-document-readiness-${engine.generatedDateIso}.pdf`
+    ),
+    itemCount: params.items.length,
+    targetIds: params.items.map((it) => it.id),
+    titleSummary: `Document Readiness (${readyItems.length}/${params.items.length} Ready)`,
   };
 }

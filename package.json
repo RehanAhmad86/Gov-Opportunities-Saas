@@ -23,7 +23,9 @@
     "sync:cat14": "tsx src/services/ingestion/cli/sync-cat14.ts",
     "sync:cat15": "tsx src/services/ingestion/cli/sync-cat15.ts",
     "sync:cat16": "tsx src/services/ingestion/cli/sync-cat16.ts",
-    "sync:cat17": "tsx src/services/ingestion/cli/sync-cat17.ts"
+    "sync:cat17": "tsx src/services/ingestion/cli/sync-cat17.ts",
+    "sync:research": "tsx src/services/ingestion/cli/sync-research.ts",
+    "sync:global-funding": "tsx src/services/ingestion/cli/sync-global-funding.ts"
   },
   "dependencies": {
     "csv-parse": "^7.0.3",

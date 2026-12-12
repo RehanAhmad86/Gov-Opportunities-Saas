@@ -3,6 +3,8 @@ import { CATEGORY_REGISTRY } from "@/config/categories/category-registry";
 import { connectToDatabase } from "@/lib/db/mongodb";
 import { IngestionRunModel } from "@/models/IngestionRun";
 import { OpportunityModel } from "@/models/Opportunity";
+import { GlobalFundingOpportunityModel } from "@/models/GlobalFundingOpportunity";
+import { ResearchOpportunityModel } from "@/models/ResearchOpportunity";
 import { RfpModel } from "@/models/Rfp";
 import { ServiceProviderModel } from "@/models/ServiceProvider";
 import { runCategory01Sync } from "@/services/ingestion/connectors/cat-01/run-cat01-sync";
@@ -52,6 +54,14 @@ import {
   syncFederalPrizeChallenges,
   type FederalChallengesSyncResult,
 } from "@/services/ingestion/connectors/universal/federal-challenges.adapter";
+import {
+  syncActiveResearchOpportunities,
+  type ResearchSyncResult,
+} from "@/services/research/research-sync.service";
+import {
+  syncActiveGlobalFunding,
+  type GlobalFundingSyncResult,
+} from "@/services/global-funding/global-funding-sync.service";
 import type { SyncSourceResult } from "@/types/ingestion";
 
 type CategoryRunnerFn = (options: {
@@ -139,6 +149,20 @@ export interface AdminSyncOverviewDTO {
     isRunning: boolean;
     lastRun: AdminIngestionRunSummaryDTO | null;
   };
+  research: {
+    totalActive: number;
+    openCount: number;
+    forecastedCount: number;
+    isRunning: boolean;
+    lastRun: AdminIngestionRunSummaryDTO | null;
+  };
+  globalFunding: {
+    totalActive: number;
+    openCount: number;
+    pipelineCount: number;
+    isRunning: boolean;
+    lastRun: AdminIngestionRunSummaryDTO | null;
+  };
   storage: {
     dataSizeMB: number;
     storageSizeMB: number;
@@ -186,6 +210,10 @@ export async function getAdminSyncOverview(): Promise<AdminSyncOverviewDTO> {
     foundationProvidersCount,
     foundationOppsCount,
     challengesActiveCount,
+    researchOpenCount,
+    researchForecastedCount,
+    gfOpenCount,
+    gfPipelineCount,
     recentRunsRaw,
     activeLocksRaw,
     dbStats,
@@ -228,6 +256,18 @@ export async function getAdminSyncOverview(): Promise<AdminSyncOverviewDTO> {
     OpportunityModel.countDocuments({
       sourceKey: "gsa_federal_challenges",
       status: { $ne: "closed" },
+    }),
+    ResearchOpportunityModel.countDocuments({
+      opportunityStatus: "open",
+    }),
+    ResearchOpportunityModel.countDocuments({
+      opportunityStatus: "forecasted",
+    }),
+    GlobalFundingOpportunityModel.countDocuments({
+      fundingStatus: "open",
+    }),
+    GlobalFundingOpportunityModel.countDocuments({
+      fundingStatus: "pipeline",
     }),
     IngestionRunModel.find(
       { dryRun: false },
@@ -273,6 +313,8 @@ export async function getAdminSyncOverview(): Promise<AdminSyncOverviewDTO> {
   let recompeteRunning = false;
   let foundationsRunning = false;
   let challengesRunning = false;
+  let researchRunning = false;
+  let globalFundingRunning = false;
   for (const lock of activeLocksRaw as Array<Record<string, unknown>>) {
     const cat = String(lock.category ?? "");
     const sk = String(lock.sourceKey ?? "");
@@ -293,6 +335,16 @@ export async function getAdminSyncOverview(): Promise<AdminSyncOverviewDTO> {
       sk === "gsa_federal_challenges"
     ) {
       challengesRunning = true;
+    } else if (
+      cat === "research_academic" ||
+      sk === "research_active_sync"
+    ) {
+      researchRunning = true;
+    } else if (
+      cat === "global_funding" ||
+      sk === "global_funding_active_sync"
+    ) {
+      globalFundingRunning = true;
     } else if (cat === "universal" || sk === "universal_catchall_sweep") {
       universalRunning = true;
     } else if (
@@ -314,6 +366,8 @@ export async function getAdminSyncOverview(): Promise<AdminSyncOverviewDTO> {
   let latestRecompeteRun: AdminIngestionRunSummaryDTO | null = null;
   let latestFoundationsRun: AdminIngestionRunSummaryDTO | null = null;
   let latestChallengesRun: AdminIngestionRunSummaryDTO | null = null;
+  let latestResearchRun: AdminIngestionRunSummaryDTO | null = null;
+  let latestGlobalFundingRun: AdminIngestionRunSummaryDTO | null = null;
   for (const rawRun of recentRunsRaw as Array<Record<string, unknown>>) {
     const cat = String(rawRun.category ?? "");
     const sourceKey = String(rawRun.sourceKey ?? "");
@@ -346,6 +400,22 @@ export async function getAdminSyncOverview(): Promise<AdminSyncOverviewDTO> {
       !latestChallengesRun
     ) {
       latestChallengesRun = serializeRun(rawRun);
+      continue;
+    }
+    if (
+      (cat === "research_academic" ||
+        sourceKey === "research_active_sync") &&
+      !latestResearchRun
+    ) {
+      latestResearchRun = serializeRun(rawRun);
+      continue;
+    }
+    if (
+      (cat === "global_funding" ||
+        sourceKey === "global_funding_active_sync") &&
+      !latestGlobalFundingRun
+    ) {
+      latestGlobalFundingRun = serializeRun(rawRun);
       continue;
     }
     if (
@@ -432,6 +502,20 @@ export async function getAdminSyncOverview(): Promise<AdminSyncOverviewDTO> {
       totalActive: challengesActiveCount,
       isRunning: challengesRunning,
       lastRun: latestChallengesRun,
+    },
+    research: {
+      totalActive: researchOpenCount + researchForecastedCount,
+      openCount: researchOpenCount,
+      forecastedCount: researchForecastedCount,
+      isRunning: researchRunning,
+      lastRun: latestResearchRun,
+    },
+    globalFunding: {
+      totalActive: gfOpenCount + gfPipelineCount,
+      openCount: gfOpenCount,
+      pipelineCount: gfPipelineCount,
+      isRunning: globalFundingRunning,
+      lastRun: latestGlobalFundingRun,
     },
     storage: {
       dataSizeMB,
@@ -573,6 +657,22 @@ export async function runAdminChallengesSync(params?: {
   dryRun?: boolean;
 }): Promise<FederalChallengesSyncResult> {
   return syncFederalPrizeChallenges({
+    dryRun: Boolean(params?.dryRun),
+  });
+}
+
+export async function runAdminResearchSync(params?: {
+  dryRun?: boolean;
+}): Promise<ResearchSyncResult> {
+  return syncActiveResearchOpportunities({
+    dryRun: Boolean(params?.dryRun),
+  });
+}
+
+export async function runAdminGlobalFundingSync(params?: {
+  dryRun?: boolean;
+}): Promise<GlobalFundingSyncResult> {
+  return syncActiveGlobalFunding({
     dryRun: Boolean(params?.dryRun),
   });
 }

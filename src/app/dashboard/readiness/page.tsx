@@ -10,9 +10,9 @@ import { listAndSeedReadinessItems } from "@/services/workspace/readiness.servic
 import { buildPrivatePageMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildPrivatePageMetadata({
-  title: "Document Readiness & Track B SAM.gov Validator",
+  title: "Document Readiness Quiz & Checklist",
   description:
-    "Track 30-day household document freshness, annual SAM.gov UEI readiness, and Grants.gov attachment filename rules without storing raw PII.",
+    "Take a 10-question grant document readiness quiz, manage custom required documents, export PDF readiness reports, and contact support.",
 });
 
 async function ReadinessLiveBody() {
@@ -23,13 +23,28 @@ async function ReadinessLiveBody() {
   }
 
   const { entitlements } = getUserEntitlementSummary(session.user);
+  const baseUser = {
+    fullName: session.user.fullName || "",
+    email: session.user.email || "",
+  };
+
   if (entitlements.readinessTrackerLevel === "none") {
-    return <ReadinessWorkspace initialItems={[]} accessLevel="none" />;
+    return (
+      <ReadinessWorkspace
+        initialItems={[]}
+        accessLevel="none"
+        initialUser={baseUser}
+      />
+    );
   }
 
   const data = await listAndSeedReadinessItems(session.user);
   return (
-    <ReadinessWorkspace initialItems={data.items} accessLevel={data.level} />
+    <ReadinessWorkspace
+      initialItems={data.items}
+      accessLevel={data.level}
+      initialUser={baseUser}
+    />
   );
 }
 
@@ -37,9 +52,9 @@ export default function DashboardReadinessPage() {
   return (
     <DashboardShell
       activeTab="readiness"
-      badge="Zero-PII Document Tracker"
-      title="Document Freshness & Track B Compliance"
-      subtitle="Keep paystubs, IDs, leases, and Track B SAM.gov UEI registrations current without uploading sensitive files."
+      badge="Document Readiness"
+      title="Document Readiness Quiz & Custom Checklist"
+      subtitle="Check which grant documents you already have, spot what is missing, track custom fields, and export a printable checklist PDF."
     >
       <Suspense
         fallback={<div className="h-80 animate-pulse rounded-2xl bg-[#ffffff]" />}

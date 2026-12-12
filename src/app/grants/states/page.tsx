@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
 import { JsonLd } from "@/components/seo/JsonLd";
+import UsStatesChoroplethMap from "@/components/states/UsStatesChoroplethMap";
 import {
   ArrowRightIcon,
   CalculatorIcon,
@@ -50,6 +51,8 @@ async function StatesIndexBody() {
           <ArrowRightIcon size={13} />
         </Link>
       </div>
+
+      <UsStatesChoroplethMap states={states} />
 
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
         {states.map((st) => (

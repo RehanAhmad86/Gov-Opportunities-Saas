@@ -444,6 +444,30 @@ export default function SiteHeader() {
             </Link>
 
             <Link
+              href="/research"
+              onClick={closeAllMenus}
+              className={`whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d1975e] xl:px-3 xl:text-sm ${
+                pathname?.startsWith("/research")
+                  ? "bg-[#3c291d] text-[#fbf7f2]"
+                  : "text-[#decbb7] hover:bg-[#3c291d] hover:text-[#fbf7f2]"
+              }`}
+            >
+              Research
+            </Link>
+
+            <Link
+              href="/global-funding"
+              onClick={closeAllMenus}
+              className={`whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d1975e] xl:px-3 xl:text-sm ${
+                pathname?.startsWith("/global-funding")
+                  ? "bg-[#3c291d] text-[#fbf7f2]"
+                  : "text-[#decbb7] hover:bg-[#3c291d] hover:text-[#fbf7f2]"
+              }`}
+            >
+              Global Aid
+            </Link>
+
+            <Link
               href="/grants/pricing"
               onClick={closeAllMenus}
               className={`whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d1975e] xl:px-3 xl:text-sm ${
@@ -716,6 +740,28 @@ export default function SiteHeader() {
                   <span className="flex items-center gap-2">
                     <BriefcaseIcon size={14} className="shrink-0 text-[#e7ba8c]" />
                     <span>Federal RFPs</span>
+                  </span>
+                  <ArrowRightIcon size={13} className="shrink-0 text-[#d1975e]" />
+                </Link>
+                <Link
+                  href="/research"
+                  onClick={closeMobile}
+                  className="flex items-center justify-between rounded-xl px-2.5 py-2 text-[13px] font-medium text-[#fbf7f2] transition-colors hover:bg-[#3c291d]"
+                >
+                  <span className="flex items-center gap-2">
+                    <GraduationCapIcon size={14} className="shrink-0 text-[#e7ba8c]" />
+                    <span>Research &amp; PhD</span>
+                  </span>
+                  <ArrowRightIcon size={13} className="shrink-0 text-[#d1975e]" />
+                </Link>
+                <Link
+                  href="/global-funding"
+                  onClick={closeMobile}
+                  className="flex items-center justify-between rounded-xl px-2.5 py-2 text-[13px] font-medium text-[#fbf7f2] transition-colors hover:bg-[#3c291d]"
+                >
+                  <span className="flex items-center gap-2">
+                    <LayersIcon size={14} className="shrink-0 text-[#e7ba8c]" />
+                    <span>Global Aid &amp; Banks</span>
                   </span>
                   <ArrowRightIcon size={13} className="shrink-0 text-[#d1975e]" />
                 </Link>

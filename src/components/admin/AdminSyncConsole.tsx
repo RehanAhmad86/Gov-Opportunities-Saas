@@ -73,6 +73,12 @@ export default function AdminSyncConsole({
   const [challengesSyncing, setChallengesSyncing] = useState(false);
   const [challengesMsg, setChallengesMsg] = useState<string | null>(null);
 
+  const [researchSyncing, setResearchSyncing] = useState(false);
+  const [researchMsg, setResearchMsg] = useState<string | null>(null);
+
+  const [gfSyncing, setGfSyncing] = useState(false);
+  const [gfMsg, setGfMsg] = useState<string | null>(null);
+
   const [alertsSyncing, setAlertsSyncing] = useState(false);
   const [alertsStatusMsg, setAlertsStatusMsg] = useState<string | null>(null);
 
@@ -120,6 +126,8 @@ export default function AdminSyncConsole({
           usaspendingRecompetes: json.usaspendingRecompetes,
           foundations: json.foundations,
           challenges: json.challenges,
+          research: json.research,
+          globalFunding: json.globalFunding,
           storage: json.storage,
           generatedAt: json.generatedAt,
         });
@@ -524,6 +532,104 @@ export default function AdminSyncConsole({
       pushLog("GSA Federal Prize Challenges", false, msg);
     } finally {
       setChallengesSyncing(false);
+    }
+  };
+
+  const handleSyncResearch = async () => {
+    if (researchSyncing || overview.research.isRunning) return;
+    setResearchSyncing(true);
+    setResearchMsg(
+      "Syncing active-only university, PhD, fellowship, and R&D calls across US federal research agencies, EU Horizon/ERC/MSCA, UKRI, and NSF..."
+    );
+    try {
+      const res = await fetch("/api/admin/sync/research", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dryRun }),
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        activeKept?: number;
+        insertedCount?: number;
+        updatedCount?: number;
+        closedRemovedCount?: number;
+        breakdown?: {
+          grantsGov?: number;
+          euSedia?: number;
+          ukri?: number;
+          nsfRss?: number;
+        };
+        durationMs?: number;
+      };
+      if (!res.ok || !json.ok) {
+        const msg = json.error || `Sync failed (HTTP ${res.status})`;
+        setResearchMsg(msg);
+        pushLog("Research & PhD Funding", false, msg);
+        return;
+      }
+      const sec = ((json.durationMs ?? 0) / 1000).toFixed(1);
+      const b = json.breakdown ?? {};
+      const msg = `${dryRun ? "[Dry Run] " : ""}${json.activeKept ?? 0} active calls (US Fed ${b.grantsGov ?? 0} · EU ${b.euSedia ?? 0} · UKRI ${b.ukri ?? 0} · NSF RSS ${b.nsfRss ?? 0}) · +${json.insertedCount ?? 0} new, ${json.updatedCount ?? 0} updated, ${json.closedRemovedCount ?? 0} expired removed (${sec}s).`;
+      setResearchMsg(msg);
+      pushLog("Research & PhD Funding", true, msg);
+      await refreshOverview();
+    } catch (err) {
+      const msg =
+        err instanceof Error ? err.message : "Research sync failed.";
+      setResearchMsg(msg);
+      pushLog("Research & PhD Funding", false, msg);
+    } finally {
+      setResearchSyncing(false);
+    }
+  };
+
+  const handleSyncGlobalFunding = async () => {
+    if (gfSyncing || overview.globalFunding.isRunning) return;
+    setGfSyncing(true);
+    setGfMsg(
+      "Syncing active-only procurement notices, Trust Fund grants, IDB grants & technical cooperation, and active EU public tenders..."
+    );
+    try {
+      const res = await fetch("/api/admin/sync/global-funding", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dryRun }),
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        activeKept?: number;
+        insertedCount?: number;
+        updatedCount?: number;
+        closedRemovedCount?: number;
+        breakdown?: {
+          wbProcNotices?: number;
+          wbGrants?: number;
+          idbGrants?: number;
+          euTed?: number;
+        };
+        durationMs?: number;
+      };
+      if (!res.ok || !json.ok) {
+        const msg = json.error || `Sync failed (HTTP ${res.status})`;
+        setGfMsg(msg);
+        pushLog("Global Development Funding", false, msg);
+        return;
+      }
+      const sec = ((json.durationMs ?? 0) / 1000).toFixed(1);
+      const b = json.breakdown ?? {};
+      const msg = `${dryRun ? "[Dry Run] " : ""}${json.activeKept ?? 0} active items (WB Proc ${b.wbProcNotices ?? 0} · WB Grants ${b.wbGrants ?? 0} · IDB ${b.idbGrants ?? 0} · EU TED ${b.euTed ?? 0}) · +${json.insertedCount ?? 0} new, ${json.updatedCount ?? 0} updated, ${json.closedRemovedCount ?? 0} expired removed (${sec}s).`;
+      setGfMsg(msg);
+      pushLog("Global Development Funding", true, msg);
+      await refreshOverview();
+    } catch (err) {
+      const msg =
+        err instanceof Error ? err.message : "Global funding sync failed.";
+      setGfMsg(msg);
+      pushLog("Global Development Funding", false, msg);
+    } finally {
+      setGfSyncing(false);
     }
   };
 
@@ -1096,6 +1202,141 @@ export default function AdminSyncConsole({
               className="text-xs font-semibold text-[#5c371d] hover:underline"
             >
               View Challenges →
+            </Link>
+          </div>
+        </section>
+
+        {/* Research, Academic & PhD Funding Control Card */}
+        <section className="flex flex-col rounded-2xl border border-[#cbb8a0] bg-[#ffffff] p-5">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f3ece2] px-2.5 py-0.5 text-[11px] font-semibold text-[#5c371d]">
+              US · EU · UK Academic &amp; R&amp;D Calls
+            </span>
+            <h2 className="mt-2 text-lg font-semibold text-[#1f140e]">
+              Research &amp; PhD Funding Sync
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-[#594436]">
+              Pulls strictly open and forthcoming calls (auto-purging expired
+              notices) across Higher-Ed / Research FOAs, Horizon Europe &amp;
+              MSCA/ERC, UKRI councils, and NSF funding feeds.
+            </p>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#f0e7da] pt-3 text-xs text-[#594436]">
+            <span>
+              Active calls:{" "}
+              <strong className="text-[#1f140e]">
+                {overview.research.totalActive.toLocaleString("en-US")}
+              </strong>{" "}
+              <span className="text-[11px]">
+                ({overview.research.openCount.toLocaleString("en-US")} open ·{" "}
+                {overview.research.forecastedCount.toLocaleString("en-US")}{" "}
+                forthcoming)
+              </span>
+            </span>
+            <span>
+              Last:{" "}
+              <strong className="text-[#1f140e]">
+                {formatDateTime(
+                  overview.research.lastRun?.finishedAt ??
+                    overview.research.lastRun?.startedAt
+                )}
+              </strong>
+            </span>
+          </div>
+
+          {researchMsg && (
+            <p className="mt-3 rounded-xl border border-[#e4d8c8] bg-[#faf6f0] px-3 py-2 text-xs font-medium text-[#3f2d22]">
+              {researchMsg}
+            </p>
+          )}
+
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
+            <button
+              type="button"
+              onClick={() => void handleSyncResearch()}
+              disabled={researchSyncing || overview.research.isRunning}
+              className="inline-flex min-h-[40px] items-center justify-center rounded-full bg-[#5c371d] px-4 py-2 text-xs font-semibold text-[#ffffff] transition-colors hover:bg-[#462915] disabled:opacity-50"
+            >
+              {researchSyncing || overview.research.isRunning
+                ? "Syncing Research Calls..."
+                : dryRun
+                  ? "Preview Research Sync"
+                  : "Sync Active Research"}
+            </button>
+            <Link
+              href="/research"
+              className="text-xs font-semibold text-[#5c371d] hover:underline"
+            >
+              Open /research →
+            </Link>
+          </div>
+        </section>
+
+        {/* Global Development Banks & Institutional Funding Card */}
+        <section className="flex flex-col rounded-2xl border border-[#cbb8a0] bg-[#ffffff] p-5">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f3ece2] px-2.5 py-0.5 text-[11px] font-semibold text-[#5c371d]">
+              World Bank · IDB · EU TED Tenders
+            </span>
+            <h2 className="mt-2 text-lg font-semibold text-[#1f140e]">
+              Global Institutional Funding Sync
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-[#594436]">
+              Pulls active future-deadline procurement notices, Recipient-Executed
+              Trust Fund grants, IDB investment/TC grants, and open European
+              public sector calls.
+            </p>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#f0e7da] pt-3 text-xs text-[#594436]">
+            <span>
+              Active items:{" "}
+              <strong className="text-[#1f140e]">
+                {overview.globalFunding.totalActive.toLocaleString("en-US")}
+              </strong>{" "}
+              <span className="text-[11px]">
+                ({overview.globalFunding.openCount.toLocaleString("en-US")} open
+                {" · "}
+                {overview.globalFunding.pipelineCount.toLocaleString("en-US")}{" "}
+                pipeline)
+              </span>
+            </span>
+            <span>
+              Last:{" "}
+              <strong className="text-[#1f140e]">
+                {formatDateTime(
+                  overview.globalFunding.lastRun?.finishedAt ??
+                    overview.globalFunding.lastRun?.startedAt
+                )}
+              </strong>
+            </span>
+          </div>
+
+          {gfMsg && (
+            <p className="mt-3 rounded-xl border border-[#e4d8c8] bg-[#faf6f0] px-3 py-2 text-xs font-medium text-[#3f2d22]">
+              {gfMsg}
+            </p>
+          )}
+
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
+            <button
+              type="button"
+              onClick={() => void handleSyncGlobalFunding()}
+              disabled={gfSyncing || overview.globalFunding.isRunning}
+              className="inline-flex min-h-[40px] items-center justify-center rounded-full bg-[#5c371d] px-4 py-2 text-xs font-semibold text-[#ffffff] transition-colors hover:bg-[#462915] disabled:opacity-50"
+            >
+              {gfSyncing || overview.globalFunding.isRunning
+                ? "Syncing Global Funding..."
+                : dryRun
+                  ? "Preview Global Sync"
+                  : "Sync Global Funding"}
+            </button>
+            <Link
+              href="/global-funding"
+              className="text-xs font-semibold text-[#5c371d] hover:underline"
+            >
+              Open /global-funding →
             </Link>
           </div>
         </section>

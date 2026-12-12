@@ -259,6 +259,13 @@ export const SaveCalculationSchema = z.discriminatedUnion("toolId", [
     .strict(),
 ]);
 
+export const ReadinessCustomFieldSchema = z
+  .object({
+    label: z.string().trim().min(1, "Field name is required.").max(60),
+    value: z.string().trim().max(160).optional().default(""),
+  })
+  .strict();
+
 export const ReadinessCreateSchema = z
   .object({
     track: z.enum(READINESS_TRACKS),
@@ -267,21 +274,54 @@ export const ReadinessCreateSchema = z
       .trim()
       .min(2)
       .max(60)
-      .regex(/^[a-z0-9_-]+$/i, "Item key must use letters, numbers, hyphens, or underscores."),
-    label: z.string().trim().min(2).max(140),
+      .regex(/^[a-z0-9_-]+$/i, "Item key must use letters, numbers, hyphens, or underscores.")
+      .optional(),
+    label: z.string().trim().min(2, "Document title must be at least 2 characters.").max(140),
+    categoryTag: z.string().trim().max(80).optional().default("Custom"),
+    requiredFor: z.string().trim().max(140).optional().default(""),
     status: z.enum(READINESS_STATUSES).optional().default("missing"),
     freshUntilDate: z.string().trim().nullable().optional(),
     reminderDaysBefore: z.number().int().min(1).max(90).optional().default(14),
     notes: z.string().trim().max(300).optional().default(""),
+    customFields: z.array(ReadinessCustomFieldSchema).max(10).optional().default([]),
   })
   .strict();
 
 export const ReadinessUpdateSchema = z
   .object({
+    label: z.string().trim().min(2).max(140).optional(),
+    categoryTag: z.string().trim().max(80).optional(),
+    requiredFor: z.string().trim().max(140).optional(),
     status: z.enum(READINESS_STATUSES).optional(),
     freshUntilDate: z.string().trim().nullable().optional(),
     reminderDaysBefore: z.number().int().min(1).max(90).optional(),
     notes: z.string().trim().max(300).optional(),
+    customFields: z.array(ReadinessCustomFieldSchema).max(10).optional(),
+  })
+  .strict();
+
+export const ReadinessQuizSyncSchema = z
+  .object({
+    track: z.enum(READINESS_TRACKS),
+    answers: z
+      .array(
+        z
+          .object({
+            itemKey: z
+              .string()
+              .trim()
+              .min(2)
+              .max(60)
+              .regex(/^[a-z0-9_-]+$/i),
+            label: z.string().trim().min(2).max(140),
+            categoryTag: z.string().trim().max(80).optional().default(""),
+            notes: z.string().trim().max(300).optional().default(""),
+            ready: z.boolean(),
+          })
+          .strict()
+      )
+      .min(1)
+      .max(20),
   })
   .strict();
 
@@ -323,5 +363,6 @@ export type UpdatePipelineItemInput = z.infer<typeof UpdatePipelineItemSchema>;
 export type SaveCalculationInput = z.infer<typeof SaveCalculationSchema>;
 export type ReadinessCreateInput = z.infer<typeof ReadinessCreateSchema>;
 export type ReadinessUpdateInput = z.infer<typeof ReadinessUpdateSchema>;
+export type ReadinessQuizSyncInput = z.infer<typeof ReadinessQuizSyncSchema>;
 export type RenewalCreateInput = z.infer<typeof RenewalCreateSchema>;
 export type RenewalUpdateInput = z.infer<typeof RenewalUpdateSchema>;
